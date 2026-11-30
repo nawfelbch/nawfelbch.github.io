@@ -18,6 +18,31 @@
     if (b) { b.hidden = false; b.classList.toggle('is-noel', jour >= '2026-12-01'); }
   })();
 
+  /* ── Bandeau « application iPhone » (30/11/2026) ──
+     iPhone / iPad uniquement (l'app n'est que sur l'App Store). Dans Safari, Apple
+     affiche déjà sa propre bannière (balise apple-itunes-app) : on ne double pas.
+     Fermé = plus affiché pendant 30 jours. Apparaît en douceur après 3 s. */
+  (() => {
+    const b = document.getElementById('bandeau-app');
+    if (!b) return;
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line|Snapchat|LinkedInApp/.test(ua);
+    if (!ios || safari) return;
+    const CLE = 'secoto_bandeau_app_ferme';
+    try { if (Date.now() - Number(localStorage.getItem(CLE) || 0) < 30 * 864e5) return; } catch (e) { /* stockage bloqué : on affiche */ }
+    setTimeout(() => { b.hidden = false; requestAnimationFrame(() => b.classList.add('is-visible')); }, 3000);
+    // Jamais par-dessus un champ en cours de saisie (simulateur, contact).
+    const champ = t => t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
+    document.addEventListener('focusin', e => { if (champ(e.target)) b.classList.add('is-masque'); });
+    document.addEventListener('focusout', e => { if (champ(e.target)) b.classList.remove('is-masque'); });
+    b.querySelector('.ba-fermer').addEventListener('click', () => {
+      b.classList.remove('is-visible');
+      setTimeout(() => { b.hidden = true; }, 300);
+      try { localStorage.setItem(CLE, String(Date.now())); } catch (e) { /* navigation privée */ }
+    });
+  })();
+
   /* ── Provenance de la visite, transmise à l'app (tableau Acquisition) ──
      - campagne payante (gclid, utm_* reçus) : transmise telle quelle ;
      - arrivée depuis Google sans gclid : « Google naturel » ;

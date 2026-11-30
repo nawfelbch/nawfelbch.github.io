@@ -669,3 +669,24 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .promo-table th{color:var(--txt);font-weight:600;}
 .promo-page ol{margin:0 0 1rem 1.2rem;font-size:.95rem;}
 .promo-conditions{font-size:.82rem !important;opacity:.8;}
+
+/* ── APPLICATION IPHONE (30/11/2026) ── */
+.badge-appstore{display:inline-flex;align-items:center;gap:.55rem;margin-top:.9rem;padding:.5rem .95rem .5rem .75rem;border-radius:10px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.28);text-decoration:none;line-height:1.05;transition:transform .2s,border-color .2s;}
+.badge-appstore:hover{transform:translateY(-2px);border-color:var(--orange,#f5620f);}
+.badge-appstore svg{width:24px;height:24px;fill:#fff;flex:none;}
+.badge-appstore span{display:flex;flex-direction:column;font-weight:700;font-size:1.02rem;}
+.badge-appstore small{font-weight:400;font-size:.62rem;letter-spacing:.02em;opacity:.85;}
+.bandeau-app{position:fixed;left:3%;right:3%;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:1600;display:flex;align-items:center;gap:.7rem;padding:.65rem .7rem .65rem .75rem;border-radius:16px;background:rgba(12,18,32,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(245,98,15,.45);box-shadow:0 14px 40px rgba(0,0,0,.45);transform:translateY(140%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;}
+.bandeau-app.is-visible{transform:none;opacity:1;}
+.bandeau-app img{width:44px;height:44px;border-radius:11px;flex:none;}
+.bandeau-app .ba-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;}
+.bandeau-app .ba-txt strong{color:#fff;font-size:.95rem;}
+.bandeau-app .ba-txt span{color:rgba(232,237,245,.75);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bandeau-app .ba-btn{flex:none;padding:.55rem 1rem;border-radius:999px;background:linear-gradient(135deg,#f5620f,#ff9a3c);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;}
+.bandeau-app .ba-fermer{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(232,237,245,.8);font-size:1.15rem;line-height:1;cursor:pointer;}
+@media(max-width:900px){.bandeau-app{bottom:calc(84px + env(safe-area-inset-bottom));}}
+[data-theme="light"] .bandeau-app{background:rgba(255,255,255,.97);border-color:rgba(245,98,15,.5);}
+[data-theme="light"] .bandeau-app .ba-txt strong{color:#0a1628;}
+[data-theme="light"] .bandeau-app .ba-txt span{color:#4a5568;}
+[data-theme="light"] .bandeau-app .ba-fermer{background:rgba(10,22,40,.06);color:#4a5568;}
+.bandeau-app.is-masque{transform:translateY(140%);opacity:0;pointer-events:none;}

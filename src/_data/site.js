@@ -4,6 +4,9 @@ export default {
   nom: "SECOTO",
   url: "https://secoto-transport.fr",
   appUrl: "https://app.secoto-transport.fr/",
+  // Application iPhone (App Store) : bannière Safari officielle + bandeau du site.
+  appStoreId: "6794878696",
+  appStore: "https://apps.apple.com/fr/app/secoto/id6794878696",
   telephone: "07 83 27 82 31",
   telephoneIntl: "+33783278231",
   email: "contact.secoto@gmail.com",

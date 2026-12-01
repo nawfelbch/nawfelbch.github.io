@@ -7,7 +7,7 @@ import * as cheerio from "cheerio";
 const RACINE = "_site";
 const SITE = "https://secoto-transport.fr";
 const APP = "https://app.secoto-transport.fr/";
-const INTERDITS = [/SECOTO transporte/i, /organise (la|votre) mission/i, /nous convoyons/i, /z[ée]ro dommage/i, /assurance incluse/i, /951\s?857\s?531/, /AggregateRating/];
+const INTERDITS = [/SECOTO transporte/i, /organise (la|votre) mission/i, /nous convoyons/i, /z[ée]ro dommage/i, /assurance incluse/i, /AggregateRating/, /Immatriculation en cours/i];
 
 async function fichiers(dir) {
   const out = [];

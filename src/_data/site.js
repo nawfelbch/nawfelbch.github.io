@@ -7,6 +7,11 @@ export default {
   // Application iPhone (App Store) : bannière Safari officielle + bandeau du site.
   appStoreId: "6794878696",
   appStore: "https://apps.apple.com/fr/app/secoto/id6794878696",
+  // Immatriculation (SIRET du siège, le même pour SECOTO Transport et SECOTO Rénovation).
+  siret: "951 857 531 00028",
+  siren: "951 857 531",
+  // Le groupe : application SECOTO Rénovation (artisans vérifiés, Île-de-France).
+  renovationUrl: "https://app.secoto-renovation.fr/",
   telephone: "07 83 27 82 31",
   telephoneIntl: "+33783278231",
   email: "contact.secoto@gmail.com",

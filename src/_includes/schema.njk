@@ -6,6 +6,7 @@
   "url": site.url + "/",
   "logo": site.url + "/assets/img/logo-512.png",
   "telephone": site.telephoneIntl,
+  "identifier": { "@type": "PropertyValue", "propertyID": "SIRET", "value": site.siret | replace(" ", "") },
   "email": site.email,
   "description": "Intermédiaire de mise en relation pour le transport de véhicules : SECOTO met en relation ses clients avec des transporteurs professionnels indépendants et vérifiés, qui exécutent le transport.",
   "address": { "@type": "PostalAddress", "streetAddress": site.adresse.rue, "postalCode": site.adresse.codePostal, "addressLocality": site.adresse.ville, "addressCountry": site.adresse.pays },

@@ -38,9 +38,10 @@ Résultat sur les 664 pages : **0 rejet** (détail : `docs/seo-controle-qualite-
 
 - 5 pages, aucune erreur technique (title, description, canonical, liens, JSON-LD : OK).
 - Corrigé : le fil d’Ariane était invisible sur mobile (masqué par le style du menu) ; le pied de page pointe maintenant vers les vraies pages services, trajets, villes et à propos.
-- À faire par Nawfal : SIREN dans les mentions légales (« Immatriculation en cours de mise à jour ») ; page Black Friday / Noël à retirer après le 31/12 ; export Search Console pour enrichir les pages classées 5–20.
+- SIRET 951 857 531 00028 affiché (mentions légales, pied de page, données structurées Organization).
+- À faire : page Black Friday / Noël à retirer après le 31/12 ; export Search Console pour enrichir les pages classées 5–20 (au 01/12, Ubersuggest ne voit aucun mot-clé du site entre la 5e et la 20e place : le site est trop récent).
 
 ## Points à confirmer avant la mise en ligne
 
-- Le lien vers SECOTO Rénovation (`https://secoto-renovation.fr/`) est affiché sur les pages d’Île-de-France et la page À propos : vérifier que le site est en ligne.
+- Lien vers SECOTO Rénovation : `https://app.secoto-renovation.fr/` (confirmé en ligne par Nawfal), sur les pages d’Île-de-France et la page À propos.
 - Aucun avis Google n’est affiché : il faut une source (connecteur Google Business ou liste fournie).

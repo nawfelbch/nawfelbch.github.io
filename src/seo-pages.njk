@@ -1,0 +1,9 @@
+---
+layout: base.njk
+pagination:
+  data: seoPages.toutes
+  size: 1
+  alias: seo
+permalink: "{{ seo.url }}"
+---
+{% include "seo-page.njk" %}

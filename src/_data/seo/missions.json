@@ -1,0 +1,20 @@
+{
+  "_source": "Commandes SECOTO livrées (statut delivered, hors tests), relevées le 01/12/2026. Ville de départ, ville d'arrivée, type de véhicule et mois : ni nom, ni plaque, ni photo.",
+  "missions": [
+    { "de": "Les Arcs", "depDe": "83", "vers": "Portes-lès-Valence", "depVers": "26", "mode": "convoyage", "vehicule": "voiture", "roulant": true, "mois": "2026-11" },
+    { "de": "Donzère", "depDe": "26", "vers": "Lesquin", "depVers": "59", "mode": "plateau", "vehicule": "voiture", "roulant": true, "mois": "2026-11" },
+    { "de": "Rolampont", "depDe": "52", "vers": "Châlons-en-Champagne", "depVers": "51", "mode": "plateau", "vehicule": "voiture", "roulant": false, "mois": "2026-11" },
+    { "de": "Paris", "depDe": "75", "vers": "Mions", "depVers": "69", "mode": "plateau", "vehicule": "voiture", "roulant": true, "mois": "2026-11" },
+    { "de": "Bordeaux", "depDe": "33", "vers": "Nice", "depVers": "06", "mode": "plateau", "vehicule": "moto", "roulant": false, "mois": "2026-11" },
+    { "de": "Cannes", "depDe": "06", "vers": "Maisons-Alfort", "depVers": "94", "mode": "plateau", "vehicule": "moto", "roulant": true, "mois": "2026-10" },
+    { "de": "Paris", "depDe": "75", "vers": "Aulnay-sur-Mauldre", "depVers": "78", "mode": "plateau", "vehicule": "voiture", "roulant": true, "mois": "2026-10" },
+    { "de": "Gouvieux", "depDe": "60", "vers": "Maintenon", "depVers": "28", "mode": "plateau", "vehicule": "voiture", "roulant": false, "mois": "2026-10" },
+    { "de": "Lux", "depDe": "71", "vers": "Ambérieu-en-Bugey", "depVers": "01", "mode": "plateau", "vehicule": "voiture", "roulant": true, "mois": "2026-10" },
+    { "de": "Créancey", "depDe": "21", "vers": "Noisy-le-Sec", "depVers": "93", "mode": "plateau", "vehicule": "voiture", "roulant": false, "mois": "2026-10" },
+    { "de": "Serrières-en-Chautagne", "depDe": "73", "vers": "Paris", "depVers": "75", "mode": "plateau", "vehicule": "utilitaire", "roulant": true, "mois": "2026-10" },
+    { "de": "Annemasse", "depDe": "74", "vers": "Paris", "depVers": "75", "mode": "plateau", "vehicule": "utilitaire", "roulant": false, "mois": "2026-10" },
+    { "de": "Bezons", "depDe": "95", "vers": "Thouars", "depVers": "79", "mode": "plateau", "vehicule": "voiture", "roulant": false, "mois": "2026-10" },
+    { "de": "Massy", "depDe": "91", "vers": "Mauléon", "depVers": "79", "mode": "plateau", "vehicule": "voiture", "roulant": false, "mois": "2026-10" },
+    { "de": "L'Hermenault", "depDe": "85", "vers": "Marseille", "depVers": "13", "mode": "plateau", "vehicule": "voiture", "roulant": false, "mois": "2026-10" }
+  ]
+}

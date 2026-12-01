@@ -36,6 +36,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run check
+      - run: npm run seo:qualite
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -59,7 +60,9 @@ jobs:
       - name: Ping IndexNow
         run: |
           sleep 30
-          urls=$(curl -fsSL https://secoto-transport.fr/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | head -n 10000 | jq -R . | jq -s -c .)
+          # Index de sitemaps : on lit chaque sitemap de famille.
+          urls=$(curl -fsSL https://secoto-transport.fr/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' \
+            | xargs -n1 curl -fsSL | grep -o '<loc>[^<]*' | sed 's/<loc>//' | head -n 10000 | jq -R . | jq -s -c .)
           curl -sS -X POST https://api.indexnow.org/indexnow \
             -H 'Content-Type: application/json; charset=utf-8' \
             -d "{\"host\":\"secoto-transport.fr\",\"key\":\"6f3c2a9e8b1d4c7fa0e5b2d9c4a1f3e8\",\"keyLocation\":\"https://secoto-transport.fr/6f3c2a9e8b1d4c7fa0e5b2d9c4a1f3e8.txt\",\"urlList\":$urls}" \

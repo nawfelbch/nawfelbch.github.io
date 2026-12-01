@@ -690,3 +690,46 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 [data-theme="light"] .bandeau-app .ba-txt span{color:#4a5568;}
 [data-theme="light"] .bandeau-app .ba-fermer{background:rgba(10,22,40,.06);color:#4a5568;}
 .bandeau-app.is-masque{transform:translateY(140%);opacity:0;pointer-events:none;}
+
+/* ---------- Pages SEO générées (trajets, villes, véhicules, services) ---------- */
+.seo{max-width:900px;margin:0 auto;padding:2rem 16px 5rem;color:var(--txt2);line-height:1.75;}
+@media(min-width:700px){.seo{padding:2.5rem 5% 5rem;}}
+.seo .page-titre{font-family:var(--font-h);font-weight:400;font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:.03em;color:var(--txt);line-height:1.05;margin-bottom:1.2rem;}
+.seo-intro{font-size:1rem;margin-bottom:.9rem;}
+.seo h2{font-family:var(--font-h);font-weight:400;font-size:1.6rem;letter-spacing:.05em;color:var(--orange);margin:2.4rem 0 .7rem;line-height:1.15;}
+.seo .seo-h3{font-size:1.15rem;color:var(--txt);margin:1.2rem 0 .5rem;}
+.seo p,.seo ul,.seo ol{margin-bottom:1rem;font-size:.96rem;}
+.seo ul,.seo ol{padding-left:1.25rem;}
+.seo li{margin-bottom:.4rem;}
+.seo a{color:var(--orange);}
+.seo-chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1.4rem 0;}
+@media(min-width:700px){.seo-chiffres{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.seo-chiffres div{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.8rem .9rem;display:flex;flex-direction:column-reverse;}
+.seo-chiffres dd{font-family:var(--font-h);font-size:1.55rem;letter-spacing:.03em;color:var(--txt);line-height:1.1;}
+.seo-chiffres dt{font-size:.78rem;color:var(--txt3);}
+.seo-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:1.2rem 0 .5rem;}
+.seo-cta .btn{color:#fff;}
+.seo-cta-note{font-size:.82rem;color:var(--txt3);}
+.seo-cta-bas{justify-content:center;margin-top:2.5rem;}
+.seo-table{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0 1.4rem;border:1px solid var(--border);border-radius:var(--radius);}
+.seo-table table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px;}
+.seo-table caption{text-align:left;padding:.7rem .9rem;font-size:.82rem;color:var(--txt3);}
+.seo-table th,.seo-table td{padding:.6rem .9rem;border-top:1px solid var(--border);text-align:left;white-space:nowrap;}
+.seo-table thead th{font-size:.78rem;font-weight:600;color:var(--txt3);border-top:none;background:var(--surface);}
+.seo-table tbody th{font-weight:500;color:var(--txt);}
+.seo-table td{color:var(--txt);font-variant-numeric:tabular-nums;}
+.seo-liens{list-style:none;padding-left:0 !important;display:flex;flex-wrap:wrap;gap:.5rem;}
+.seo-liens li{margin:0;}
+.seo-liens a{display:inline-block;padding:.35rem .75rem;border:1px solid var(--border2);border-radius:999px;font-size:.85rem;text-decoration:none;color:var(--txt);}
+.seo-liens a:hover{border-color:var(--orange);color:var(--orange);}
+.seo-faq details{border-bottom:1px solid var(--border);padding:.8rem 0;}
+.seo-faq summary{cursor:pointer;color:var(--txt);font-weight:500;}
+.seo-faq details p{margin:.6rem 0 0;}
+.seo-groupe{margin:2.5rem 0 0;padding:1.2rem 1.3rem;border:1px solid var(--border2);border-left:3px solid var(--orange);border-radius:var(--radius);background:var(--surface);}
+.seo-groupe h2{margin-top:0;font-size:1.3rem;}
+.seo-maillage{margin-top:2.5rem;}
+.seo-note{margin-top:2rem;font-size:.78rem;color:var(--txt3);}
+.seo .seo-section{padding:0;}
+/* Fil d'Ariane : il est dans un <nav>, que le menu mobile masquait. */
+nav.fil a:not(.btn-nav){display:inline !important;font-size:.82rem;letter-spacing:0;color:var(--txt2) !important;}
+nav.fil a:not(.btn-nav)::after{display:none;}

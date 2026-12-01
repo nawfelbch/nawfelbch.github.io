@@ -84,10 +84,23 @@ for (const [f, $] of docs) {
   tableau.push({ page, titre, t: titre.length, d: desc.length, mots: $("main").text().split(/\s+/).filter(Boolean).length });
 }
 
-const sitemap = await readFile(path.join(RACINE, "sitemap.xml"), "utf8");
-for (const loc of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-  if (!(await existe(versFichier(loc[1].replace(SITE, ""))))) err("sitemap", `URL sans page ${loc[1]}`);
+// Index de sitemaps (un sitemap par famille de pages) : chaque URL listée doit
+// exister, et chaque page indexable doit figurer dans un sitemap.
+const index = await readFile(path.join(RACINE, "sitemap.xml"), "utf8");
+const dansSitemap = new Set();
+for (const sm of index.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  const fichier = path.join(RACINE, sm[1].replace(SITE, ""));
+  if (!(await existe(fichier))) { err("sitemap", `sitemap absent ${sm[1]}`); continue; }
+  const contenu = await readFile(fichier, "utf8");
+  for (const loc of contenu.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const chemin = loc[1].replace(SITE, "");
+    if (dansSitemap.has(chemin)) err("sitemap", `URL en double ${loc[1]}`);
+    dansSitemap.add(chemin);
+    if (!loc[1].startsWith(SITE + "/") || !chemin.endsWith("/")) err("sitemap", `URL non canonique ${loc[1]}`);
+    if (!(await existe(versFichier(chemin)))) err("sitemap", `URL sans page ${loc[1]}`);
+  }
 }
+for (const { page } of tableau) if (!page.endsWith(".html") && !dansSitemap.has(page)) err(page, "absente des sitemaps");
 
 console.table(tableau);
 if (erreurs.length) { console.error(erreurs.join("\n")); process.exit(1); }

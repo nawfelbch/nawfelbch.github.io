@@ -1,0 +1,1389 @@
+[
+ {
+  "slug": "paris",
+  "nom": "Paris",
+  "insee": "75056",
+  "departement": "75",
+  "departementNom": "Paris",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 2103778,
+  "codesPostaux": [
+   "75001",
+   "75002",
+   "75003",
+   "75004",
+   "75005",
+   "75006",
+   "75007",
+   "75008",
+   "75009",
+   "75010",
+   "75011",
+   "75012",
+   "75013",
+   "75014",
+   "75015",
+   "75016",
+   "75116",
+   "75017",
+   "75018",
+   "75019",
+   "75020"
+  ],
+  "lat": 48.8566,
+  "lng": 2.3522,
+  "idf": true,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "marseille",
+  "nom": "Marseille",
+  "insee": "13055",
+  "departement": "13",
+  "departementNom": "Bouches-du-Rhône",
+  "region": "Provence-Alpes-Côte d'Azur",
+  "regionSlug": "provence-alpes-cote-d-azur",
+  "population": 886040,
+  "codesPostaux": [
+   "13001",
+   "13002",
+   "13003",
+   "13004",
+   "13005",
+   "13006",
+   "13007",
+   "13008",
+   "13009",
+   "13010",
+   "13011",
+   "13012",
+   "13013",
+   "13014",
+   "13015",
+   "13016"
+  ],
+  "lat": 43.2965,
+  "lng": 5.3698,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "lyon",
+  "nom": "Lyon",
+  "insee": "69123",
+  "departement": "69",
+  "departementNom": "Rhône",
+  "region": "Auvergne-Rhône-Alpes",
+  "regionSlug": "auvergne-rhone-alpes",
+  "population": 519127,
+  "codesPostaux": [
+   "69001",
+   "69002",
+   "69003",
+   "69004",
+   "69005",
+   "69006",
+   "69007",
+   "69008",
+   "69009"
+  ],
+  "lat": 45.764,
+  "lng": 4.8357,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "toulouse",
+  "nom": "Toulouse",
+  "insee": "31555",
+  "departement": "31",
+  "departementNom": "Haute-Garonne",
+  "region": "Occitanie",
+  "regionSlug": "occitanie",
+  "population": 514819,
+  "codesPostaux": [
+   "31000",
+   "31100",
+   "31200",
+   "31300",
+   "31400",
+   "31500"
+  ],
+  "lat": 43.6047,
+  "lng": 1.4442,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "nice",
+  "nom": "Nice",
+  "insee": "06088",
+  "departement": "06",
+  "departementNom": "Alpes-Maritimes",
+  "region": "Provence-Alpes-Côte d'Azur",
+  "regionSlug": "provence-alpes-cote-d-azur",
+  "population": 357737,
+  "codesPostaux": [
+   "06000",
+   "06100",
+   "06200",
+   "06300"
+  ],
+  "lat": 43.7102,
+  "lng": 7.262,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "nantes",
+  "nom": "Nantes",
+  "insee": "44109",
+  "departement": "44",
+  "departementNom": "Loire-Atlantique",
+  "region": "Pays de la Loire",
+  "regionSlug": "pays-de-la-loire",
+  "population": 327734,
+  "codesPostaux": [
+   "44000",
+   "44100",
+   "44200",
+   "44300"
+  ],
+  "lat": 47.2184,
+  "lng": -1.5536,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "montpellier",
+  "nom": "Montpellier",
+  "insee": "34172",
+  "departement": "34",
+  "departementNom": "Hérault",
+  "region": "Occitanie",
+  "regionSlug": "occitanie",
+  "population": 310240,
+  "codesPostaux": [
+   "34000",
+   "34070",
+   "34080",
+   "34090"
+  ],
+  "lat": 43.6108,
+  "lng": 3.8767,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "strasbourg",
+  "nom": "Strasbourg",
+  "insee": "67482",
+  "departement": "67",
+  "departementNom": "Bas-Rhin",
+  "region": "Grand Est",
+  "regionSlug": "grand-est",
+  "population": 293771,
+  "codesPostaux": [
+   "67000",
+   "67100",
+   "67200"
+  ],
+  "lat": 48.5734,
+  "lng": 7.7521,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "bordeaux",
+  "nom": "Bordeaux",
+  "insee": "33063",
+  "departement": "33",
+  "departementNom": "Gironde",
+  "region": "Nouvelle-Aquitaine",
+  "regionSlug": "nouvelle-aquitaine",
+  "population": 267991,
+  "codesPostaux": [
+   "33000",
+   "33100",
+   "33200",
+   "33300",
+   "33800"
+  ],
+  "lat": 44.8378,
+  "lng": -0.5792,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "lille",
+  "nom": "Lille",
+  "insee": "59350",
+  "departement": "59",
+  "departementNom": "Nord",
+  "region": "Hauts-de-France",
+  "regionSlug": "hauts-de-france",
+  "population": 238246,
+  "codesPostaux": [
+   "59000",
+   "59160",
+   "59260",
+   "59777",
+   "59800"
+  ],
+  "lat": 50.6292,
+  "lng": 3.0573,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "rennes",
+  "nom": "Rennes",
+  "insee": "35238",
+  "departement": "35",
+  "departementNom": "Ille-et-Vilaine",
+  "region": "Bretagne",
+  "regionSlug": "bretagne",
+  "population": 230890,
+  "codesPostaux": [
+   "35000",
+   "35200",
+   "35700"
+  ],
+  "lat": 48.1173,
+  "lng": -1.6778,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "reims",
+  "nom": "Reims",
+  "insee": "51454",
+  "departement": "51",
+  "departementNom": "Marne",
+  "region": "Grand Est",
+  "regionSlug": "grand-est",
+  "population": 177674,
+  "codesPostaux": [
+   "51100"
+  ],
+  "lat": 49.2583,
+  "lng": 4.0317,
+  "idf": false,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "toulon",
+  "nom": "Toulon",
+  "insee": "83137",
+  "departement": "83",
+  "departementNom": "Var",
+  "region": "Provence-Alpes-Côte d'Azur",
+  "regionSlug": "provence-alpes-cote-d-azur",
+  "population": 179116,
+  "codesPostaux": [
+   "83000",
+   "83100",
+   "83200"
+  ],
+  "lat": 43.1242,
+  "lng": 5.928,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "saint-etienne",
+  "nom": "Saint-Étienne",
+  "insee": "42218",
+  "departement": "42",
+  "departementNom": "Loire",
+  "region": "Auvergne-Rhône-Alpes",
+  "regionSlug": "auvergne-rhone-alpes",
+  "population": 173136,
+  "codesPostaux": [
+   "42000",
+   "42100",
+   "42230"
+  ],
+  "lat": 45.4397,
+  "lng": 4.3872,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "le-havre",
+  "nom": "Le Havre",
+  "insee": "76351",
+  "departement": "76",
+  "departementNom": "Seine-Maritime",
+  "region": "Normandie",
+  "regionSlug": "normandie",
+  "population": 166687,
+  "codesPostaux": [
+   "76600",
+   "76610",
+   "76620"
+  ],
+  "lat": 49.4944,
+  "lng": 0.1079,
+  "idf": false,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "grenoble",
+  "nom": "Grenoble",
+  "insee": "38185",
+  "departement": "38",
+  "departementNom": "Isère",
+  "region": "Auvergne-Rhône-Alpes",
+  "regionSlug": "auvergne-rhone-alpes",
+  "population": 156140,
+  "codesPostaux": [
+   "38000",
+   "38100"
+  ],
+  "lat": 45.1885,
+  "lng": 5.7245,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "dijon",
+  "nom": "Dijon",
+  "insee": "21231",
+  "departement": "21",
+  "departementNom": "Côte-d'Or",
+  "region": "Bourgogne-Franche-Comté",
+  "regionSlug": "bourgogne-franche-comte",
+  "population": 161830,
+  "codesPostaux": [
+   "21000"
+  ],
+  "lat": 47.322,
+  "lng": 5.0415,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "angers",
+  "nom": "Angers",
+  "insee": "49007",
+  "departement": "49",
+  "departementNom": "Maine-et-Loire",
+  "region": "Pays de la Loire",
+  "regionSlug": "pays-de-la-loire",
+  "population": 159022,
+  "codesPostaux": [
+   "49000",
+   "49100"
+  ],
+  "lat": 47.4784,
+  "lng": -0.5632,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "nimes",
+  "nom": "Nîmes",
+  "insee": "30189",
+  "departement": "30",
+  "departementNom": "Gard",
+  "region": "Occitanie",
+  "regionSlug": "occitanie",
+  "population": 151839,
+  "codesPostaux": [
+   "30000",
+   "30900"
+  ],
+  "lat": 43.8367,
+  "lng": 4.3601,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "clermont-ferrand",
+  "nom": "Clermont-Ferrand",
+  "insee": "63113",
+  "departement": "63",
+  "departementNom": "Puy-de-Dôme",
+  "region": "Auvergne-Rhône-Alpes",
+  "regionSlug": "auvergne-rhone-alpes",
+  "population": 146351,
+  "codesPostaux": [
+   "63000",
+   "63100"
+  ],
+  "lat": 45.7772,
+  "lng": 3.087,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "aix-en-provence",
+  "nom": "Aix-en-Provence",
+  "insee": "13001",
+  "departement": "13",
+  "departementNom": "Bouches-du-Rhône",
+  "region": "Provence-Alpes-Côte d'Azur",
+  "regionSlug": "provence-alpes-cote-d-azur",
+  "population": 149695,
+  "codesPostaux": [
+   "13080",
+   "13090",
+   "13100",
+   "13290",
+   "13540"
+  ],
+  "lat": 43.5297,
+  "lng": 5.4474,
+  "idf": false,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "le-mans",
+  "nom": "Le Mans",
+  "insee": "72181",
+  "departement": "72",
+  "departementNom": "Sarthe",
+  "region": "Pays de la Loire",
+  "regionSlug": "pays-de-la-loire",
+  "population": 146249,
+  "codesPostaux": [
+   "72000",
+   "72100"
+  ],
+  "lat": 48.0061,
+  "lng": 0.1996,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "brest",
+  "nom": "Brest",
+  "insee": "29019",
+  "departement": "29",
+  "departementNom": "Finistère",
+  "region": "Bretagne",
+  "regionSlug": "bretagne",
+  "population": 142346,
+  "codesPostaux": [
+   "29200"
+  ],
+  "lat": 48.3904,
+  "lng": -4.4861,
+  "idf": false,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "tours",
+  "nom": "Tours",
+  "insee": "37261",
+  "departement": "37",
+  "departementNom": "Indre-et-Loire",
+  "region": "Centre-Val de Loire",
+  "regionSlug": "centre-val-de-loire",
+  "population": 139259,
+  "codesPostaux": [
+   "37000",
+   "37100",
+   "37200"
+  ],
+  "lat": 47.3941,
+  "lng": 0.6848,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "amiens",
+  "nom": "Amiens",
+  "insee": "80021",
+  "departement": "80",
+  "departementNom": "Somme",
+  "region": "Hauts-de-France",
+  "regionSlug": "hauts-de-france",
+  "population": 136449,
+  "codesPostaux": [
+   "80000",
+   "80080",
+   "80090"
+  ],
+  "lat": 49.8941,
+  "lng": 2.2958,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "limoges",
+  "nom": "Limoges",
+  "insee": "87085",
+  "departement": "87",
+  "departementNom": "Haute-Vienne",
+  "region": "Nouvelle-Aquitaine",
+  "regionSlug": "nouvelle-aquitaine",
+  "population": 129937,
+  "codesPostaux": [
+   "87000",
+   "87100",
+   "87280"
+  ],
+  "lat": 45.8336,
+  "lng": 1.2611,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "annecy",
+  "nom": "Annecy",
+  "insee": "74010",
+  "departement": "74",
+  "departementNom": "Haute-Savoie",
+  "region": "Auvergne-Rhône-Alpes",
+  "regionSlug": "auvergne-rhone-alpes",
+  "population": 132117,
+  "codesPostaux": [
+   "74000",
+   "74370",
+   "74600",
+   "74940",
+   "74960"
+  ],
+  "lat": 45.8992,
+  "lng": 6.1294,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "perpignan",
+  "nom": "Perpignan",
+  "insee": "66136",
+  "departement": "66",
+  "departementNom": "Pyrénées-Orientales",
+  "region": "Occitanie",
+  "regionSlug": "occitanie",
+  "population": 121616,
+  "codesPostaux": [
+   "66000",
+   "66100"
+  ],
+  "lat": 42.6887,
+  "lng": 2.8948,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "metz",
+  "nom": "Metz",
+  "insee": "57463",
+  "departement": "57",
+  "departementNom": "Moselle",
+  "region": "Grand Est",
+  "regionSlug": "grand-est",
+  "population": 122572,
+  "codesPostaux": [
+   "57000",
+   "57050",
+   "57070"
+  ],
+  "lat": 49.1193,
+  "lng": 6.1757,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "besancon",
+  "nom": "Besançon",
+  "insee": "25056",
+  "departement": "25",
+  "departementNom": "Doubs",
+  "region": "Bourgogne-Franche-Comté",
+  "regionSlug": "bourgogne-franche-comte",
+  "population": 118489,
+  "codesPostaux": [
+   "25000"
+  ],
+  "lat": 47.2378,
+  "lng": 6.0241,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "orleans",
+  "nom": "Orléans",
+  "insee": "45234",
+  "departement": "45",
+  "departementNom": "Loiret",
+  "region": "Centre-Val de Loire",
+  "regionSlug": "centre-val-de-loire",
+  "population": 116357,
+  "codesPostaux": [
+   "45000",
+   "45100"
+  ],
+  "lat": 47.903,
+  "lng": 1.9093,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "rouen",
+  "nom": "Rouen",
+  "insee": "76540",
+  "departement": "76",
+  "departementNom": "Seine-Maritime",
+  "region": "Normandie",
+  "regionSlug": "normandie",
+  "population": 117662,
+  "codesPostaux": [
+   "76000",
+   "76100"
+  ],
+  "lat": 49.4431,
+  "lng": 1.0993,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": true
+ },
+ {
+  "slug": "mulhouse",
+  "nom": "Mulhouse",
+  "insee": "68224",
+  "departement": "68",
+  "departementNom": "Haut-Rhin",
+  "region": "Grand Est",
+  "regionSlug": "grand-est",
+  "population": 104978,
+  "codesPostaux": [
+   "68100",
+   "68200"
+  ],
+  "lat": 47.7508,
+  "lng": 7.3359,
+  "idf": false,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "caen",
+  "nom": "Caen",
+  "insee": "14118",
+  "departement": "14",
+  "departementNom": "Calvados",
+  "region": "Normandie",
+  "regionSlug": "normandie",
+  "population": 109400,
+  "codesPostaux": [
+   "14000"
+  ],
+  "lat": 49.1829,
+  "lng": -0.3707,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "nancy",
+  "nom": "Nancy",
+  "insee": "54395",
+  "departement": "54",
+  "departementNom": "Meurthe-et-Moselle",
+  "region": "Grand Est",
+  "regionSlug": "grand-est",
+  "population": 103671,
+  "codesPostaux": [
+   "54000",
+   "54100"
+  ],
+  "lat": 48.6921,
+  "lng": 6.1844,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "avignon",
+  "nom": "Avignon",
+  "insee": "84007",
+  "departement": "84",
+  "departementNom": "Vaucluse",
+  "region": "Provence-Alpes-Côte d'Azur",
+  "regionSlug": "provence-alpes-cote-d-azur",
+  "population": 92188,
+  "codesPostaux": [
+   "84000",
+   "84140"
+  ],
+  "lat": 43.9493,
+  "lng": 4.8055,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "poitiers",
+  "nom": "Poitiers",
+  "insee": "86194",
+  "departement": "86",
+  "departementNom": "Vienne",
+  "region": "Nouvelle-Aquitaine",
+  "regionSlug": "nouvelle-aquitaine",
+  "population": 89916,
+  "codesPostaux": [
+   "86000"
+  ],
+  "lat": 46.5802,
+  "lng": 0.3404,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "pau",
+  "nom": "Pau",
+  "insee": "64445",
+  "departement": "64",
+  "departementNom": "Pyrénées-Atlantiques",
+  "region": "Nouvelle-Aquitaine",
+  "regionSlug": "nouvelle-aquitaine",
+  "population": 80441,
+  "codesPostaux": [
+   "64000"
+  ],
+  "lat": 43.2951,
+  "lng": -0.3708,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "la-rochelle",
+  "nom": "La Rochelle",
+  "insee": "17300",
+  "departement": "17",
+  "departementNom": "Charente-Maritime",
+  "region": "Nouvelle-Aquitaine",
+  "regionSlug": "nouvelle-aquitaine",
+  "population": 79851,
+  "codesPostaux": [
+   "17000"
+  ],
+  "lat": 46.1603,
+  "lng": -1.1511,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "cannes",
+  "nom": "Cannes",
+  "insee": "06029",
+  "departement": "06",
+  "departementNom": "Alpes-Maritimes",
+  "region": "Provence-Alpes-Côte d'Azur",
+  "regionSlug": "provence-alpes-cote-d-azur",
+  "population": 74350,
+  "codesPostaux": [
+   "06150",
+   "06400"
+  ],
+  "lat": 43.5528,
+  "lng": 7.0174,
+  "idf": false,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "bayonne",
+  "nom": "Bayonne",
+  "insee": "64102",
+  "departement": "64",
+  "departementNom": "Pyrénées-Atlantiques",
+  "region": "Nouvelle-Aquitaine",
+  "regionSlug": "nouvelle-aquitaine",
+  "population": 54306,
+  "codesPostaux": [
+   "64100"
+  ],
+  "lat": 43.4929,
+  "lng": -1.4748,
+  "idf": false,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "chambery",
+  "nom": "Chambéry",
+  "insee": "73065",
+  "departement": "73",
+  "departementNom": "Savoie",
+  "region": "Auvergne-Rhône-Alpes",
+  "regionSlug": "auvergne-rhone-alpes",
+  "population": 59964,
+  "codesPostaux": [
+   "73000"
+  ],
+  "lat": 45.5646,
+  "lng": 5.9178,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "valence",
+  "nom": "Valence",
+  "insee": "26362",
+  "departement": "26",
+  "departementNom": "Drôme",
+  "region": "Auvergne-Rhône-Alpes",
+  "regionSlug": "auvergne-rhone-alpes",
+  "population": 64458,
+  "codesPostaux": [
+   "26000"
+  ],
+  "lat": 44.9334,
+  "lng": 4.8924,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "troyes",
+  "nom": "Troyes",
+  "insee": "10387",
+  "departement": "10",
+  "departementNom": "Aube",
+  "region": "Grand Est",
+  "regionSlug": "grand-est",
+  "population": 62088,
+  "codesPostaux": [
+   "10000"
+  ],
+  "lat": 48.2973,
+  "lng": 4.0744,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "rodez",
+  "nom": "Rodez",
+  "insee": "12202",
+  "departement": "12",
+  "departementNom": "Aveyron",
+  "region": "Occitanie",
+  "regionSlug": "occitanie",
+  "population": 23981,
+  "codesPostaux": [
+   "12000"
+  ],
+  "lat": 44.3506,
+  "lng": 2.575,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "angouleme",
+  "nom": "Angoulême",
+  "insee": "16015",
+  "departement": "16",
+  "departementNom": "Charente",
+  "region": "Nouvelle-Aquitaine",
+  "regionSlug": "nouvelle-aquitaine",
+  "population": 41908,
+  "codesPostaux": [
+   "16000"
+  ],
+  "lat": 45.6484,
+  "lng": 0.1562,
+  "idf": false,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "boulogne-billancourt",
+  "nom": "Boulogne-Billancourt",
+  "insee": "92012",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 119019,
+  "codesPostaux": [
+   "92100"
+  ],
+  "lat": 48.8397,
+  "lng": 2.2399,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "saint-denis",
+  "nom": "Saint-Denis",
+  "insee": "93066",
+  "departement": "93",
+  "departementNom": "Seine-Saint-Denis",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 149077,
+  "codesPostaux": [
+   "93200",
+   "93210",
+   "93380"
+  ],
+  "lat": 48.9362,
+  "lng": 2.3574,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "argenteuil",
+  "nom": "Argenteuil",
+  "insee": "95018",
+  "departement": "95",
+  "departementNom": "Val-d'Oise",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 106130,
+  "codesPostaux": [
+   "95100"
+  ],
+  "lat": 48.9472,
+  "lng": 2.2467,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "montreuil",
+  "nom": "Montreuil",
+  "insee": "93048",
+  "departement": "93",
+  "departementNom": "Seine-Saint-Denis",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 111934,
+  "codesPostaux": [
+   "93100"
+  ],
+  "lat": 48.8638,
+  "lng": 2.4485,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "nanterre",
+  "nom": "Nanterre",
+  "insee": "92050",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 97783,
+  "codesPostaux": [
+   "92000"
+  ],
+  "lat": 48.8924,
+  "lng": 2.2071,
+  "idf": true,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "vitry-sur-seine",
+  "nom": "Vitry-sur-Seine",
+  "insee": "94081",
+  "departement": "94",
+  "departementNom": "Val-de-Marne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 93963,
+  "codesPostaux": [
+   "94400"
+  ],
+  "lat": 48.7875,
+  "lng": 2.3928,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "creteil",
+  "nom": "Créteil",
+  "insee": "94028",
+  "departement": "94",
+  "departementNom": "Val-de-Marne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 93397,
+  "codesPostaux": [
+   "94000"
+  ],
+  "lat": 48.7904,
+  "lng": 2.4556,
+  "idf": true,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "versailles",
+  "nom": "Versailles",
+  "insee": "78646",
+  "departement": "78",
+  "departementNom": "Yvelines",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 84095,
+  "codesPostaux": [
+   "78000"
+  ],
+  "lat": 48.8049,
+  "lng": 2.1204,
+  "idf": true,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "colombes",
+  "nom": "Colombes",
+  "insee": "92025",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 91053,
+  "codesPostaux": [
+   "92700"
+  ],
+  "lat": 48.9226,
+  "lng": 2.2522,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "asnieres-sur-seine",
+  "nom": "Asnières-sur-Seine",
+  "insee": "92004",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 93941,
+  "codesPostaux": [
+   "92600"
+  ],
+  "lat": 48.9145,
+  "lng": 2.2874,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "courbevoie",
+  "nom": "Courbevoie",
+  "insee": "92026",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 82902,
+  "codesPostaux": [
+   "92400"
+  ],
+  "lat": 48.8973,
+  "lng": 2.2522,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "rueil-malmaison",
+  "nom": "Rueil-Malmaison",
+  "insee": "92063",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 82874,
+  "codesPostaux": [
+   "92500"
+  ],
+  "lat": 48.8778,
+  "lng": 2.1803,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "aubervilliers",
+  "nom": "Aubervilliers",
+  "insee": "93001",
+  "departement": "93",
+  "departementNom": "Seine-Saint-Denis",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 88365,
+  "codesPostaux": [
+   "93300"
+  ],
+  "lat": 48.9146,
+  "lng": 2.3821,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "champigny-sur-marne",
+  "nom": "Champigny-sur-Marne",
+  "insee": "94017",
+  "departement": "94",
+  "departementNom": "Val-de-Marne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 78072,
+  "codesPostaux": [
+   "94500"
+  ],
+  "lat": 48.8172,
+  "lng": 2.5156,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "saint-maur-des-fosses",
+  "nom": "Saint-Maur-des-Fossés",
+  "insee": "94068",
+  "departement": "94",
+  "departementNom": "Val-de-Marne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 76572,
+  "codesPostaux": [
+   "94100",
+   "94210"
+  ],
+  "lat": 48.7939,
+  "lng": 2.4936,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "cergy",
+  "nom": "Cergy",
+  "insee": "95127",
+  "departement": "95",
+  "departementNom": "Val-d'Oise",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 70906,
+  "codesPostaux": [
+   "95000",
+   "95800"
+  ],
+  "lat": 49.0364,
+  "lng": 2.0761,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "evry-courcouronnes",
+  "nom": "Évry-Courcouronnes",
+  "insee": "91228",
+  "departement": "91",
+  "departementNom": "Essonne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 66919,
+  "codesPostaux": [
+   "91000",
+   "91080"
+  ],
+  "lat": 48.629,
+  "lng": 2.441,
+  "idf": true,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "meaux",
+  "nom": "Meaux",
+  "insee": "77284",
+  "departement": "77",
+  "departementNom": "Seine-et-Marne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 56905,
+  "codesPostaux": [
+   "77100"
+  ],
+  "lat": 48.9601,
+  "lng": 2.8788,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "melun",
+  "nom": "Melun",
+  "insee": "77288",
+  "departement": "77",
+  "departementNom": "Seine-et-Marne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 45995,
+  "codesPostaux": [
+   "77000"
+  ],
+  "lat": 48.5421,
+  "lng": 2.6554,
+  "idf": true,
+  "prefecture": true,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "massy",
+  "nom": "Massy",
+  "insee": "91377",
+  "departement": "91",
+  "departementNom": "Essonne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 51729,
+  "codesPostaux": [
+   "91300"
+  ],
+  "lat": 48.7309,
+  "lng": 2.2713,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "montrouge",
+  "nom": "Montrouge",
+  "insee": "92049",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 46324,
+  "codesPostaux": [
+   "92120"
+  ],
+  "lat": 48.8164,
+  "lng": 2.3165,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "issy-les-moulineaux",
+  "nom": "Issy-les-Moulineaux",
+  "insee": "92040",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 67669,
+  "codesPostaux": [
+   "92130"
+  ],
+  "lat": 48.8245,
+  "lng": 2.27,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "levallois-perret",
+  "nom": "Levallois-Perret",
+  "insee": "92044",
+  "departement": "92",
+  "departementNom": "Hauts-de-Seine",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 68092,
+  "codesPostaux": [
+   "92300"
+  ],
+  "lat": 48.895,
+  "lng": 2.2875,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "saint-germain-en-laye",
+  "nom": "Saint-Germain-en-Laye",
+  "insee": "78551",
+  "departement": "78",
+  "departementNom": "Yvelines",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 45931,
+  "codesPostaux": [
+   "78100",
+   "78112"
+  ],
+  "lat": 48.8989,
+  "lng": 2.0938,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ },
+ {
+  "slug": "ivry-sur-seine",
+  "nom": "Ivry-sur-Seine",
+  "insee": "94041",
+  "departement": "94",
+  "departementNom": "Val-de-Marne",
+  "region": "Île-de-France",
+  "regionSlug": "ile-de-france",
+  "population": 65064,
+  "codesPostaux": [
+   "94200"
+  ],
+  "lat": 48.8157,
+  "lng": 2.3849,
+  "idf": true,
+  "prefecture": false,
+  "capitaleRegion": false
+ }
+]

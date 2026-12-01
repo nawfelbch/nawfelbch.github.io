@@ -1,0 +1,79 @@
+{#- Gabarit unique des pages SEO programmatiques (trajet, ville, véhicule × ville,
+    service, région, hub). Le contenu vient de _data/seoPages.js. -#}
+{%- set s = seo -%}
+<article class="seo">
+  <div class="seo-tete">
+    <h1 class="page-titre">{{ s.h1 }}</h1>
+    {%- for p in s.intro %}
+    <p class="seo-intro">{{ p }}</p>
+    {%- endfor %}
+    {%- if s.chiffres and s.chiffres.length %}
+    <dl class="seo-chiffres">
+      {%- for c in s.chiffres %}
+      <div><dt>{{ c.l }}</dt><dd>{{ c.v }}</dd></div>
+      {%- endfor %}
+    </dl>
+    {%- endif %}
+    <p class="seo-cta"><a class="btn" href="{{ s.cta.slug | lienApp }}">{{ s.cta.texte }}</a> <span class="seo-cta-note">0 € à la réservation · paiement à la livraison</span></p>
+  </div>
+
+  {%- for sec in s.sections %}
+  <section class="seo-section">
+    <h2>{{ sec.h2 }}</h2>
+    {%- for p in sec.p %}<p>{{ p }}</p>{% endfor %}
+    {%- if sec.tableau %}
+    <div class="seo-table"><table>
+      <caption>{{ sec.tableau.titre }}</caption>
+      <thead><tr><th scope="col">Véhicule</th><th scope="col">Standard</th><th scope="col">Express</th></tr></thead>
+      <tbody>{% for l in sec.tableau.lignes %}<tr><th scope="row">{{ l.libelle }}</th><td>{{ l.standard }}</td><td>{{ l.express }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {%- endif %}
+    {%- if sec.tableauVille %}
+    <div class="seo-table"><table>
+      <thead><tr><th scope="col">Destination</th><th scope="col">Distance</th><th scope="col">Durée</th><th scope="col">Citadine (plateau)</th><th scope="col">Moto</th><th scope="col">Convoyage</th></tr></thead>
+      <tbody>{% for l in sec.tableauVille %}<tr><th scope="row">{% if l.url %}<a href="{{ l.url }}">{{ l.nom }}</a>{% else %}{{ l.nom }}{% endif %}</th><td>{{ l.km }}</td><td>{{ l.duree }}</td><td>{{ l.voiture }}</td><td>{{ l.moto }}</td><td>{{ l.convoyage }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {%- endif %}
+    {%- if sec.tableauVehicule %}
+    <div class="seo-table"><table>
+      <thead><tr><th scope="col">Destination</th><th scope="col">Distance</th><th scope="col">Durée</th><th scope="col">Standard</th><th scope="col">Express</th></tr></thead>
+      <tbody>{% for l in sec.tableauVehicule %}<tr><th scope="row">{% if l.url %}<a href="{{ l.url }}">{{ l.nom }}</a>{% else %}{{ l.nom }}{% endif %}</th><td>{{ l.km }}</td><td>{{ l.duree }}</td><td>{{ l.standard }}</td><td>{{ l.express }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {%- endif %}
+    {%- if sec.tableauExemples %}
+    <div class="seo-table"><table>
+      <thead><tr><th scope="col">Trajet</th><th scope="col">Distance</th>{% for c in sec.colonnes %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for l in sec.tableauExemples %}<tr><th scope="row">{% if l.url %}<a href="{{ l.url }}">{{ l.trajet }}</a>{% else %}{{ l.trajet }}{% endif %}</th><td>{{ l.km }}</td>{% if l.c1 %}<td>{{ l.c1 }}</td>{% endif %}{% if l.c2 %}<td>{{ l.c2 }}</td>{% endif %}{% if l.c3 %}<td>{{ l.c3 }}</td>{% endif %}</tr>{% endfor %}</tbody>
+    </table></div>
+    {%- endif %}
+    {%- if sec.ul %}<ul>{% for x in sec.ul %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    {%- if sec.ol %}<ol>{% for x in sec.ol %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
+    {%- if sec.liensListe and sec.liensListe.length %}<ul class="seo-liens">{% for x in sec.liensListe %}<li><a href="{{ x.url }}">{{ x.nom }}</a></li>{% endfor %}</ul>{% endif %}
+  </section>
+  {%- endfor %}
+
+  {%- if s.faq and s.faq.length %}
+  <section class="seo-section seo-faq">
+    <h2>Questions fréquentes</h2>
+    {%- for f in s.faq %}
+    <details><summary>{{ f.q }}</summary><p>{{ f.r }}</p></details>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  {%- if s.renovation %}
+  <aside class="seo-groupe">
+    <h2>Le groupe SECOTO</h2>
+    <p>Vous déménagez ou rénovez votre logement ? Découvrez <a href="https://secoto-renovation.fr/" rel="noopener">SECOTO Rénovation</a> : la mise en relation avec des artisans vérifiés en Île-de-France, avec la même simplicité. <a href="/a-propos/">En savoir plus sur le groupe</a>.</p>
+  </aside>
+  {%- endif %}
+
+  <section class="seo-section seo-maillage">
+    {%- for titre, l in s.liens %}
+    <div><h2 class="seo-h3">{{ titre }}</h2><ul class="seo-liens">{% for x in l %}<li><a href="{{ x.url }}">{{ x.nom }}</a></li>{% endfor %}</ul></div>
+    {%- endfor %}
+  </section>
+
+  <p class="seo-cta seo-cta-bas"><a class="btn" href="{{ s.cta.slug | lienApp }}">{{ s.cta.texte }}</a></p>
+  <p class="seo-note">{{ site.mentionRole }}{% if s.source %} {{ s.source }}{% endif %}</p>
+</article>

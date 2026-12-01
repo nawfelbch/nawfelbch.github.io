@@ -8,10 +8,14 @@
     "build": "node scripts/bareme.mjs && eleventy",
     "build:preview": "PREVIEW=1 eleventy",
     "serve": "eleventy --serve",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "seo:villes": "node scripts/seo/villes.mjs",
+    "seo:routes": "NODE_USE_ENV_PROXY=1 node scripts/seo/routes.mjs",
+    "seo:qualite": "node scripts/seo/qualite.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.2",
+    "@etalab/decoupage-administratif": "6.1.0",
     "@fontsource/bebas-neue": "5.2.5",
     "@fontsource/dm-sans": "5.2.5",
     "cheerio": "1.0.0"

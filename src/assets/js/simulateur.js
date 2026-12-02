@@ -209,7 +209,7 @@
   function showFallback(msg) {
     const mode = (form.querySelector('input[name="sim-mode"]:checked') || {}).value || 'convoyage';
     fbTxt.textContent = msg;
-    fbLink.href = lienApp({ service: mode, from: fFrom.value.trim(), to: fTo.value.trim() });
+    fbLink.href = lienApp({ service: mode, from: fFrom.value.trim(), to: fTo.value.trim(), gabarit: ($('sim-cat') || {}).value || 'berline' });
     fb.hidden = false;
   }
 
@@ -307,7 +307,8 @@
       alt.hidden = false;
     } else alt.hidden = true;
 
-    const url = lienApp({ service: mode, from: a.n, to: b.n });
+    // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
+    const url = lienApp({ service: mode, from: a.n, to: b.n, gabarit: cat, roulant: rolling ? '1' : '0' });
     $('sim-book').href = url;
     $('sim-book').textContent = 'Réserver à ' + eur(price);
 

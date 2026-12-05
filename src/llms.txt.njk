@@ -1,0 +1,50 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+{#- /llms.txt : fiche de présentation lue par les assistants IA (ChatGPT, Perplexity, Claude…).
+    Les prix viennent du barème réel (prix.js) et la FAQ de faqAccueil.js : rien n'est recopié à la main. -#}
+{%- set L = prix.libelles -%}
+# SECOTO
+
+> SECOTO organise le transport de véhicules partout en France métropolitaine : voitures, motos, scooters, utilitaires, caravanes, camping-cars et véhicules non roulants, sur camion plateau ou en convoyage par chauffeur. Le prix s'affiche en 30 secondes sur {{ site.url | replace("https://", "") }}, sans inscription. {{ site.mentionRole }}
+
+## L'essentiel
+
+- Site : {{ site.url }}/
+- Réserver et suivre une commande : {{ site.appUrl }}
+- Application iPhone : {{ site.appStore }}
+- Téléphone : {{ site.telephone }} ({{ site.telephoneIntl }})
+- E-mail : {{ site.email }}
+- Adresse : {{ site.adresse.rue }}, {{ site.adresse.codePostal }} {{ site.adresse.ville }}, France
+- SIRET : {{ site.siret }}
+- Zone : toute la France métropolitaine, présence forte en Île-de-France et sur la Côte d'Azur ; trajets vers ou depuis l'étranger sur demande.
+- Paiement : 0 € à la réservation (carte enregistrée en garantie), règlement à l'arrivée du véhicule par carte, virement, espèces au transporteur (jusqu'à 1 000 €) ou Klarna dès 500 €. Si aucun transporteur n'accepte, rien n'est prélevé.
+
+## Tarifs (barème en vigueur)
+
+- Convoyage par chauffeur : {{ L.convoyagePriseEnCharge }} de prise en charge + {{ L.convoyageKm }}/km pour une voiture, à partir de {{ L.convoyageMin }}, carburant et péages inclus.
+- Plateau, citadine : dès {{ L.citadineMin }}.
+- Plateau, berline ou SUV compact : dès {{ L.berlineMin }}.
+- Plateau, 4x4 ou grand SUV : dès {{ L.grandMin }}.
+- Plateau, moto ou scooter : dès {{ L.motoMin }} ; jamais plus de {{ L.plafondMoto }} entre l'Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes.
+- Utilitaire, caravane ou camping-car : dès {{ L.utilitaireMin }}.
+- Délais : Express sous {{ L.expressDelai }} (+ {{ L.expressPct }}), Standard sous {{ L.standardDelai }}, Éco de ville à ville sous {{ L.ecoDelai }}.
+- Le prix exact d'un trajet s'obtient dans le simulateur : {{ site.url }}/#simulateur
+
+## Questions fréquentes
+{% for f in faqAccueil %}
+### {{ f.q }}
+{{ f.r }}
+{% endfor %}
+## Pages utiles
+
+- [Accueil et simulateur de prix]({{ site.url }}/)
+- [Professionnels et flottes]({{ site.url }}/professionnels/)
+- [Mentions légales]({{ site.url }}/mentions-legales/)
+{%- for p in seoPages.toutes %}{% if p.famille == "services" or p.famille == "hubs" %}
+- [{{ p.h1 or p.titre or p.title }}]({{ site.url }}{{ p.url }}){% endif %}{% endfor %}
+
+## Exemples de trajets
+{% for p in seoPages.toutes %}{% if p.famille == "trajets" and loop.index0 < 400 %}
+- [{{ p.h1 or p.titre or p.title }}]({{ site.url }}{{ p.url }}){% endif %}{% endfor %}

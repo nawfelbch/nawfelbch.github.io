@@ -46,11 +46,42 @@
   /* ── Provenance de la visite, transmise à l'app (tableau Acquisition) ──
      - campagne payante (gclid, utm_* reçus) : transmise telle quelle ;
      - arrivée depuis Google sans gclid : « Google naturel » ;
+     - arrivée depuis un autre site connu (Bing, ChatGPT, Facebook…) : son nom
+       devient la source (utm_source), le site précis va dans utm_content ;
      - sinon : « Site » (utm déjà présents sur chaque lien).
      Conservée dans l'onglet le temps de la visite (aucun cookie). */
   const CLES_PAYANT = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid'];
   const CLES_UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
   const GOOGLE = /^https?:\/\/(www\.)?google\.[a-z.]{2,8}(\/|$)/i;
+  // [motif de l'hôte, source, medium] — le premier qui correspond l'emporte.
+  const REFERENTS = [
+    [/(^|\.)bing\.com$/, 'bing', 'organic'],
+    [/(^|\.)duckduckgo\.com$/, 'duckduckgo', 'organic'],
+    [/(^|\.)yahoo\.[a-z.]+$/, 'yahoo', 'organic'],
+    [/(^|\.)ecosia\.org$/, 'ecosia', 'organic'],
+    [/(^|\.)qwant\.com$/, 'qwant', 'organic'],
+    [/(^|\.)(chatgpt\.com|chat\.openai\.com)$/, 'chatgpt.com', 'ia'],
+    [/(^|\.)perplexity\.ai$/, 'perplexity', 'ia'],
+    [/^gemini\.google\.com$/, 'gemini', 'ia'],
+    [/^copilot\.microsoft\.com$/, 'copilot', 'ia'],
+    [/(^|\.)claude\.ai$/, 'claude', 'ia'],
+    [/(^|\.)(facebook\.com|fb\.com|messenger\.com)$/, 'facebook', 'social'],
+    [/(^|\.)instagram\.com$/, 'instagram', 'social'],
+    [/(^|\.)(linkedin\.com|lnkd\.in)$/, 'linkedin', 'social'],
+    [/(^|\.)(t\.co|x\.com|twitter\.com)$/, 'x', 'social'],
+    [/(^|\.)tiktok\.com$/, 'tiktok', 'social'],
+    [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube', 'social'],
+    [/(^|\.)leboncoin\.fr$/, 'leboncoin', 'referral'],
+  ];
+  // Site d'où vient le visiteur : null pour Google (traité à part), pour une
+  // page SECOTO ou sans référent ; sinon { source, medium, hote }.
+  const classerReferent = (ref) => {
+    let hote = '';
+    try { hote = new URL(ref).hostname.toLowerCase(); } catch (e) { return null; }
+    if (!hote || /(^|\.)secoto-transport\.fr$/.test(hote) || GOOGLE.test(ref)) return null;
+    const r = REFERENTS.find(([motif]) => motif.test(hote));
+    return r ? { source: r[1], medium: r[2], hote } : { source: 'autre-site', medium: 'referral', hote };
+  };
   const lireProv = () => { try { return JSON.parse(sessionStorage.getItem('secoto_prov') || 'null'); } catch (e) { return null; } };
   const ecrireProv = v => { try { sessionStorage.setItem('secoto_prov', JSON.stringify(v)); } catch (e) { /* navigation privée : sans effet */ } };
   let prov = lireProv();
@@ -58,8 +89,20 @@
     const q = new URLSearchParams(location.search);
     const recus = {};
     [...CLES_PAYANT, ...CLES_UTM].forEach(k => { const v = q.get(k); if (v) recus[k] = v.slice(0, 200); });
-    if (Object.keys(recus).length) { prov = { type: 'campagne', params: recus }; ecrireProv(prov); return; }
-    if (!prov && GOOGLE.test(document.referrer || '')) { prov = { type: 'google-naturel' }; ecrireProv(prov); }
+    const ref = document.referrer || '';
+    if (Object.keys(recus).length) {
+      // Un simple fbclid (lien partagé sur Facebook ou Instagram, sans pub
+      // ni utm) : la source est le réseau, pas « Site ».
+      if (!recus.utm_source && !recus.gclid && !recus.gbraid && !recus.wbraid && !recus.msclkid) {
+        const r = classerReferent(ref) || (recus.fbclid ? { source: 'facebook', medium: 'social', hote: '' } : null);
+        if (r) { prov = { type: 'referent', ...r, params: recus }; ecrireProv(prov); return; }
+      }
+      prov = { type: 'campagne', params: recus }; ecrireProv(prov); return;
+    }
+    if (prov) return;
+    if (GOOGLE.test(ref)) { prov = { type: 'google-naturel' }; ecrireProv(prov); return; }
+    const r = classerReferent(ref);
+    if (r) { prov = { type: 'referent', ...r }; ecrireProv(prov); }
   })();
 
   // Complète un lien vers l'app avec la provenance de la visite.
@@ -68,7 +111,13 @@
     try {
       const u = new URL(href);
       if (prov.type === 'google-naturel') u.searchParams.set('utm_content', 'google-naturel');
-      else if (prov.type === 'campagne') {
+      else if (prov.type === 'referent') {
+        u.searchParams.set('utm_source', prov.source);
+        u.searchParams.set('utm_medium', prov.medium);
+        if (prov.hote) u.searchParams.set('utm_content', prov.hote.slice(0, 100));
+        const p = prov.params || {};
+        CLES_PAYANT.forEach(k => { if (p[k]) u.searchParams.set(k, p[k]); });
+      } else if (prov.type === 'campagne') {
         const p = prov.params || {};
         if (p.utm_source) CLES_UTM.forEach(k => { if (p[k]) u.searchParams.set(k, p[k]); else u.searchParams.delete(k); });
         CLES_PAYANT.forEach(k => { if (p[k]) u.searchParams.set(k, p[k]); });

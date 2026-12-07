@@ -2,6 +2,8 @@
 
 Eleventy (pages HTML pré-rendues) publié sur GitHub Pages par `.github/workflows/pages.yml`.
 
+Provenance des visiteurs (`src/assets/js/site.js`, 07/12/2026) : Google sans pub → `utm_content=google-naturel` ; Bing, DuckDuckGo, Yahoo, Ecosia, Qwant (`organic`), ChatGPT, Perplexity, Gemini, Copilot, Claude (`ia`), Facebook, Instagram, LinkedIn, X, TikTok, YouTube (`social`) → `utm_source` = ce nom, `utm_content` = le site exact ; simple `fbclid` → `facebook` ; autre site → `autre-site` ; campagnes inchangées ; visite directe → « site ».
+
 - `src/` : pages (`*.njk`), gabarits (`_includes/`), données (`_data/`), CSS/JS/images (`assets/`).
 - `src/_data/bareme.json` : barème client lu dans l'app (`npm run bareme`) : convoyage (`secoto_bareme_public`) et plateau v3 par type de véhicule, Express et Éco (`secoto_bareme_v3_public`). Ne pas le modifier à la main.
 - `src/assets/js/tarif.js` : lecture du barème v3 pour un trajet, partagée par le simulateur et `prix.js`.

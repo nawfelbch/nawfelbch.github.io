@@ -1,1 +1,1 @@
-{ "_aide": "lotsPublies : lots mis en ligne (1 = vague 1, premier lot ; ajouter 2 une semaine plus tard). rejets : URL écartées par le contrôle qualité.", "lotsPublies": [1], "rejets": [] }
+{ "_aide": "lotsPublies : lots mis en ligne (1 = vague 1, premier lot ; ajouter 2 une semaine plus tard). rejets : URL écartées par le contrôle qualité.", "lotsPublies": [1, 2], "rejets": [] }

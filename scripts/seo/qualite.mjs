@@ -59,7 +59,7 @@ const seoPages = pages.filter((p) => p.seo);
 // 1. Longueur.
 // Les pages de navigation (hubs, régions, à propos) ne sont pas des pages
 // d'atterrissage : elles sont contrôlées sur tout le reste, pas sur la longueur.
-const navigation = (u) => ["/trajets/", "/villes/", "/services/", "/a-propos/"].includes(u) || u.startsWith("/regions/");
+const navigation = (u) => ["/trajets/", "/villes/", "/services/", "/a-propos/", "/guides/"].includes(u) || u.startsWith("/regions/");
 for (const p of seoPages) if (!navigation(p.url) && p.mots < MOTS_MIN) rejeter(p.url, `${p.mots} mots (< ${MOTS_MIN})`);
 
 // 3. Champs vides ou invalides.

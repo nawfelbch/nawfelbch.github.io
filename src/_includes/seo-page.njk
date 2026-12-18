@@ -14,7 +14,7 @@
       {%- endfor %}
     </dl>
     {%- endif %}
-    <p class="seo-cta"><a class="btn" href="{{ s.cta.slug | lienApp }}">{{ s.cta.texte }}</a> <span class="seo-cta-note">0 € à la réservation · paiement à la livraison</span></p>
+    <p class="seo-cta"><a class="btn" href="{{ s.cta.slug | lienApp(s.cta.params or {}) }}">{{ s.cta.texte }}</a> <span class="seo-cta-note">0 € à la réservation · paiement à la livraison</span></p>
   </div>
 
   {%- for sec in s.sections %}
@@ -74,6 +74,6 @@
     {%- endfor %}
   </section>
 
-  <p class="seo-cta seo-cta-bas"><a class="btn" href="{{ s.cta.slug | lienApp }}">{{ s.cta.texte }}</a></p>
+  <p class="seo-cta seo-cta-bas"><a class="btn" href="{{ s.cta.slug | lienApp(s.cta.params or {}) }}">{{ s.cta.texte }}</a></p>
   <p class="seo-note">{{ site.mentionRole }}{% if s.source %} {{ s.source }}{% endif %}</p>
 </article>

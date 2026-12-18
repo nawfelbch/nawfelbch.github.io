@@ -169,3 +169,15 @@ fil:
   </div>
   <div class="sec-cta"><a href="{{ 'professionnels' | lienApp({ compte: 'pro' }) }}" class="btn">Créer mon compte pro</a></div>
 </section>
+
+<section id="pro-metiers" aria-labelledby="metiers-title">
+  <div class="s-head c reveal">
+    <div class="stag">Par métier</div>
+    <h2 id="metiers-title" class="s-title">Votre <span class="acc">activité</span></h2>
+  </div>
+  <ul class="seo-liens">
+    {%- for p in seoPages.toutes %}{% if p.famille == "pros" %}
+    <li><a href="{{ p.url }}">{{ p.h1 }}</a></li>
+    {%- endif %}{% endfor %}
+  </ul>
+</section>

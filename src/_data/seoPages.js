@@ -649,6 +649,173 @@ function pageVehiculeVille(cle, v, lot) {
   };
 }
 
+// ================================================================ PAGES MODE × VILLE
+// Convoyage par chauffeur et transport sur plateau, au départ de chaque grande
+// ville : trajets réels (routes.json), prix du barème, textes variés par graine.
+const urlModeVille = (mode, v) => (mode === "convoyage" ? `/convoyage-voiture/${v.slug}/` : `/transport-voiture-plateau/${v.slug}/`);
+function pageModeVille(mode, v, lot = 1) {
+  const conv = mode === "convoyage";
+  const g = `${mode}-ville-${v.slug}`;
+  const dests = destinationsDe(v, 8);
+  const L8 = dests.map(({ autre, r }) => {
+    const pl = tarif("citadine", r.km, true, v, autre);
+    return { autre, r, cv: convoyage("voiture", r.km), std: pl.standard, exp: pl.express, nr: tarif("citadine", r.km, false, v, autre).standard,
+      url: TRAJETS_INDEX.has(`${v.slug}|${autre.slug}`) ? urlTrajet(v, autre) : urlVille(autre) };
+  });
+  const lignes = L8.map((x) => ({ trajet: `${v.nom} → ${x.autre.nom}`, url: x.url, km: `${nf(x.r.km)} km`, c1: duree(x.r.minutes),
+    c2: euros(conv ? x.cv : x.std), c3: euros(conv ? x.std : x.exp) }));
+  const proche = L8[0], loin = L8[L8.length - 1], mil = L8[Math.floor(L8.length / 2)];
+  const autor = [...new Set(L8.map((x) => (x.r.autoroutes || [])[0]).filter(Boolean))].slice(0, 4);
+  const via = (x) => ((x.r.autoroutes || []).length ? `, par ${liste(x.r.autoroutes.slice(0, 3).map((a) => `l’${a}`))}` : "");
+  const longe = (x) => (x.r.longe || []).map((s) => ville[s] && ville[s].nom).filter(Boolean).slice(0, 3);
+  const pKm = (p, km) => `${(p / km).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/km`;
+  const missions = MISSIONS.filter((m) => (m.depDe === v.departement || m.depVers === v.departement) && m.mode === (conv ? "convoyage" : "plateau")).slice(0, 3);
+  const Dv = deVille(v.nom), Av = aVille(v.nom);
+  let sections, faq, intro, chiffres, title, description, h1;
+
+  if (conv) {
+    const moinsCher = L8.filter((x) => x.cv < x.std);
+    h1 = `Convoyage de voiture ${Av}`;
+    title = borne(60, `Convoyage voiture ${v.nom} : prix dès ${euros(proche.cv)} | SECOTO`, `Convoyage voiture ${Av} | SECOTO`, `Convoyage ${v.nom} | SECOTO`);
+    description = borne(155, `Convoyage de voiture au départ ${Dv} par un chauffeur professionnel : ${euros(proche.cv)} vers ${proche.autre.nom}, ${euros(loin.cv)} vers ${loin.autre.nom}. Prix immédiat.`,
+      `Convoyage voiture ${Av} : ${euros(proche.cv)} vers ${proche.autre.nom}. Chauffeur professionnel vérifié, prix immédiat.`);
+    intro = [
+      un(g + "i1", [
+        `Le convoyage consiste à faire conduire votre voiture par un chauffeur professionnel, de l’adresse de départ ${Av} jusqu’à l’adresse d’arrivée. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
+        `Faire convoyer sa voiture au départ ${Dv}, c’est confier le volant à un chauffeur professionnel le temps du trajet. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport, et calcule le prix tout de suite.`,
+        `Pas le temps de conduire vous-même depuis ${v.nom} ? En convoyage, un chauffeur professionnel prend la route avec votre véhicule. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
+      ]),
+      `Sur les ${L8.length} trajets détaillés ci-dessous, le convoyage va de ${euros(proche.cv)} (${proche.autre.nom}, ${nf(proche.r.km)} km) à ${euros(loin.cv)} (${loin.autre.nom}, ${nf(loin.r.km)} km).`,
+    ];
+    chiffres = [{ v: `dès ${euros(proche.cv)}`, l: `vers ${proche.autre.nom}` }, { v: L.convoyageKm, l: "par km, voiture" }, { v: `${L8.length}`, l: "trajets chiffrés" }, { v: `sous ${L.standardDelai}`, l: "prise en charge Standard" }];
+    sections = [
+      { h2: `Prix du convoyage au départ ${Dv}`, p: [
+        `Le prix d’un convoyage de voiture se compose d’une prise en charge de ${L.convoyagePriseEnCharge} et de ${L.convoyageKm} par kilomètre, avec un minimum de ${L.convoyageMin}. ${un(g + "p1", ["Le tableau compare chaque trajet avec le prix d’une citadine sur plateau, en offre Standard.", "Pour comparer, la dernière colonne donne le prix d’une citadine transportée sur plateau, en Standard.", "En regard, la colonne plateau indique ce que coûterait le même trajet sur camion, pour une citadine."])}`,
+        moinsCher.length ? `${un(g + "p2", ["Depuis", "Au départ de", "En partant de"])} ${v.nom}, le convoyage revient moins cher que le plateau vers ${liste(moinsCher.slice(0, 4).map((x) => x.autre.nom))}.` : `Depuis ${v.nom}, le plateau reste compétitif sur ces trajets : comparez les deux colonnes avant de choisir.`,
+      ], tableauExemples: lignes, colonnes: ["Durée de route", "Convoyage", "Citadine sur plateau"] },
+      { h2: un(g + "h2b", [`Convoyage ou plateau depuis ${v.nom} ?`, "Quand préférer le plateau", "Bien choisir entre convoyage et plateau"]), p: [
+        `Vers ${mil.autre.nom} (${nf(mil.r.km)} km), le convoyage coûte ${euros(mil.cv)} et le plateau ${euros(mil.std)} : ${mil.cv < mil.std ? `soit ${euros(mil.std - mil.cv)} d’écart en faveur du convoyage` : `soit ${euros(mil.cv - mil.std)} d’écart en faveur du plateau`}. Le compteur, lui, prend environ ${nf(mil.r.km)} km en convoyage, et aucun sur plateau.`,
+        un(g + "pq", [
+          "Le plateau s’impose dès que la voiture ne peut pas rouler légalement ou sereinement : panne, accident, contrôle technique expiré, absence d’assurance, ou véhicule de valeur dont vous ne voulez pas augmenter le kilométrage.",
+          "Choisissez plutôt le plateau si la voiture est immobilisée, si son contrôle technique ou son assurance ne sont plus valides, ou si vous tenez à garder le kilométrage intact (voiture de collection, véhicule en vente).",
+          "Le convoyage suppose une voiture en état de rouler. Pour un véhicule en panne, accidenté, sans assurance ou sans contrôle technique valide, ou pour une voiture dont le kilométrage compte, le plateau est la bonne solution.",
+        ]),
+        `Si votre voiture ne roule pas, le même trajet ${Dv} vers ${proche.autre.nom} coûte ${euros(proche.nr)} sur plateau en Standard, chargement compris.`,
+      ] },
+      { h2: "Les conditions pour un convoyage", ul: un(g + "cond", [
+        ["Le véhicule démarre et roule normalement.", "Il est immatriculé, avec une plaque et un certificat d’immatriculation valides.", "Il est assuré pendant toute la durée du convoyage.", "Son contrôle technique est à jour.", "Le réservoir permet au moins de rejoindre la première station."],
+        ["Une voiture en état de marche, sans voyant bloquant.", "Une assurance en cours de validité.", "Un contrôle technique à jour et une immatriculation valide.", "Les papiers du véhicule remis au chauffeur au départ.", "Assez de carburant ou de charge pour démarrer le trajet."],
+      ]) },
+      { h2: `${v.nom} et ses routes`, p: [portrait(v, g, "conv"),
+        autor.length ? `Au départ ${Dv}, les itinéraires de ce tableau empruntent d’abord ${liste(autor.map((a) => `l’${a}`))}. Vers ${loin.autre.nom}, comptez ${nf(loin.r.km)} km et environ ${duree(loin.r.minutes)} de conduite${via(loin)}.` : `Vers ${loin.autre.nom}, comptez ${nf(loin.r.km)} km et environ ${duree(loin.r.minutes)} de conduite.`,
+        longe(loin).length ? `Sur ce trajet, la route passe à proximité de ${liste(longe(loin))}.` : "",
+      ].filter(Boolean) },
+      { h2: "Comment se passe le convoyage", ol: un(g + "ol", [
+        [`Vous indiquez l’adresse de départ ${Av}, l’adresse d’arrivée et le modèle : le prix du convoyage s’affiche immédiatement.`, "Vous réservez : une empreinte bancaire est réalisée, le montant n’est débité qu’après la livraison.", "Le chauffeur vérifié qui accepte la mission vous contacte, fait l’état des lieux photo et prend le volant.", "À l’arrivée, second état des lieux photo et remise des clés."],
+        ["Demande de prix dans l’application, sans inscription.", "Réservation avec empreinte bancaire : rien n’est débité avant la livraison.", `Rendez-vous ${Av} avec le chauffeur, état des lieux photo du véhicule, puis départ.`, "Livraison à l’adresse choisie, état des lieux d’arrivée, puis paiement."],
+      ]) },
+    ];
+    faq = [
+      { q: `Combien coûte un convoyage de voiture au départ ${Dv} ?`, r: `${euros(proche.cv)} vers ${proche.autre.nom}, ${euros(mil.cv)} vers ${mil.autre.nom} et ${euros(loin.cv)} vers ${loin.autre.nom}, selon le barème en vigueur. Le prix exact s’affiche dans l’application pour votre adresse.` },
+      { q: `Combien de temps dure un convoyage ${Dv} ${aVille(loin.autre.nom)} ?`, r: `L’itinéraire compte ${nf(loin.r.km)} km, soit environ ${duree(loin.r.minutes)} de route, hors pauses. La prise en charge a lieu sous ${L.standardDelai} en Standard ou sous ${L.expressDelai} en Express.` },
+      { q: "Combien de kilomètres ma voiture va-t-elle faire ?", r: `La distance de l’itinéraire : par exemple ${nf(proche.r.km)} km vers ${proche.autre.nom}. Si vous ne voulez ajouter aucun kilomètre, choisissez le transport sur plateau.` },
+      { q: "Dois-je être présent au départ et à l’arrivée ?", r: `Vous ou une personne de confiance : le chauffeur fait l’état des lieux photo avec vous ${Av} au départ, puis avec le destinataire à l’arrivée, avant de remettre les clés. Vous pouvez désigner un contact différent à chaque adresse.` },
+      { q: `Ma voiture ne roule pas, que faire ${Av} ?`, r: `Le convoyage n’est pas possible. Sur plateau, une citadine non roulante part ${Dv} vers ${proche.autre.nom} pour ${euros(proche.nr)} en Standard.` },
+    ];
+  } else {
+    const t0 = L8[1] || L8[0];
+    h1 = `Transport de voiture sur plateau ${Av}`;
+    title = borne(60, `Transport voiture plateau ${v.nom} : dès ${euros(proche.std)} | SECOTO`, `Transport voiture plateau ${v.nom} | SECOTO`, `Plateau voiture ${v.nom} | SECOTO`);
+    description = borne(155, `Transport de voiture sur plateau au départ ${Dv} : ${euros(proche.std)} vers ${proche.autre.nom}, ${euros(loin.std)} vers ${loin.autre.nom} en Standard. Transporteurs vérifiés.`,
+      `Transport voiture sur plateau ${Av} : dès ${euros(proche.std)} vers ${proche.autre.nom}. Prix immédiat, transporteurs vérifiés.`);
+    intro = [
+      un(g + "i1", [
+        `Sur plateau, votre voiture est chargée sur un camion ${Av} puis sanglée jusqu’à l’arrivée : elle ne roule pas, son compteur n’avance pas. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
+        `Le transport sur plateau au départ ${Dv} convient aux voitures roulantes comme aux véhicules immobilisés. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
+        `Faire transporter sa voiture sur camion plateau depuis ${v.nom}, c’est l’assurance qu’elle arrive sans un kilomètre de plus. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
+      ]),
+      `Pour une citadine roulante, les ${L8.length} trajets détaillés ci-dessous vont de ${euros(proche.std)} (${proche.autre.nom}) à ${euros(loin.std)} (${loin.autre.nom}) en Standard.`,
+    ];
+    chiffres = [{ v: `dès ${euros(proche.std)}`, l: `vers ${proche.autre.nom}` }, { v: `sous ${L.standardDelai}`, l: "enlèvement Standard" }, { v: `sous ${L.expressDelai}`, l: "enlèvement Express" }, { v: `${L8.length}`, l: "trajets chiffrés" }];
+    const gab = [["Citadine (Clio, 208, Polo…)", "citadine"], ["Berline ou SUV compact", "berline"], ["4x4 ou grand SUV", "grand"], ["Moto ou scooter", "moto"], ["Utilitaire (jusqu’à 3,5 t)", "utilitaire"]];
+    sections = [
+      { h2: `Prix du plateau au départ ${Dv}`, p: [
+        un(g + "p1", [`Prix pour une citadine roulante, en Standard (enlèvement sous ${L.standardDelai}) et en Express (sous ${L.expressDelai}).`, `Le tableau donne, pour une citadine, le prix Standard (départ sous ${L.standardDelai}) et le prix Express (départ sous ${L.expressDelai}).`, `Chaque ligne indique le prix d’une citadine sur plateau : Standard sous ${L.standardDelai}, Express sous ${L.expressDelai}.`]),
+        `Le prix au kilomètre baisse avec la distance : ${pKm(proche.std, proche.r.km)} vers ${proche.autre.nom}, ${pKm(mil.std, mil.r.km)} vers ${mil.autre.nom}, ${pKm(loin.std, loin.r.km)} vers ${loin.autre.nom}.`,
+      ], tableauExemples: lignes, colonnes: ["Durée de route", "Standard", "Express"] },
+      { h2: un(g + "h2g", ["Le prix selon le gabarit", `Autres véhicules ${Dv} vers ${t0.autre.nom}`, "Citadine, SUV, moto, utilitaire"]), p: [
+        `Exemple sur ${v.nom} → ${t0.autre.nom} (${nf(t0.r.km)} km) : le gabarit du véhicule change le prix, de la moto à l’utilitaire.`,
+      ], tableau: { titre: `${v.nom} → ${t0.autre.nom}, véhicule roulant`, lignes: gab.map(([lib, gb]) => { const t = tarif(gb, t0.r.km, true, v, t0.autre); return { libelle: lib, standard: euros(t.standard), express: euros(t.express) }; }) } },
+      { h2: "Moto, utilitaire ou véhicule non roulant", p: [
+        `Une voiture qui ne roule plus part aussi sur plateau, chargée au treuil : ${euros(proche.nr)} ${Dv} vers ${proche.autre.nom} en Standard, contre ${euros(proche.std)} pour la même voiture roulante.`,
+        un(g + "mu", [
+          `Pour une moto, un utilitaire ou une voiture de collection, des pages dédiées détaillent les prix ${Av} : voir les liens en bas de page.`,
+          `Moto, scooter, utilitaire ou ancienne : chaque type de véhicule a sa page de prix ${Av}, accessible en bas de page.`,
+        ]),
+      ] },
+      { h2: un(g + "h2p", ["Pourquoi choisir le plateau", "Les avantages du plateau", "Ce que le plateau apporte"]), p: [
+        un(g + "av1", [
+          "Le véhicule voyage à l’arrêt : pas d’usure des pneus, de l’embrayage ou des freins, et aucun kilomètre ajouté au compteur.",
+          "Aucun kilomètre au compteur, aucune usure mécanique : c’est l’option la plus sûre pour une voiture récente, en vente ou de valeur.",
+          "Le plateau ne demande ni assurance valide ni contrôle technique à jour, puisque le véhicule ne circule pas lui-même.",
+        ]),
+        un(g + "av2", [
+          "Il accepte aussi les véhicules en panne, accidentés ou sans contrôle technique, que le convoyage ne peut pas prendre.",
+          "C’est aussi la seule solution pour une voiture immobilisée, accidentée ou dont l’assurance a expiré.",
+          "Le transporteur sangle le véhicule et réalise un état des lieux photo au chargement et à la livraison.",
+        ]),
+      ] },
+      { h2: `Itinéraires au départ ${Dv}`, p: [
+        `Vers ${mil.autre.nom} : ${nf(mil.r.km)} km, environ ${duree(mil.r.minutes)} de route${via(mil)}.`,
+        `Vers ${loin.autre.nom} : ${nf(loin.r.km)} km, environ ${duree(loin.r.minutes)}${via(loin)}${longe(loin).length ? `, en passant près de ${liste(longe(loin))}` : ""}.`,
+        un(g + "rt", [`${v.nom} compte ${nf(v.population)} habitants (INSEE) ; l’enlèvement se fait à l’adresse exacte que vous indiquez dans la commune.`, `Le transporteur vient à l’adresse que vous choisissez ${Av} (${v.codesPostaux.length > 1 ? `${v.codesPostaux.length} codes postaux` : `code postal ${v.codesPostaux[0]}`}).`]),
+      ] },
+      { h2: un(g + "h2c", ["Plateau ou convoyage ?", `Et en convoyage depuis ${v.nom} ?`, "Comparer avec le convoyage"]), p: [
+        `Si votre voiture roule et qu’elle est assurée, le convoyage par chauffeur est une autre option. Vers ${mil.autre.nom}, il coûte ${euros(mil.cv)}, contre ${euros(mil.std)} sur plateau en Standard. ${mil.cv < mil.std ? "Il est moins cher, mais il ajoute" : "Le plateau reste moins cher, et le convoyage ajouterait"} environ ${nf(mil.r.km)} km au compteur.`,
+        un(g + "pc", [
+          "Pour une voiture récente, en vente ou de collection, la plupart des propriétaires préfèrent le plateau : aucun kilomètre, aucune usure, aucun risque lié à la conduite.",
+          "Le plateau reste la seule solution pour une voiture sans assurance valide, sans contrôle technique à jour ou immobilisée.",
+          "Le bon choix dépend de l’état de la voiture et de l’importance que vous accordez à son kilométrage.",
+        ]),
+      ] },
+      { h2: "Préparer la voiture avant l’enlèvement", ul: un(g + "prep", [
+        ["Videz l’habitacle et le coffre des objets personnels.", "Prenez vos propres photos, en plus de l’état des lieux du transporteur.", "Signalez toute particularité : garde au sol basse, pneus à plat, frein à main bloqué.", "Préparez les clés et les papiers du véhicule."],
+        ["Retirez les objets de valeur et les accessoires amovibles.", "Indiquez si la voiture démarre, et si elle peut avancer pour monter sur le plateau.", "Prévoyez un accès dégagé pour le camion à l’adresse d’enlèvement.", "Gardez les clés et la carte grise à portée de main."],
+      ]) },
+      { h2: "Déroulement", ol: un(g + "ol", [
+        ["Vous indiquez le trajet et le véhicule : le prix Standard et Express s’affiche aussitôt.", "Vous réservez : une empreinte bancaire est réalisée, rien n’est débité avant la livraison.", `Le transporteur vérifié vient ${Av}, fait l’état des lieux photo, charge et sangle la voiture.`, "À la livraison, état des lieux d’arrivée, puis paiement."],
+        ["Prix immédiat dans l’application, sans inscription.", "Choix de l’offre Standard ou Express, puis réservation avec empreinte bancaire.", "Chargement sur le plateau après un état des lieux photo complet.", "Livraison, vérification contradictoire et paiement après la livraison."],
+      ]) },
+    ];
+    faq = [
+      { q: `Quel est le prix d’un transport de voiture sur plateau au départ ${Dv} ?`, r: `Pour une citadine en Standard : ${euros(proche.std)} vers ${proche.autre.nom}, ${euros(mil.std)} vers ${mil.autre.nom}, ${euros(loin.std)} vers ${loin.autre.nom}. Le prix exact s’affiche dans l’application.` },
+      { q: `Standard ou Express ${Av} : quelle différence ?`, r: `Le délai d’enlèvement : sous ${L.standardDelai} en Standard, sous ${L.expressDelai} en Express. Vers ${mil.autre.nom}, une citadine coûte ${euros(mil.std)} en Standard et ${euros(mil.exp)} en Express.` },
+      { q: `Une voiture non roulante peut-elle partir ${Dv} ?`, r: `Oui, chargée au treuil : ${euros(proche.nr)} en Standard vers ${proche.autre.nom} pour une citadine non roulante.` },
+      { q: `Le plateau est-il plus cher que le convoyage ${Av} ?`, r: `Cela dépend du trajet. Vers ${proche.autre.nom}, comptez ${euros(proche.std)} sur plateau et ${euros(proche.cv)} en convoyage ; vers ${loin.autre.nom}, ${euros(loin.std)} sur plateau et ${euros(loin.cv)} en convoyage.` },
+      { q: `Combien de temps dure le trajet ${v.nom} → ${loin.autre.nom} ?`, r: `${nf(loin.r.km)} km, environ ${duree(loin.r.minutes)} de route pour le camion, hors pauses réglementaires.` },
+    ];
+  }
+  if (missions.length) sections.push({ h2: "Missions récentes", p: [`Transports ${conv ? "en convoyage" : "sur plateau"} organisés par SECOTO et livrés, au départ ou à l’arrivée du département ${v.departement} :`], ul: missions.map(texteMission) });
+  const autre = conv ? "plateau" : "convoyage";
+  return {
+    famille: "vehicules", lot, cle: g, url: urlModeVille(mode, v), h1, title, description, intro, chiffres, sections, faq,
+    liens: {
+      "Pour aller plus loin": [
+        { url: urlVille(v), nom: `Transport de véhicule ${Av}` },
+        { url: urlModeVille(autre, v), nom: conv ? `Transport sur plateau ${Av}` : `Convoyage de voiture ${Av}` },
+        { url: conv ? SERVICES.convoyage.url : SERVICES.plateau.url, nom: conv ? SERVICES.convoyage.nom : SERVICES.plateau.nom },
+        { url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` },
+      ],
+      [`Par type de véhicule ${Av}`]: Object.keys(VEHICULES).map((k) => ({ url: urlVehiculeVille(k, v), nom: `${VEHICULES[k].titre} ${Av}` })),
+    },
+    fil: [{ nom: "Villes", url: "/villes/" }, { nom: v.nom, url: urlVille(v) }, { nom: conv ? "Convoyage" : "Plateau", url: urlModeVille(mode, v) }],
+    cta: { texte: "Calculer mon prix", slug: `${mode}-${v.slug}` },
+    renovation: false,
+    schema: serviceSchema(h1, Math.min(...L8.map((x) => (conv ? x.cv : x.std))), [v]),
+    source: "Distances : itinéraires OSRM. Prix : barème SECOTO en vigueur.",
+  };
+}
+
 // ================================================================ SÉLECTION
 // Trajets publiés : Paris ↔ chaque grande ville (deux sens), puis une page par
 // paire de grandes villes (le sens retenu est celui de la ville la plus
@@ -674,6 +841,10 @@ const pagesTrajets = TRAJETS.map((t) => pageTrajet(t.a, t.b, t.r, t.lot));
 const pagesVilles = VILLES.map((v) => pageVille(v, 1));
 const pagesVehicules = [];
 for (const v of GRANDES) for (const k of Object.keys(VEHICULES)) pagesVehicules.push(pageVehiculeVille(k, v, 2));
+const pagesModes = [];
+for (const v of GRANDES) if (v.slug !== "paris") for (const m of ["convoyage", "plateau"]) pagesModes.push(pageModeVille(m, v, 1));
+// Chaque page ville renvoie vers ses pages convoyage et plateau.
+for (const p of pagesVilles) { const v = VILLES.find((x) => urlVille(x) === p.url); if (v) p.liens["Convoyage et plateau"] = ["convoyage", "plateau"].map((m) => ({ url: urlModeVille(m, v), nom: m === "convoyage" ? `Convoyage de voiture ${aVille(v.nom)}` : `Transport sur plateau ${aVille(v.nom)}` })); }
 
 // Le lien « Trajet retour » n'existe que si la page existe.
 for (const p of pagesTrajets) {
@@ -687,8 +858,10 @@ for (const p of pagesTrajets) {
 
 // ================================================================ SERVICES, RÉGIONS, HUBS
 import { pagesServices, pageAPropos } from "./seo/services.js";
+import { pagesGuides } from "./seo/guides.js";
+import { pagesPros } from "./seo/pros.js";
 
-const toutesPages = [...pagesTrajets, ...pagesVilles, ...pagesVehicules];
+const toutesPages = [...pagesTrajets, ...pagesVilles, ...pagesVehicules, ...pagesModes];
 const publiees = (p) => CONFIG.lotsPublies.includes(p.lot) && !CONFIG.rejets.includes(p.url);
 
 const regions = [...new Set(VILLES.map((v) => v.region))].map((nom) => {
@@ -763,7 +936,10 @@ const hubServices = {
   fil: [{ nom: "Services", url: "/services/" }], cta: { texte: "Calculer mon prix", slug: "hub-services" }, renovation: false,
 };
 
-const toutes = [...toutesPages, ...services, ...pagesRegions, hubTrajets, hubVilles, hubServices, aPropos]
+const guides = pagesGuides({ euros, nf, duree, route, ville, tarif, convoyage, L, V, T, urlTrajet, TRAJETS_INDEX });
+const pros = pagesPros({ euros, L, V });
+hubServices.liens.Navigation.push({ url: "/guides/", nom: "Guides et prix" }, { url: "/professionnels/", nom: "Professionnels" });
+const toutes = [...toutesPages, ...services, ...pagesRegions, hubTrajets, hubVilles, hubServices, aPropos, ...guides, ...pros]
   .map((p) => ({ ...p, lastmod: LASTMOD, liens: p.liens || {} }));
 
 const pagesPubliees = toutes.filter(publiees);
@@ -781,6 +957,6 @@ for (const p of pagesPubliees) {
 export default {
   toutes: pagesPubliees,
   nonPubliees: toutes.filter((p) => !publiees(p)).map((p) => ({ url: p.url, lot: p.lot, famille: p.famille })),
-  familles: ["trajets", "villes", "vehicules", "services", "hubs"],
+  familles: ["trajets", "villes", "vehicules", "services", "hubs", "pros", "guides"],
   lastmod: LASTMOD,
 };

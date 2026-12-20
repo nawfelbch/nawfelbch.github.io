@@ -224,7 +224,7 @@ export function pageAPropos({ MISSIONS, texteMission }) {
       { h2: "Le groupe SECOTO", p: [
         "Après le transport de véhicules, SECOTO s’est diversifié dans la rénovation avec la même exigence : de la simplicité pour le client et des professionnels vérifiés. SECOTO Rénovation est une application de mise en relation avec des artisans vérifiés en Île-de-France.",
       ] },
-      { h2: "Nous contacter", p: [`Téléphone : ${site.telephone}. E-mail : ${site.email}. Adresse : ${site.adresse.rue}, ${site.adresse.codePostal} ${site.adresse.ville}.`] },
+      { h2: "Nous contacter", p: [`E-mail : ${site.email}. Adresse : ${site.adresse.rue}, ${site.adresse.codePostal} ${site.adresse.ville}.`], liensListe: [{ url: "/#contact", nom: "Contacter le SAV" }] },
     ],
     faq: [],
     liens: { Navigation: [{ url: "/services/", nom: "Nos services" }, { url: "/villes/", nom: "Villes" }, { url: "/trajets/", nom: "Trajets" }, { url: "/mentions-legales/", nom: "Mentions légales" }] },

@@ -321,7 +321,7 @@
       devis.querySelectorAll('input,select,textarea,button').forEach(f => { f.disabled = true; });
       msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).catch(() => {
-      dire('L’envoi n’a pas abouti. Réessayez, ou appelez-nous au 07 83 27 82 31.', true);
+      dire('L’envoi n’a pas abouti. Réessayez ou écrivez au SAV via la rubrique SAV.', true);
       if (btn) { btn.disabled = false; btn.textContent = libelle; }
     });
   });
@@ -333,6 +333,6 @@
     const g = id => (document.getElementById(id)?.value || '').trim();
     const sujet = encodeURIComponent('Contact site — ' + [g('c-prenom'), g('c-nom')].filter(Boolean).join(' '));
     const corps = encodeURIComponent(g('c-message') + '\n\nE-mail : ' + g('c-email'));
-    window.location.href = 'mailto:contact.secoto@gmail.com?subject=' + sujet + '&body=' + corps;
+    window.location.href = 'mailto:' + contact.dataset.contactEmail + '?subject=' + sujet + '&body=' + corps;
   });
 })();

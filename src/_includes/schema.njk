@@ -5,14 +5,13 @@
   "name": "SECOTO",
   "url": site.url + "/",
   "logo": site.url + "/assets/img/logo-512.png",
-  "telephone": site.telephoneIntl,
   "identifier": { "@type": "PropertyValue", "propertyID": "SIRET", "value": site.siret | replace(" ", "") },
   "email": site.email,
   "description": "Intermédiaire de mise en relation pour le transport de véhicules : SECOTO met en relation ses clients avec des transporteurs professionnels indépendants et vérifiés, qui exécutent le transport.",
   "address": { "@type": "PostalAddress", "streetAddress": site.adresse.rue, "postalCode": site.adresse.codePostal, "addressLocality": site.adresse.ville, "addressCountry": site.adresse.pays },
   "areaServed": { "@type": "Country", "name": "France" },
   "knowsAbout": ["Transport de véhicules", "Convoyage de voiture par chauffeur", "Transport de voiture sur plateau", "Transport de moto et scooter", "Transport de véhicule non roulant", "Transport d’utilitaire, de caravane et de camping-car"],
-  "contactPoint": { "@type": "ContactPoint", "telephone": site.telephoneIntl, "email": site.email, "contactType": "customer service", "areaServed": "FR", "availableLanguage": "French" },
+  "contactPoint": { "@type": "ContactPoint", "email": site.email, "contactType": "customer service", "areaServed": "FR", "availableLanguage": "French" },
   "sameAs": site.profils
 } -%}
 <script type="application/ld+json">{{ orga | json | safe }}</script>

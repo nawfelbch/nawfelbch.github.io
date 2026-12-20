@@ -258,7 +258,7 @@
     }
 
     if (isCorse(a) !== isCorse(b)) {
-      setErr(fTo, 'Trajet avec traversée maritime : votre prix exact se calcule dans l’application, ou au 07 83 27 82 31.');
+      setErr(fTo, 'Trajet avec traversée maritime : calculez votre prix exact dans l’application ou écrivez au SAV.');
       res.hidden = true; go.hidden = false; shown = false; publish(null);
       if (fromSubmit) fTo.focus();
       return;

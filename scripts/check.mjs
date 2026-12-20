@@ -3,6 +3,7 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import * as cheerio from "cheerio";
+import site from "../src/_data/site.js";
 
 const RACINE = "_site";
 const SITE = "https://secoto-transport.fr";
@@ -62,6 +63,18 @@ for (const [f, $] of docs) {
   $('script[type="application/ld+json"]').each((_, el) => { try { JSON.parse($(el).text()); } catch { err(page, "JSON-LD invalide"); } });
   const texte = $("body").text() + $('script[type="application/ld+json"]').text();
   for (const r of INTERDITS) if (r.test(texte)) err(page, `formulation interdite ${r}`);
+
+  // Le téléphone reste disponible dans la page légale, pas dans le parcours commercial.
+  const appels = $('a[href^="tel:"]');
+  if (page === "/mentions-legales/") {
+    if (!appels.toArray().some((el) => $(el).attr("href") === `tel:${site.telephoneIntl}`)) {
+      err(page, "numéro obligatoire absent de la page légale");
+    }
+  } else if (appels.length || texte.includes(site.telephone) || texte.includes(site.telephoneIntl)) {
+    err(page, "numéro direct exposé en dehors des mentions légales");
+  }
+  if (page === "/" && !$("#contact #contact-form").length) err(page, "formulaire SAV absent");
+
 
   for (const el of $("a[href], link[href], script[src], img[src]").get()) {
     const url = $(el).attr("href") || $(el).attr("src");

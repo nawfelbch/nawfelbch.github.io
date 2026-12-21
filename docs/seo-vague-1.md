@@ -38,7 +38,7 @@ Résultat sur les 664 pages : **0 rejet** (détail : `docs/seo-controle-qualite-
 
 - 5 pages, aucune erreur technique (title, description, canonical, liens, JSON-LD : OK).
 - Corrigé : le fil d’Ariane était invisible sur mobile (masqué par le style du menu) ; le pied de page pointe maintenant vers les vraies pages services, trajets, villes et à propos.
-- SIRET 951 857 531 00028 affiché (mentions légales, pied de page, données structurées Organization).
+- SIRET 951 857 531 00051 affiché (mentions légales, pied de page, données structurées Organization).
 - À faire : page Black Friday / Noël à retirer après le 31/12 ; export Search Console pour enrichir les pages classées 5–20 (au 01/12, Ubersuggest ne voit aucun mot-clé du site entre la 5e et la 20e place : le site est trop récent).
 
 ## Points à confirmer avant la mise en ligne

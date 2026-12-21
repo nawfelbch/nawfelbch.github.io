@@ -273,7 +273,7 @@
     const plateau = mode === 'plateau';
 
     $('sim-price').textContent = eur(price);
-    $('sim-price-label').textContent = plateau ? 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours' : 'Estimation';
+    $('sim-price-label').textContent = 'Estimation indicative';
     const trajet = km === 0 ? a.n + ' (trajet local)' : a.n + ' → ' + b.n + ' · env. ' + km.toLocaleString('fr-FR') + ' km';
     const grand = cat === 'caravane' || cat === 'camping_car';
     $('sim-detail').textContent = trajet + ' · ' + (plateau
@@ -310,10 +310,10 @@
     // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
     const url = lienApp({ service: mode, from: a.n, to: b.n, gabarit: cat, roulant: rolling ? '1' : '0' });
     $('sim-book').href = url;
-    $('sim-book').textContent = 'Réserver à ' + eur(price);
+    $('sim-book').textContent = 'Je souhaite recevoir des devis';
 
     go.hidden = true; res.hidden = false;
-    publish({ price, url, label: 'Réserver à ' + eur(price) });
+    publish({ price, url, label: 'Je souhaite recevoir des devis' });
 
     if (fromSubmit || !shown) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

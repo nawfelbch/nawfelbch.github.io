@@ -62,7 +62,7 @@ export function pagesGuides(ctx) {
         "Indiquez les adresses de départ et d’arrivée et choisissez « moto » : le prix Standard, Express ou Éco s’affiche aussitôt.",
         "Réservez : une empreinte bancaire est réalisée, le montant n’est débité qu’après la livraison.",
         "Le transporteur vérifié fait un état des lieux photo, charge et sangle la moto sur son plateau.",
-        "À l’arrivée, second état des lieux, puis paiement par carte, virement ou espèces (jusqu’à 1 000 €). Klarna est aussi proposé.",
+        "À l’arrivée, second état des lieux, puis règlement direct au transporteur choisi, selon son offre.",
       ] },
     ],
     faq: [

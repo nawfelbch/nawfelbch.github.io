@@ -32,7 +32,7 @@ export function pagesServices(ctx) {
   });
   const plateau = base("plateau", SERVICES.plateau, {
     title: "Transport de voiture sur plateau : prix | SECOTO",
-    description: `Transport de véhicule sur camion plateau : voiture, moto, utilitaire, non roulant. Citadine dès ${L.citadineMin}, prix immédiat, paiement à la livraison.`,
+    description: `Transport de véhicule sur camion plateau : voiture, moto, utilitaire, non roulant. Citadine dès ${L.citadineMin}, prix immédiat, règlement direct au transporteur.`,
     h1: "Transport de véhicule sur plateau",
     intro: [
       "Le transport sur plateau consiste à charger votre véhicule sur un camion — dépanneuse plateau, porte-engin ou petit porte-voitures — et à le sangler pour toute la durée du trajet. Le véhicule ne roule pas : son compteur n’avance pas, ses pneus, son embrayage et ses freins ne s’usent pas, et il n’est jamais exposé à la circulation.",
@@ -56,9 +56,9 @@ export function pagesServices(ctx) {
       ] },
       { h2: "Comment se passe un transport sur plateau", ol: [
         "Vous indiquez le trajet, le gabarit du véhicule et s’il roule : le prix s’affiche immédiatement.",
-        "Vous réservez : 0 € est prélevé, votre carte est enregistrée en garantie. Les transporteurs vérifiés compatibles reçoivent la demande.",
+        "Indiquez votre e-mail ou votre téléphone pour recevoir des devis sans engagement.",
         "Le transporteur fait l’état des lieux photo au chargement, sangle le véhicule et prend la route.",
-        "À l’arrivée, second état des lieux, remise des clés et paiement : carte, virement, espèces au transporteur (jusqu’à 1 000 €) ou Klarna à partir de 500 €.",
+        "Vous réglez directement le transporteur selon les modalités convenues avec lui.",
       ] },
       { h2: "Ce qui est vérifié chez le transporteur", p: ["Avant de pouvoir accepter une mission, chaque transporteur fournit son immatriculation (Kbis ou avis de situation), son inscription au registre des transporteurs et son attestation d’assurance responsabilité civile et marchandises transportées. SECOTO contrôle ces documents avant d’ouvrir le compte. SECOTO n’exécute pas lui-même les transports : il organise la mise en relation et le suivi de la commande."] },
     ],
@@ -66,7 +66,7 @@ export function pagesServices(ctx) {
       { q: "Le plateau est-il plus cher que le convoyage ?", r: `Pas toujours. Le convoyage coûte ${L.convoyagePriseEnCharge} + ${L.convoyageKm}/km pour une voiture : sur longue distance, le plateau Standard est souvent moins cher. Le simulateur affiche les deux prix pour votre trajet.` },
       { q: "Mon véhicule doit-il être assuré pour voyager sur plateau ?", r: "Non. Le véhicule ne circule pas : un véhicule sans assurance, sans contrôle technique ou non immatriculé peut être transporté sur plateau." },
       { q: "Combien de temps à l’avance réserver ?", r: `En Standard, l’enlèvement a lieu sous ${L.standardDelai} ; pour une date précise, réservez quelques jours avant. En Express, sous ${L.expressDelai}.` },
-      { q: "Quand est-ce que je paie ?", r: "À la livraison. 0 € à la réservation." },
+      { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur selon les modalités convenues avec lui." },
     ],
     liens: { "Autres services": autres("plateau"), "Villes": villesLiens },
     schema: serviceSch("Transport de véhicule sur plateau", Number(L.citadineMin.replace(/\D/g, ""))),
@@ -95,14 +95,14 @@ export function pagesServices(ctx) {
       { h2: "Pour qui ?", p: [
         "Le porte-voitures convient bien aux particuliers qui ne sont pas pressés et peuvent déposer leur véhicule dans une grande ville, et aux professionnels — garages, marchands, loueurs — qui déplacent plusieurs véhicules sur le même axe.",
         "Pour un véhicule à enlever à une adresse précise, à une date précise, ou pour un utilitaire, une caravane ou un camping-car, le plateau Standard ou Express est plus adapté : il vient chercher le véhicule là où il est.",
-        "Dans tous les cas, le prix de chaque formule s’affiche dans l’application avant toute réservation, et vous ne payez qu’une fois le véhicule livré.",
+        "Comparez le prix et les conditions de chaque proposition avant de choisir.",
       ] },
       { h2: "Éco, Standard, Express : résumé", ul: [
         `Éco : de ville à ville, sous ${L.ecoDelai}, prix fixe (${L.ecoCourt} jusqu’à ${L.ecoCourtKm}, ${L.ecoFrance} en France).`,
         `Standard : enlèvement à votre adresse sous ${L.standardDelai}, prix selon la distance et le gabarit.`,
         `Express : enlèvement à votre adresse sous ${L.expressDelai}, + ${L.expressPct} pour une voiture ou une moto.`,
       ] },
-      { h2: "Ce qu’il faut savoir", ul: [`Le délai est plus long qu’en plateau : jusqu’à ${L.ecoDelai}.`, "Le véhicule doit être déposé et récupéré dans les villes de l’offre, aux horaires convenus.", "État des lieux photo au dépôt et à la récupération, comme pour tout transport.", "Paiement à la livraison, 0 € à la réservation."] },
+      { h2: "Ce qu’il faut savoir", ul: [`Le délai est plus long qu’en plateau : jusqu’à ${L.ecoDelai}.`, "Le véhicule doit être déposé et récupéré dans les villes de l’offre, aux horaires convenus.", "État des lieux photo au dépôt et à la récupération, comme pour tout transport.", "Règlement direct au transporteur, 0 € à la demande de devis."] },
     ],
     faq: [
       { q: "Combien de véhicules sur un porte-voitures ?", r: "Selon le camion, plusieurs voitures sur deux niveaux. Un 4x4 ou un grand SUV occupe plus de place qu’une citadine : c’est pourquoi son prix en Éco est plus élevé." },
@@ -119,7 +119,7 @@ export function pagesServices(ctx) {
   const exC = exemples(ctx, P, (a, b, r) => ({ conv: euros(convoyage("voiture", r.km)), util: euros(convoyage("utilitaire", r.km)), plat: euros(tarif("citadine", r.km, true, a, b).standard) }));
   const conv = base("convoyage", SERVICES.convoyage, {
     title: "Convoyage de voiture par chauffeur : prix | SECOTO",
-    description: `Convoyage de véhicule par un chauffeur professionnel : ${L.convoyagePriseEnCharge} + ${L.convoyageKm}/km, dès ${L.convoyageMin}, carburant et péages inclus. Paiement à la livraison.`,
+    description: `Convoyage de véhicule par un chauffeur professionnel : ${L.convoyagePriseEnCharge} + ${L.convoyageKm}/km, dès ${L.convoyageMin}, carburant et péages inclus. Règlement direct au transporteur.`,
     h1: "Convoyage de véhicule par chauffeur",
     intro: [
       "En convoyage, un conducteur professionnel prend le volant de votre véhicule et le conduit jusqu’à destination. Pas de camion : c’est souvent la solution la plus économique sur courte et moyenne distance.",
@@ -144,10 +144,10 @@ export function pagesServices(ctx) {
     faq: [
       { q: "Le carburant est-il à ma charge ?", r: "Non : carburant et péages sont compris dans le prix du convoyage." },
       { q: "Le convoyeur peut-il récupérer le véhicule chez un vendeur ?", r: "Oui : indiquez l’adresse du vendeur comme adresse de départ et le nom de la personne présente sur place. L’état des lieux photo est fait avec elle au départ, puis avec vous à l’arrivée." },
-      { q: "Que se passe-t-il si aucun convoyeur n’est disponible ?", r: "La demande reste ouverte aux convoyeurs vérifiés pendant 48 h. Si aucun ne l’accepte, elle est annulée et rien n’est prélevé." },
+      { q: "Que se passe-t-il si aucun convoyeur n’est disponible ?", r: "Sans offre sous 24 h, aucun transport n’est engagé." },
       { q: "Peut-on convoyer un utilitaire ?", r: "Oui, s’il est roulant et assuré, au tarif utilitaire. Au-delà de 3,5 t, le transport se fait sur devis." },
       { q: "Le convoyage est-il possible pour une moto ?", r: "Oui pour une moto roulante et assurée, mais le plateau reste la solution la plus courante pour les deux-roues." },
-      { q: "Quand est-ce que je paie ?", r: "À la livraison. 0 € à la réservation." },
+      { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur selon les modalités convenues avec lui." },
     ],
     liens: { "Autres services": autres("convoyage"), "Villes": villesLiens },
     schema: serviceSch("Convoyage de véhicule par chauffeur", ctx.C.minimum),
@@ -157,17 +157,17 @@ export function pagesServices(ctx) {
   const exA = exemples(ctx, P.slice(0, 4), (a, b, r) => ({ c: euros(tarif("citadine", r.km, false, a, b).standard), g: euros(tarif("grand", r.km, false, a, b).standard), u: euros(tarif("utilitaire", r.km, false, a, b).standard) }));
   const acc = base("accidente", SERVICES.accidente, {
     title: "Transport de voiture en panne ou accidentée | SECOTO",
-    description: "Voiture en panne ou accidentée : transport sur plateau, chargement poussé ou au treuil, supplément inclus dans le prix affiché. Paiement à la livraison.",
+    description: "Voiture en panne ou accidentée : transport sur plateau, chargement poussé ou au treuil, supplément inclus dans le prix affiché. Règlement direct au transporteur.",
     h1: "Transport de véhicule en panne ou accidenté",
     intro: [
       "Une voiture qui ne démarre plus, une boîte cassée, un véhicule accidenté, sans contrôle technique ou sans assurance ne peut pas rouler jusqu’à destination. Il voyage sur un plateau, chargé poussé si les roues tournent, ou au treuil.",
       "Ce service n’est pas un dépannage d’urgence sur la route : il s’agit de déplacer un véhicule immobilisé d’une adresse à une autre — garage, domicile, carrossier, acheteur — à une date planifiée.",
     ],
-    chiffres: [{ v: "plateau", l: "uniquement" }, { v: "inclus", l: "supplément non roulant" }, { v: L.standardDelai, l: "enlèvement Standard" }, { v: "0 €", l: "à la réservation" }],
+    chiffres: [{ v: "plateau", l: "uniquement" }, { v: "inclus", l: "supplément non roulant" }, { v: L.standardDelai, l: "enlèvement Standard" }, { v: "0 €", l: "à la demande de devis" }],
     sections: [
       { h2: "Exemples de prix pour un véhicule non roulant", p: ["Prix Standard du barème actuel, supplément non roulant compris :"],
         tableauExemples: exA.map((e) => ({ trajet: `${e.a.nom} → ${e.b.nom}`, url: lienTrajet(ctx, e.a, e.b), km: `${nf(e.r.km)} km`, c1: e.c, c2: e.g, c3: e.u })), colonnes: ["Citadine", "4x4 / grand SUV", "Utilitaire"] },
-      { h2: "Les informations à donner", ul: ["Les roues tournent-elles ? La direction répond-elle ? Le frein à main se desserre-t-il ?", "Où se trouve le véhicule : rue, cour, parking souterrain (hauteur), fourrière, garage ?", "Le véhicule est-il complet (roues, portières) et la clé disponible ?", "Ces précisions se donnent dans l’application après la réservation : elles permettent au transporteur de venir avec le bon matériel."] },
+      { h2: "Les informations à donner", ul: ["Les roues tournent-elles ? La direction répond-elle ? Le frein à main se desserre-t-il ?", "Où se trouve le véhicule : rue, cour, parking souterrain (hauteur), fourrière, garage ?", "Le véhicule est-il complet (roues, portières) et la clé disponible ?", "Ces précisions se donnent dans l’application après le choix de l’offre : elles permettent au transporteur de venir avec le bon matériel."] },
       { h2: "Comment le véhicule est chargé", p: [
         "Si les roues tournent et que la direction répond, le véhicule est poussé sur le plateau, ou tiré doucement par le treuil du camion. Si une roue est bloquée ou endommagée, le transporteur peut avoir besoin de chariots porte-roues ou d’un treuil adapté : c’est pour cela qu’il faut décrire l’état du véhicule dans la commande.",
         "Une fois sur le plateau, le véhicule est sanglé par les roues, sans contrainte sur la carrosserie. Il ne roule plus jusqu’au déchargement, fait de la même façon à l’arrivée.",
@@ -180,7 +180,7 @@ export function pagesServices(ctx) {
         "Véhicule immobilisé depuis longtemps (sortie de grange, projet de restauration), sans batterie ni contrôle technique.",
         "Utilitaire en panne à rapatrier vers le dépôt ou l’atelier de l’entreprise.",
       ] },
-      { h2: "Déroulement", ol: ["Prix immédiat en indiquant « non roulant ».", "Réservation sans paiement, précisions sur l’état du véhicule.", "Chargement par un transporteur vérifié, état des lieux photo.", "Livraison, second état des lieux, paiement."] },
+      { h2: "Déroulement", ol: ["Prix immédiat en indiquant « non roulant ».", "Demande de devis gratuite, précisions sur l’état du véhicule.", "Chargement par un transporteur vérifié, état des lieux photo.", "Livraison, second état des lieux, paiement."] },
     ],
     faq: [
       { q: "Faut-il être présent au chargement ?", r: "Une personne doit être sur place pour remettre les clés et faire l’état des lieux photo avec le transporteur : vous, le garagiste ou toute personne que vous désignez dans la commande." },
@@ -212,13 +212,13 @@ export function pageAPropos({ MISSIONS, texteMission }) {
       "SECOTO est né d’une idée simple : faire transporter un véhicule devrait être aussi clair que de commander un taxi. Un prix immédiat, sans devis à attendre ; rien à payer avant la livraison ; et des professionnels vérifiés de l’autre côté.",
       "SECOTO ne possède pas de camions et ne conduit pas les véhicules de ses clients : il organise la mise en relation avec des transporteurs professionnels indépendants, contrôle leurs documents avant de leur ouvrir l’accès aux missions, et suit chaque commande jusqu’à la livraison.",
     ],
-    chiffres: [{ v: "0 €", l: "à la réservation" }, { v: "vérifiés", l: "transporteurs" }],
+    chiffres: [{ v: "0 €", l: "à la demande de devis" }, { v: "vérifiés", l: "transporteurs" }],
     sections: [
       { h2: "Notre façon de travailler", ul: [
         "Des prix calculés par un barème, affichés avant toute inscription.",
         "Des transporteurs vérifiés : immatriculation, inscription au registre des transporteurs, assurance responsabilité civile et marchandises transportées.",
         "Un état des lieux photo au départ et à l’arrivée de chaque transport.",
-        "Un paiement à la livraison, par carte, virement, espèces ou Klarna à partir de 500 €.",
+        "Vous réglez directement le transporteur selon les modalités convenues avec lui.",
       ] },
       { h2: "Des missions réelles", p: ["Quelques transports organisés par SECOTO et livrés ces dernières semaines (ville de départ, ville d’arrivée, type de véhicule) :"], ul: MISSIONS.slice(0, 8).map(texteMission) },
       { h2: "Le groupe SECOTO", p: [

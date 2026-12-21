@@ -132,7 +132,7 @@
 
   /* ── CTA principal unique : « Voir mon prix en 30 secondes » ──
      Avant le prix : ramène au simulateur et place le curseur dans le premier champ vide.
-     Après le prix : devient « Réserver à X € » partout. */
+     Après le prix : devient « Je souhaite recevoir des devis » partout. */
   const LIBELLE = 'Voir mon prix en 30 secondes';
   let reservation = null;
   const ctas = () => document.querySelectorAll('.js-main-cta');

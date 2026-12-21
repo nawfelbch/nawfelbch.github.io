@@ -191,7 +191,7 @@ function deroulement(graine, a, b, decal = 0) {
   const variante = (hash(graine) + decal) % 3;
   if (variante === 0) return [
     `Vous saisissez l’adresse de départ ${aVille(a.nom).replace(/^à /, "à ")}, l’adresse d’arrivée et le type de véhicule : le prix s’affiche aussitôt, sans inscription.`,
-    "Vous réservez en enregistrant votre carte : 0 € est prélevé à ce stade. La demande part aux transporteurs vérifiés compatibles avec votre véhicule et votre trajet.",
+    "Vous laissez votre e-mail ou votre téléphone, sans compte. La demande part aux transporteurs vérifiés compatibles, qui vous envoient leur prix sous 24 h.",
     "Le transporteur qui accepte la mission vous contacte, réalise un état des lieux photo au chargement, puis charge le véhicule sur son plateau ou prend le volant en convoyage.",
     `À l’arrivée ${aVille(b.nom).replace(/^à /, "à ")}, un second état des lieux photo est fait avec vous ; vous réglez seulement à ce moment-là.`,
   ];
@@ -199,7 +199,7 @@ function deroulement(graine, a, b, decal = 0) {
     `Prix immédiat : renseignez le trajet ${deVille(a.nom)} ${aVille(b.nom)} dans l’application et choisissez votre offre (Standard, Express, ou convoyage pour un véhicule roulant).`,
     "Réservation sans paiement : votre carte bancaire est seulement enregistrée en garantie, rien n’est débité tant que le véhicule n’est pas livré.",
     "Prise en charge : un transporteur professionnel indépendant, dont SECOTO a vérifié l’immatriculation, l’inscription au registre et l’assurance, vient chercher le véhicule et fait l’état des lieux photo.",
-    "Livraison : état des lieux d’arrivée, remise des clés, puis paiement par carte, virement, espèces (jusqu’à 1 000 €) ou Klarna à partir de 500 €.",
+    "Livraison : état des lieux d’arrivée et remise des clés. Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien.",
   ];
   return [
     `Étape 1 — le devis : adresse exacte ${deVille(a.nom)} et ${deVille(b.nom)}, gabarit du véhicule, roulant ou non. Le prix calculé par l’application tient compte de tout cela.`,
@@ -328,7 +328,7 @@ function pageTrajet(a, b, r, lot) {
         `Sous ${L.expressDelai} en Express, sous ${L.standardDelai} en Standard. Dès votre réservation, les transporteurs vérifiés reçoivent la demande ; une notification vous prévient quand l’un d’eux l’accepte.`]) },
     { q: U("q4", [`Ma moto peut-elle faire ${a.nom} – ${b.nom} ?`, `Et pour une moto ou un scooter ?`]),
       r: `Oui, sur plateau, sanglée : ${euros(moto.standard)} en Standard sur ce trajet${couloirMoto(a, b) ? ` (prix plafonné à ${L.plafondMoto} entre l’Île-de-France et la Provence ou la Côte d’Azur)` : ""}.` },
-    { q: "Quand est-ce que je paie ?", r: "À la livraison seulement. À la réservation, votre carte est enregistrée en garantie et 0 € est prélevé." },
+    { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
   ];
 
   const liens = {
@@ -424,7 +424,7 @@ function pageVille(v, lot) {
     `${v.nom}, ${statut} (${v.departement}), compte ${nf(v.population)} habitants (${cps}). SECOTO y organise le transport de voitures, motos, utilitaires et véhicules non roulants, au départ comme à l’arrivée, avec des transporteurs professionnels indépendants et vérifiés.`,
     un(g, [
       `Le prix de chaque transport s’affiche immédiatement dans l’application, pour vos adresses exactes. Vous réservez sans rien payer : le règlement se fait à la livraison.`,
-      `Indiquez votre trajet, votre véhicule et s’il roule : le prix tombe en quelques secondes. Rien n’est prélevé à la réservation, vous payez une fois le véhicule livré.`,
+      `Indiquez votre trajet, votre véhicule et s’il roule : le prix tombe en quelques secondes. Les transporteurs vérifiés vous envoient ensuite leur prix sous 24 h.`,
     ]),
   ];
   const sections = [];
@@ -472,7 +472,7 @@ function pageVille(v, lot) {
     { q: un(g + "q1", [`Combien coûte un transport de voiture depuis ${v.nom} ?`, `Quel prix pour faire transporter une voiture ${aVille(v.nom)} ?`]), r: `Cela dépend surtout de la distance : de ${lignes[0].voiture} vers ${lignes[0].nom} à ${lignes[lignes.length - 1].voiture} vers ${lignes[lignes.length - 1].nom} pour une citadine sur plateau en Standard. Le prix exact s’affiche dans l’application.` },
     { q: `Le transporteur vient-il dans tous les quartiers ${deVille(v.nom)} ?`, r: `Oui, l’enlèvement et la livraison se font à l’adresse que vous indiquez (${cps}). Si la rue ne permet pas l’arrêt d’un camion, convenez d’un point de rendez-vous proche.` },
     { q: "Qui réalise le transport ?", r: "Un transporteur professionnel indépendant, dont SECOTO a vérifié l’immatriculation, l’inscription au registre des transporteurs et l’assurance responsabilité civile et marchandises transportées. SECOTO organise la mise en relation." },
-    { q: "Quand est-ce que je paie ?", r: "À la livraison. À la réservation, 0 € est prélevé : la carte est seulement enregistrée en garantie." },
+    { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
   ];
   const liens = {
     [`Trajets au départ ${deVille(v.nom)}`]: lignes.slice(0, 8).map((l) => ({ url: l.url, nom: `${v.nom} → ${l.nom}` })),
@@ -620,7 +620,7 @@ function pageVehiculeVille(cle, v, lot) {
     T0.faq(v, exemple),
     { q: un(g + "q2", [`Sous quel délai ${veh.mon} est-${veh.enleve === "enlevée" ? "elle" : "il"} ${veh.enleve} ${aVille(v.nom)} ?`, `Quand le transporteur passe-t-il ${aVille(v.nom)} ?`]), r: `Sous ${L.standardDelai} en Standard, sous ${L.expressDelai} en Express. Vous êtes prévenu dès qu’un transporteur vérifié accepte la mission.` },
     { q: "Comment le véhicule est-il couvert pendant le transport ?", r: "Le transporteur professionnel dispose de sa propre assurance responsabilité civile et marchandises transportées, vérifiée par SECOTO. Un état des lieux photo est fait au départ et à l’arrivée." },
-    { q: "Quand est-ce que je paie ?", r: "À la livraison. 0 € est prélevé à la réservation." },
+    { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
   ];
   const autresVeh = Object.keys(VEHICULES).filter((k) => k !== cle).map((k) => ({ url: urlVehiculeVille(k, v), nom: `${VEHICULES[k].titre} ${aVille(v.nom)}` }));
   return {

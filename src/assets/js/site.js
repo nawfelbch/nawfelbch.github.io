@@ -311,19 +311,58 @@
     const btn = devis.querySelector('button[type="submit"]');
     const libelle = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Envoi en cours…'; }
-    fetch(SUPA_URL + '/rest/v1/mission_requests', {
+    const reussi = texte => {
+      dire(texte);
+      devis.querySelectorAll('input,select,textarea,button').forEach(f => { f.disabled = true; });
+      msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    const ancien = () => fetch(SUPA_URL + '/rest/v1/mission_requests', {
       method: 'POST',
       headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify(ligne)
     }).then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      dire('✓ Demande envoyée ! Nous vous recontactons rapidement au ' + tel + '.');
-      devis.querySelectorAll('input,select,textarea,button').forEach(f => { f.disabled = true; });
-      msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }).catch(() => {
+      reussi('✓ Demande envoyée ! Nous vous recontactons rapidement au ' + tel + '.');
+    });
+    // Pont vers l'app : la demande part directement aux transporteurs vérifiés.
+    const tp = g('f-type-plateau');
+    const texte = (vehicule + ' ' + notes).toLowerCase();
+    const plateau = service === 'moto';
+    const cat = plateau
+      ? (['moto', 'scooter', 'quad'].includes(tp) ? 'moto' : (/utilitaire|camion|fourgon/.test(texte) ? 'utilitaire' : 'berline'))
+      : (/utilitaire|camion|fourgon|jumper|master|trafic|boxer|ducato|sprinter/.test(texte) ? 'utilitaire' : 'berline');
+    const aujourdhui = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const jour = g('f-date') && g('f-date') >= aujourdhui ? g('f-date') : aujourdhui;
+    const propre = v => v.replace(/[<>\r\n]/g, ' ').trim().slice(0, 100);
+    const cle = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null;
+    const demande = {
+      cle,
+      depart: propre(g('f-depart')),
+      arrivee: propre(g('f-arrivee')),
+      modele: (propre(vehicule) || 'Véhicule').slice(0, 95),
+      cat,
+      roulant: tp !== 'auto-non-roulante',
+      jour,
+      mode: plateau ? 'plateau' : 'convoyage',
+      contact: g('f-email') || tel
+    };
+    const pont = (cle && demande.depart.length >= 2 && demande.arrivee.length >= 2)
+      ? fetch('https://app.secoto-transport.fr/.netlify/functions/devis-vitrine', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(demande)
+        })
+      : Promise.reject(new Error('incomplet'));
+    pont.then(r => {
+      if (r.status === 429) {
+        dire('Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.', true);
+        if (btn) { btn.disabled = false; btn.textContent = libelle; }
+        return;
+      }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      reussi('✓ Demande envoyée aux transporteurs vérifiés : vous recevez leurs devis par ' + (g('f-email') ? 'e-mail' : 'SMS') + ' sous 24 h.');
+    }).catch(() => ancien().catch(() => {
       dire('L’envoi n’a pas abouti. Réessayez ou écrivez au SAV via la rubrique SAV.', true);
       if (btn) { btn.disabled = false; btn.textContent = libelle; }
-    });
+    }));
   });
 
   /* ── Contact : ouvre la messagerie avec le message prêt ── */

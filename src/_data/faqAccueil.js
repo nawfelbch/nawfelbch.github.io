@@ -7,7 +7,7 @@ const L = prix.libelles;
 export default [
   {
     q: "Quand est-ce que je paie ?",
-    r: "Seulement à l’arrivée du véhicule. À la réservation, 0 € est prélevé : votre carte bancaire est seulement enregistrée, en garantie. Une fois le véhicule livré, vous réglez au choix par carte, par virement, en espèces au transporteur (jusqu’à 1 000 €) ou avec Klarna à partir de 500 €.",
+    r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien et ne vous facture rien.",
   },
   {
     q: "Quelle différence entre convoyage et transport sur plateau ?",
@@ -43,7 +43,7 @@ export default [
   },
   {
     q: "Combien de temps pour trouver un transporteur ?",
-    r: "Le prix s’affiche immédiatement. Dès la réservation (0 € prélevé), la demande part aux transporteurs vérifiés compatibles, qui ont jusqu’à 48 h pour l’accepter. Si aucun ne se rend disponible, rien n’est prélevé et la demande est annulée.",
+    r: "Une estimation s’affiche immédiatement. Votre demande part aussitôt aux transporteurs vérifiés compatibles, qui ont jusqu’à 24 h pour vous envoyer leur prix. Vous choisissez librement, sans engagement.",
   },
   {
     q: "Comment les transporteurs sont-ils vérifiés ?",

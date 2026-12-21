@@ -310,10 +310,10 @@
     // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
     const url = lienApp({ service: mode, from: a.n, to: b.n, gabarit: cat, roulant: rolling ? '1' : '0' });
     $('sim-book').href = url;
-    $('sim-book').textContent = 'Réserver à ' + eur(price);
+    $('sim-book').textContent = 'Recevoir mes devis (estimation ' + eur(price) + ')';
 
     go.hidden = true; res.hidden = false;
-    publish({ price, url, label: 'Réserver à ' + eur(price) });
+    publish({ price, url, label: 'Recevoir mes devis (estimation ' + eur(price) + ')' });
 
     if (fromSubmit || !shown) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

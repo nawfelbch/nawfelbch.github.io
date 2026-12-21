@@ -62,9 +62,19 @@
       <div class="sim-detail" id="sim-detail"></div>
       <ul class="sim-offres" id="sim-offres" hidden></ul>
       <div class="sim-alt" id="sim-alt" hidden></div>
-      <a class="btn sim-book" id="sim-book" href="{{ slugPage | lienApp }}">Je souhaite recevoir des devis</a>
-      <p class="sim-next">Complétez votre trajet dans l’application puis indiquez votre e-mail ou votre téléphone.</p>
-      <p class="sim-legal">Estimation sans engagement. Les professionnels ont 24 h maximum pour proposer leur propre tarif. Aucune carte demandée.</p>
+      <button type="button" class="btn sim-book" id="sim-book">Demander mon devis</button>
+      <div id="sim-contact" hidden>
+        <div class="sim-field"><label for="sim-coord">E-mail ou téléphone obligatoire</label>
+          <input id="sim-coord" type="text" maxlength="254" required placeholder="Pour recevoir chaque proposition" /></div>
+        <div class="sim-field"><label for="sim-modele">Marque et modèle</label>
+          <input id="sim-modele" maxlength="95" required placeholder="Ex. Renault Clio" /></div>
+        <div class="sim-field"><label for="sim-jour">Date de départ souhaitée</label>
+          <input id="sim-jour" type="date" required /></div>
+        <p class="sim-legal">SECOTO utilise vos coordonnées pour vous informer de chaque offre par e-mail ou SMS. Les professionnels voient les villes et le véhicule. <a href="{{ site.appUrl }}politique-confidentialite.html">Confidentialité et droits</a> · <a href="{{ site.appUrl }}cgu.html">CGU</a></p>
+        <button type="button" class="btn sim-book" id="sim-envoyer">Envoyer ma demande de devis</button>
+      </div>
+      <p id="sim-statut" class="sim-next" role="status"></p>
+      <p class="sim-legal">Estimation indicative. Chaque professionnel fixe son tarif. Aucun paiement à cette étape.</p>
     </div>
 
     <p class="sim-call">Une question ? <a href="/#contact">Contacter le SAV</a></p>

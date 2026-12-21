@@ -58,11 +58,11 @@ export function pagesGuides(ctx) {
         "Laissez peu de carburant et signalez toute fuite ou fragilité (carénage, rétroviseurs).",
         "Préparez la clé, l’antivol éventuel et les papiers du véhicule.",
       ] },
-      { h2: "Comment réserver", ol: [
+      { h2: "Comment demander des devis", ol: [
         "Indiquez les adresses de départ et d’arrivée et choisissez « moto » : le prix Standard, Express ou Éco s’affiche aussitôt.",
-        "Réservez : une empreinte bancaire est réalisée, le montant n’est débité qu’après la livraison.",
+        "Indiquez votre e-mail ou votre téléphone pour recevoir des devis sans engagement.",
         "Le transporteur vérifié fait un état des lieux photo, charge et sangle la moto sur son plateau.",
-        "À l’arrivée, second état des lieux, puis paiement par carte, virement ou espèces (jusqu’à 1 000 €). Klarna est aussi proposé.",
+        "Vous réglez directement le transporteur selon les modalités convenues avec lui.",
       ] },
     ],
     faq: [

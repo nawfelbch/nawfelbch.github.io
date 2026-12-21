@@ -144,7 +144,7 @@ export function pagesPros(ctx) {
       faq: [
         { q: "Le transport ajoute-t-il des kilomètres au compteur ?", r: "Sur plateau, aucun. En convoyage, le compteur prend la distance du trajet." },
         { q: "Que se passe-t-il si le véhicule est rayé à l’arrivée ?", r: "L’état des lieux photo de départ et d’arrivée permet de comparer. Le transporteur professionnel dispose de sa propre assurance, vérifiée par SECOTO." },
-        { q: "Pouvez-vous respecter un rendez-vous de restitution ?", r: `Indiquez la date souhaitée à la réservation. Pour un délai court, l’offre Express prévoit un enlèvement sous ${L.expressDelai}.` },
+        { q: "Pouvez-vous respecter un rendez-vous de restitution ?", r: `Indiquez la date souhaitée à la demande de devis. Pour un délai court, l’offre Express prévoit un enlèvement sous ${L.expressDelai}.` },
         { q: "Un particulier peut-il utiliser ce service ?", r: "Oui : le service est ouvert à tous. Le compte pro donne en plus accès à la Navette Pro." },
       ],
     },
@@ -200,7 +200,7 @@ export function pagesPros(ctx) {
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Pouvez-vous enlever un véhicule en fourrière ou en gardiennage ?", r: "Oui, à condition que les documents nécessaires à la sortie soient prêts. Indiquez l’adresse exacte et les contraintes d’accès à la réservation." },
+        { q: "Pouvez-vous enlever un véhicule en fourrière ou en gardiennage ?", r: "Oui, à condition que les documents nécessaires à la sortie soient prêts. Indiquez l’adresse exacte et les contraintes d’accès à la demande de devis." },
         { q: "Les véhicules non roulants sont-ils acceptés ?", r: "Oui, sur plateau. Le prix tient compte du chargement au treuil." },
         { q: "Les photos sont-elles transmises ?", r: "Oui, l’état des lieux photo du départ et de l’arrivée est consultable dans l’application." },
         { q: "La Navette Pro convient-elle aux véhicules sinistrés ?", r: "Non, elle est réservée aux voitures roulantes. Les véhicules sinistrés partent sur plateau." },
@@ -229,7 +229,7 @@ export function pagesPros(ctx) {
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Que faut-il pour l’enlèvement sur le site de vente ?", r: "Le lot doit être réglé et libéré par la maison d’enchères. Transmettez le bon d’enlèvement et les informations du lot à la réservation." },
+        { q: "Que faut-il pour l’enlèvement sur le site de vente ?", r: "Le lot doit être réglé et libéré par la maison d’enchères. Transmettez le bon d’enlèvement et les informations du lot à la demande de devis." },
         { q: "Le lot ne démarre pas, est-ce un problème ?", r: "Non : il part sur plateau, au prix d’un véhicule non roulant." },
         { q: "Puis-je faire enlever plusieurs lots ?", r: "Oui, dans une même commande depuis un compte pro." },
         { q: "Combien de temps pour l’enlèvement ?", r: `Sous ${L.standardDelai} en Standard, sous ${L.expressDelai} en Express, à compter de la confirmation.` },

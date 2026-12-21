@@ -87,8 +87,8 @@ fil:
           <div class="sim-price-label" id="simpro-label">{{ N.libelle }}</div>
           <div class="sim-price" id="simpro-price">—</div>
           <div class="sim-detail" id="simpro-detail"></div>
-          <a class="btn sim-book" id="simpro-book" href="{{ 'professionnels' | lienApp({ compte: 'pro', service: 'plateau' }) }}">Créer mon compte pro et réserver</a>
-          <p class="sim-next"><strong>Compte pro immédiat</strong> : votre tarif s’affiche dès l’inscription. Rien n’est débité à la réservation.</p>
+          <a class="btn sim-book" id="simpro-book" href="{{ 'professionnels' | lienApp({ compte: 'pro', service: 'plateau' }) }}">Créer mon compte pro et demander des devis</a>
+          <p class="sim-next"><strong>Compte pro immédiat</strong> : votre tarif s’affiche dès l’inscription. Demande de devis sans engagement.</p>
           <p class="sim-legal">Prix confirmé dans l’application selon les adresses exactes. TVA non applicable, article 293 B du CGI. {{ site.mentionRole }}</p>
         </div>
         <p class="sim-call">Pas de SIREN sous la main ? <a href="#exemples">Voir les exemples de trajets</a> · <a href="/#contact">Contacter le SAV</a></p>
@@ -164,7 +164,7 @@ fil:
   </div>
   <div class="steps-grid">
     <div class="step-card reveal"><div class="step-num" aria-hidden="true">1</div><h3 class="step-title">Compte pro</h3><p class="step-desc">Inscription en une minute, profil « Professionnel » : vos tarifs pro s’affichent immédiatement.</p></div>
-    <div class="step-card reveal"><div class="step-num" aria-hidden="true">2</div><h3 class="step-title">Commande</h3><p class="step-desc">Adresses d’enlèvement et de livraison, véhicules : choisissez la {{ N.libelle }}. Rien n’est débité à la réservation.</p></div>
+    <div class="step-card reveal"><div class="step-num" aria-hidden="true">2</div><h3 class="step-title">Commande</h3><p class="step-desc">Adresses d’enlèvement et de livraison, véhicules : choisissez la {{ N.libelle }}. Demande de devis sans engagement.</p></div>
     <div class="step-card reveal"><div class="step-num" aria-hidden="true">3</div><h3 class="step-title">Livraison</h3><p class="step-desc">Prise en charge sous {{ N.delai }} par un transporteur validé par SECOTO, état des lieux photo, bon de livraison signé.</p></div>
   </div>
   <div class="sec-cta"><a href="{{ 'professionnels' | lienApp({ compte: 'pro' }) }}" class="btn">Créer mon compte pro</a></div>

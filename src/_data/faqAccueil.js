@@ -7,7 +7,7 @@ const L = prix.libelles;
 export default [
   {
     q: "Quand est-ce que je paie ?",
-    r: "Seulement à l’arrivée du véhicule. À la réservation, 0 € est prélevé : votre carte bancaire est seulement enregistrée, en garantie. Une fois le véhicule livré, vous réglez au choix par carte, par virement, en espèces au transporteur (jusqu’à 1 000 €) ou avec Klarna à partir de 500 €.",
+    r: "Vous réglez directement le transporteur selon les modalités convenues avec lui. SECOTO ne prélève aucun montant sur cette demande.",
   },
   {
     q: "Quelle différence entre convoyage et transport sur plateau ?",
@@ -27,7 +27,7 @@ export default [
   },
   {
     q: "Caravane, camping-car : comment est calculé le prix ?",
-    r: `Dès ${L.caravaneMin}, selon la distance. Le poids et la longueur sont demandés à la réservation : + ${L.caravanePoidsPct} au-delà de ${L.caravanePoids}, + ${L.caravaneLongueurPct} au-delà de ${L.caravaneLongueur}. Au-delà de ${L.caravanePoidsMax}, ainsi que pour un bus, un camion ou un poids lourd, le prix est établi sur devis.`,
+    r: `Dès ${L.caravaneMin}, selon la distance. Le poids et la longueur sont demandés à la demande de devis : + ${L.caravanePoidsPct} au-delà de ${L.caravanePoids}, + ${L.caravaneLongueurPct} au-delà de ${L.caravaneLongueur}. Au-delà de ${L.caravanePoidsMax}, ainsi que pour un bus, un camion ou un poids lourd, le prix est établi sur devis.`,
   },
   {
     q: "Quelles zones sont couvertes ?",
@@ -43,7 +43,7 @@ export default [
   },
   {
     q: "Combien de temps pour trouver un transporteur ?",
-    r: "Le prix s’affiche immédiatement. Dès la réservation (0 € prélevé), la demande part aux transporteurs vérifiés compatibles, qui ont jusqu’à 48 h pour l’accepter. Si aucun ne se rend disponible, rien n’est prélevé et la demande est annulée.",
+    r: "Les professionnels disposent de 24 h maximum pour proposer leur tarif. La date de prise en charge dépend de l’offre choisie.",
   },
   {
     q: "Comment les transporteurs sont-ils vérifiés ?",

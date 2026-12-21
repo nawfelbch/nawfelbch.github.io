@@ -8,7 +8,7 @@ export default {
   appStoreId: "6794878696",
   appStore: "https://apps.apple.com/fr/app/secoto/id6794878696",
   // Immatriculation (SIRET du siège, le même pour SECOTO Transport et SECOTO Rénovation).
-  siret: "951 857 531 00028",
+  siret: "951 857 531 00051",
   siren: "951 857 531",
   // Le groupe : application SECOTO Rénovation (artisans vérifiés, Île-de-France).
   renovationUrl: "https://app.secoto-renovation.fr/",

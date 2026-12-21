@@ -215,6 +215,8 @@
 
   let seq = 0;
   async function compute(fromSubmit) {
+    if (envoi) return;
+    projet = null; panneau.hidden = true; $('sim-book').hidden = false; statut.textContent = '';
     const mySeq = ++seq;
     const cat = $('sim-cat').value || 'berline';
     const rolling = ((form.querySelector('input[name="sim-roll"]:checked') || {}).value || '1') === '1';
@@ -273,7 +275,7 @@
     const plateau = mode === 'plateau';
 
     $('sim-price').textContent = eur(price);
-    $('sim-price-label').textContent = plateau ? 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours' : 'Estimation';
+    $('sim-price-label').textContent = 'Estimation indicative';
     const trajet = km === 0 ? a.n + ' (trajet local)' : a.n + ' → ' + b.n + ' · env. ' + km.toLocaleString('fr-FR') + ' km';
     const grand = cat === 'caravane' || cat === 'camping_car';
     $('sim-detail').textContent = trajet + ' · ' + (plateau
@@ -307,13 +309,9 @@
       alt.hidden = false;
     } else alt.hidden = true;
 
-    // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
-    const url = lienApp({ service: mode, from: a.n, to: b.n, gabarit: cat, roulant: rolling ? '1' : '0' });
-    $('sim-book').href = url;
-    $('sim-book').textContent = 'Réserver à ' + eur(price);
-
+    projet = { depart:a.n, arrivee:b.n, cat, roulant:rolling, mode };
     go.hidden = true; res.hidden = false;
-    publish({ price, url, label: 'Réserver à ' + eur(price) });
+    publish({ price, url:'#sim-book', label:'Demander mon devis' });
 
     if (fromSubmit || !shown) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -326,7 +324,62 @@
   // Informe le reste de la page (CTA répétés, barre mobile) du prix affiché.
   function publish(detail) { window.dispatchEvent(new CustomEvent('secoto:price', { detail })); }
 
-  form.addEventListener('submit', e => { e.preventDefault(); compute(true); });
+  let projet = null, envoi = false, dernier = null;
+  const panneau = $('sim-contact'), statut = $('sim-statut'), envoyer = $('sim-envoyer');
+  const contact = $('sim-coord'), modele = $('sim-modele'), jour = $('sim-jour');
+  jour.min = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Paris' }).format(new Date());
+  function ouvrir() {
+    if (!projet || envoi) return;
+    panneau.hidden = false;
+    $('sim-book').hidden = true;
+    contact.focus();
+  }
+  $('sim-book').addEventListener('click', ouvrir);
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('.js-main-cta[href="#sim-book"]') && projet) {
+      e.preventDefault();
+      ouvrir();
+    }
+  });
+  async function transmettre() {
+    if (!projet || envoi || panneau.hidden) return;
+    const c = contact.value.trim();
+    const tel = c.replace(/[\s.()\/-]/g,'');
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(c) && !/^(?:0[1-9]\d{8}|0033[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(tel)) {
+      statut.textContent = 'Indiquez un e-mail ou un numéro de téléphone valide.'; contact.focus(); return;
+    }
+    if (modele.value.trim().length < 2) { statut.textContent = 'Précisez le modèle du véhicule.'; modele.focus(); return; }
+    if (!jour.value || jour.value < jour.min) { statut.textContent = 'Choisissez une date de départ à venir.'; jour.focus(); return; }
+    const donnees = { ...projet, contact:c, modele:modele.value.trim(), jour:jour.value };
+    const signature = JSON.stringify(donnees);
+    if (dernier?.signature !== signature) dernier = {signature, cle:crypto.randomUUID()};
+    envoi = true;
+    const actifs = [...form.elements].filter(el => !el.disabled);
+    actifs.forEach(el => { el.disabled = true; });
+    statut.textContent = 'Envoi en cours…';
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const rep = await fetch(APP_URL + '.netlify/functions/devis-vitrine', {
+        method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
+        body: JSON.stringify({ ...donnees, cle:dernier.cle })
+      });
+      const resultat = await rep.json();
+      if (!rep.ok || !resultat.ok) throw new Error();
+      projet = null; dernier = null; shown = false;
+      contact.value = ''; panneau.hidden = true;
+      statut.textContent = 'Demande de devis confirmée. Vous recevrez une alerte par ' + resultat.canal + ' pour chaque offre. Réponses sous 24 h maximum, sans engagement.';
+      publish(null);
+    } catch {
+      statut.textContent = 'Envoi non confirmé. Vérifiez vos informations et réessayez, sans ressaisir le trajet.';
+      actifs.forEach(el => { el.disabled = false; });
+    } finally { clearTimeout(timer); envoi = false; }
+  }
+  envoyer.addEventListener('click', transmettre);
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!panneau.hidden) transmettre(); else compute(true);
+  });
   // Pages trajet : départ et arrivée déjà remplis, le prix s'affiche sans clic ni défilement.
   if (form.dataset.auto === '1' && fFrom.value.trim() && fTo.value.trim()) { shown = true; compute(false); }
   fFrom.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fTo.focus(); } });
@@ -341,6 +394,7 @@
   });
   // Pendant la frappe : pas de message d'erreur, on attend deux villes reconnues.
   [fFrom, fTo].forEach(f => f.addEventListener('input', () => {
+    projet = null; panneau.hidden = true;
     if (f.getAttribute('aria-invalid')) setErr(f, '');
     if (!fb.hidden) { fb.hidden = true; go.hidden = false; }
     suggest(f);

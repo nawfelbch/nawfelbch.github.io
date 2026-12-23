@@ -25,3 +25,7 @@ Provenance des visiteurs (`src/assets/js/site.js`, 07/12/2026) : Google sans pub
 - `src/assets/js/apercu-3d.js` : affiche le véhicule en 3D dans le simulateur (il suit le « Type de véhicule »), puis joue le départ avec « Demande envoyée » quand `#sim-merci` s'affiche. Décoratif : sans WebGL 2, en économie de données ou si le chargement échoue, le bloc disparaît.
 - `src/assets/js/vehicules-3d.js` : dessin 3D, **fichier généré**, ne pas le modifier ici. Il vient du dépôt de l'app (`src/3d/`) : `cd demos/vehicules-3d && npm run site`, puis copier `dist/vehicules-3d.js`. Chargé à part, après la page (environ 170 Ko compressés).
 - Caravane : pas de modèle, donc pas de 3D.
+
+## Express en urgence (simulateur)
+
+La ligne « Express » du simulateur est cliquable (plateau seulement) : un clic affiche le prix Express comme estimation, un second revient au Standard. La demande part alors avec `express: true` ; l'app ajoute « URGENT (Express) » au texte véhicule lu par les transporteurs (`netlify/functions/devis-vitrine.js` de l'app). À mettre en ligne après l'app, sinon l'urgence n'est pas transmise.

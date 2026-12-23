@@ -219,6 +219,8 @@
   const fModele = $('sim-modele'), fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email');
   const envoyer = $('sim-book'), envoiErr = $('sim-envoi-err'), merci = $('sim-merci');
   let trajetVu = null, cle = null, cleDe = '';
+  // Express choisi d'un clic sur sa ligne : la demande part marquée « urgente ».
+  let express = false;
   const jourLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   fJour.min = jourLocal();
   function resetEnvoi() {
@@ -240,6 +242,7 @@
     const demande = {
       depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
       roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, tel, email, contact: email,
+      ...(trajetVu.express ? { express: true } : {}),
       // Position des villes : départage seulement les communes du même nom.
       geo: { de: [trajetVu.de.la, trajetVu.de.lo], vers: [trajetVu.vers.la, trajetVu.vers.lo] }
     };
@@ -329,8 +332,12 @@
     const price = Math.round(priceFor(mode, cat, km, rolling, a, b));
     const plateau = mode === 'plateau';
 
-    $('sim-price').textContent = eur(price);
-    $('sim-price-label').textContent = plateau ? 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours' : 'Estimation';
+    const prixExpress = plateau && km > 0 ? T.prixExpress(V3, price, cat, km) : null;
+    if (prixExpress === null) express = false;
+    const affiche = express ? prixExpress : price;
+    $('sim-price').textContent = eur(affiche);
+    $('sim-price-label').textContent = express ? 'Express · urgent · estimation à préciser'
+      : plateau ? 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours' : 'Estimation';
     const trajet = km === 0 ? a.n + ' (trajet local)' : a.n + ' → ' + b.n + ' · env. ' + km.toLocaleString('fr-FR') + ' km';
     const grand = cat === 'caravane' || cat === 'camping_car';
     $('sim-detail').textContent = trajet + ' · ' + (plateau
@@ -342,14 +349,24 @@
     const offres = $('sim-offres');
     offres.replaceChildren();
     if (plateau && km > 0) {
-      const ligne = (titre, sous, prix) => {
+      const ligne = (titre, sous, prix, choix) => {
         const li = document.createElement('li');
         const g = document.createElement('span'); g.textContent = titre;
         const s2 = document.createElement('small'); s2.textContent = sous; g.appendChild(s2);
         const p = document.createElement('strong'); p.textContent = eur(prix);
-        li.append(g, p); offres.appendChild(li);
+        if (choix) {
+          // Ligne cliquable : un clic choisit l'offre, un second revient au Standard.
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'sim-offre-choix';
+          b.setAttribute('aria-pressed', String(choix.actif));
+          const s3 = document.createElement('small'); s3.className = 'sim-offre-etat'; s3.textContent = choix.etat; g.appendChild(s3);
+          b.append(g, p); b.addEventListener('click', choix.clic); li.classList.add('sim-offre-bouton'); li.appendChild(b);
+        } else li.append(g, p);
+        offres.appendChild(li);
       };
-      ligne('Express', 'prise en charge sous ' + V3.express.delai_h + ' h, obligatoire pour un départ dans moins de ' + V3.express.delai_h + ' h', T.prixExpress(V3, price, cat, km));
+      ligne(express ? 'Express · urgence demandée' : 'Express · en urgence', 'prise en charge sous ' + V3.express.delai_h + ' h, obligatoire pour un départ dans moins de ' + V3.express.delai_h + ' h', prixExpress, {
+        actif: express, etat: express ? '✓ Choisi. Cliquez pour revenir au Standard (' + eur(price) + ').' : 'Cliquez pour demander ce transport en urgence. Estimation à préciser par le transporteur.',
+        clic: () => { express = !express; compute(false); }
+      });
       // 150 : Éco en groupage seulement — proposée dans l'app, pas au simulateur.
       const eco = V3.eco.sur_groupage ? null : T.offreEco(V3, cat, km, rolling, a, b, price);
       if (eco) ligne('Éco', 'de ville à ville : dépôt à ' + eco.depot + ', retrait à ' + eco.retrait + ', sous ' + Math.round(V3.eco.delai_h / 24) + ' jours', eco.prix);
@@ -367,11 +384,11 @@
     // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
     const url = lienApp({ service: mode, from: a.n, to: b.n, gabarit: cat, roulant: rolling ? '1' : '0' });
     // La demande part d'ici, sans quitter le site. « url » reste le secours.
-    trajetVu = { de: a, vers: b, cat, rolling, mode, url };
+    trajetVu = { de: a, vers: b, cat, rolling, mode, url, express };
     resetEnvoi();
 
     go.hidden = true; res.hidden = false;
-    publish({ price, url: '#sim-envoi', label: 'Recevoir mes devis (estimation ' + eur(price) + ')' });
+    publish({ price: affiche, url: '#sim-envoi', label: 'Recevoir mes devis (estimation ' + eur(affiche) + ')' });
 
     if (fromSubmit || !shown) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

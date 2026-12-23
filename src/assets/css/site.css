@@ -779,3 +779,12 @@ nav.fil a:not(.btn-nav)::after{display:none;}
 .v3-coche.on::after{animation:v3-onde .9s .15s ease-out;}
 @keyframes v3-onde{from{opacity:.9;transform:scale(1);}to{opacity:0;transform:scale(2.3);}}
 @media (prefers-reduced-motion:reduce){.sim-3d canvas,.v3-message *,.v3-coche,.v3-coche::after{transition:none !important;animation:none !important;}}
+
+/* ── Offre Express cliquable dans le simulateur ── */
+.sim-offres li.sim-offre-bouton{padding:0;border:none;}
+.sim-offre-choix{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;width:100%;padding:.6rem .7rem;border-radius:8px;border:1.5px solid rgba(245,98,15,.55);background:rgba(245,98,15,.06);color:var(--txt2);font:inherit;text-align:left;line-height:1.35;cursor:pointer;transition:background .15s,border-color .15s;}
+.sim-offre-choix:hover{background:rgba(245,98,15,.12);}
+.sim-offre-choix:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(245,98,15,.35);}
+.sim-offre-choix[aria-pressed="true"]{border-color:#f5620f;background:rgba(245,98,15,.18);color:var(--txt);}
+.sim-offre-choix strong{color:var(--txt);font-size:.95rem;white-space:nowrap;}
+.sim-offres li small.sim-offre-etat{margin-top:.2rem;color:#f5620f;font-weight:600;}

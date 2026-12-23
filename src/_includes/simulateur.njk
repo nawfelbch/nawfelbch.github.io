@@ -64,7 +64,12 @@
       <div class="sim-price-label" id="sim-price-label">{{ pre.etiquette or "Estimation" }}</div>
       <div class="sim-price" id="sim-price">{{ pre.prix or "—" }}</div>
       <div class="sim-detail" id="sim-detail">{{ pre.detail }}</div>
-      <ul class="sim-offres" id="sim-offres"{% if not pre.express %} hidden{% endif %}>{% if pre.express %}<li><span>Express<small>prise en charge sous {{ prix.libelles.expressDelai }}, obligatoire pour un départ dans moins de {{ prix.libelles.expressDelai }}</small></span><strong>{{ pre.express }}</strong></li>{% endif %}</ul>
+      <fieldset class="sim-offres" id="sim-offres"{% if not pre.express %} hidden{% endif %}>
+        <legend>Choisissez votre délai</legend>
+        <label><input type="radio" name="sim-delai" value="standard" checked /><span>Standard<small>prise en charge sous {{ prix.libelles.standardDelai }}, le moins cher</small></span><strong id="sim-prix-standard">{{ pre.prix or "—" }}</strong></label>
+        <label><input type="radio" name="sim-delai" value="express" /><span>Express, course urgente<small>prise en charge sous {{ prix.libelles.expressDelai }}, obligatoire pour un départ dans moins de {{ prix.libelles.expressDelai }}</small></span><strong id="sim-prix-express">{{ pre.express or "—" }}</strong></label>
+      </fieldset>
+      <p class="sim-detail" id="sim-eco" hidden></p>
       <div class="sim-alt" id="sim-alt"{% if not pre.alt %} hidden{% endif %}>{{ pre.alt }}</div>
       <div class="sim-envoi" id="sim-envoi">
         <div class="sim-field">
@@ -76,6 +81,7 @@
           <label for="sim-jour">Enlèvement à partir du</label>
           <input type="date" id="sim-jour" aria-describedby="sim-jour-err" />
           <p class="sim-err" id="sim-jour-err" role="alert"></p>
+          <p class="sim-hint" id="sim-jour-hint" role="status"></p>
         </div>
         <div class="sim-field">
           <label for="sim-tel">Votre mobile</label>

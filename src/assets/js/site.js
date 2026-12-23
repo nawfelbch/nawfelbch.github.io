@@ -278,6 +278,12 @@
       document.getElementById('f-tel').focus();
       return;
     }
+    const email = g('f-email');
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) {
+      dire('Indiquez une adresse e-mail valide : vous y recevrez vos devis.', true);
+      document.getElementById('f-email').focus();
+      return;
+    }
     const nom = [g('f-prenom'), g('f-nom')].filter(Boolean).join(' ') || 'Client web';
     let vehicule = '', notes = '';
     if (service === 'auto') {
@@ -330,7 +336,8 @@
     const plateau = service === 'moto';
     const cat = plateau
       ? (['moto', 'scooter', 'quad'].includes(tp) ? 'moto' : (/utilitaire|camion|fourgon/.test(texte) ? 'utilitaire' : 'berline'))
-      : (/utilitaire|camion|fourgon|jumper|master|trafic|boxer|ducato|sprinter/.test(texte) ? 'utilitaire' : 'berline');
+      : (g('f-type-auto') === 'utilitaire' || /utilitaire|camion|fourgon|jumper|master|trafic|boxer|ducato|sprinter/.test(texte) ? 'utilitaire'
+        : ({ citadine: 'citadine', suv: 'grand' }[g('f-type-auto')] || 'berline'));
     const aujourdhui = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const jour = g('f-date') && g('f-date') >= aujourdhui ? g('f-date') : aujourdhui;
     const propre = v => v.replace(/[<>\r\n]/g, ' ').trim().slice(0, 100);
@@ -344,21 +351,25 @@
       roulant: tp !== 'auto-non-roulante',
       jour,
       mode: plateau ? 'plateau' : 'convoyage',
-      contact: g('f-email') || tel
+      tel, email, contact: email,
+      // Plusieurs véhicules : pas d'estimation automatique, les transporteurs chiffrent.
+      estimer: !(plateau && g('f-nb-motos') && g('f-nb-motos') !== '1')
     };
     const pont = (cle && demande.depart.length >= 2 && demande.arrivee.length >= 2)
       ? fetch('https://app.secoto-transport.fr/.netlify/functions/devis-vitrine', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(demande)
         })
       : Promise.reject(new Error('incomplet'));
-    pont.then(r => {
+    pont.then(async r => {
       if (r.status === 429) {
         dire('Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.', true);
         if (btn) { btn.disabled = false; btn.textContent = libelle; }
         return;
       }
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      reussi('✓ Demande envoyée aux transporteurs vérifiés : vous recevez leurs devis par ' + (g('f-email') ? 'e-mail' : 'SMS') + ' sous 48 h.');
+      const { estimation } = await r.json().catch(() => ({}));
+      reussi('✓ Demande envoyée aux transporteurs vérifiés : vous recevez leurs devis par SMS et par e-mail sous 48 h.'
+        + (estimation > 0 ? ' Estimation indicative : ' + Math.round(estimation / 100).toLocaleString('fr-FR') + ' €. Le prix final est celui du transporteur que vous choisissez.' : ''));
     }).catch(() => ancien().catch(() => {
       dire('L’envoi n’a pas abouti. Réessayez ou écrivez au SAV via la rubrique SAV.', true);
       if (btn) { btn.disabled = false; btn.textContent = libelle; }

@@ -10,5 +10,8 @@ export default {
     schemaExtra: (d) => (d.seo.schema ? [d.seo.schema] : []),
     lastmod: (d) => d.seo.lastmod,
     famille: (d) => d.seo.famille,
+    simulateur: (d) => !!d.seo.sim,
+    // Barème dans un fichier mis en cache, pas recopié dans des centaines de pages.
+    baremeExterne: () => true,
   },
 };

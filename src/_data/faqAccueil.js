@@ -15,31 +15,27 @@ export default [
   },
   {
     q: "Mon véhicule ne roule pas : peut-il être transporté ?",
-    r: `Oui. Véhicule en panne, accidenté, sans batterie, sans contrôle technique ou non assuré : le transport se fait sur plateau, avec un supplément selon le type de véhicule, déjà inclus dans le prix affiché. Indiquez « non roulant » dans le simulateur, puis précisez dans l’application si le véhicule peut être poussé ou s’il faut un treuil.`,
+    r: `Oui. Véhicule en panne, accidenté, sans batterie, sans contrôle technique ou non assuré : le transport se fait sur plateau, avec un supplément selon le type de véhicule, déjà inclus dans l’estimation. Indiquez « non roulant » dans le simulateur, puis précisez au transporteur si le véhicule peut être poussé ou s’il faut un treuil.`,
   },
   {
     q: "Quels sont les tarifs ?",
     r: `Convoyage par chauffeur : ${L.convoyagePriseEnCharge} de prise en charge + ${L.convoyageKm}/km (voiture), à partir de ${L.convoyageMin}, carburant et péages inclus. Transport sur plateau, selon le type de véhicule et la distance : citadine dès ${L.citadineMin}, berline ou SUV compact dès ${L.berlineMin}, 4x4 ou grand SUV dès ${L.grandMin}, moto dès ${L.motoMin} (jamais plus de ${L.plafondMoto} entre l’Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes), utilitaire, caravane ou camping-car dès ${L.utilitaireMin}. Trois offres : Express sous ${L.expressDelai} (+ ${L.expressPct}, ${L.expressLourds} pour un utilitaire, une caravane ou un camping-car, obligatoire pour un départ dans moins de ${L.expressDelai}), Standard sous ${L.standardDelai}, et Éco de ville à ville sous ${L.ecoDelai} : ${L.ecoCourt} jusqu’à ${L.ecoCourtKm}, ${L.ecoFrance} en France, ${L.ecoInternational} entre la France et l’étranger. Le simulateur affiche votre prix immédiatement, sans inscription.`,
   },
   {
-    q: "Comment fonctionne l’offre Éco ?",
-    r: `Vous déposez votre véhicule dans la grande ville la plus proche du départ et le récupérez dans celle la plus proche de l’arrivée (${L.ecoVilles}), sous ${L.ecoDelai}. Le prix est fixe : ${L.ecoCourt} jusqu’à ${L.ecoCourtKm}, ${L.ecoFrance} partout en France, ${L.ecoInternational} entre la France et l’étranger, pour une citadine, une berline ou une moto. Un 4x4 occupe plus de place sur le porte-voitures : le prix en tient compte. L’Éco n’est pas proposé pour les utilitaires, caravanes et camping-cars. Véhicule non roulant : même prix au-delà de ${L.ecoCourtKm}, + ${L.ecoNonRoulantCourt} jusqu’à ${L.ecoCourtKm}. ${L.ecoQuand}.`,
-  },
-  {
     q: "Caravane, camping-car : comment est calculé le prix ?",
-    r: `Dès ${L.caravaneMin}, selon la distance. Le poids et la longueur sont demandés à la réservation : + ${L.caravanePoidsPct} au-delà de ${L.caravanePoids}, + ${L.caravaneLongueurPct} au-delà de ${L.caravaneLongueur}. Au-delà de ${L.caravanePoidsMax}, ainsi que pour un bus, un camion ou un poids lourd, le prix est établi sur devis.`,
+    r: `Dès ${L.caravaneMin}, selon la distance. Précisez le poids et la longueur dans votre demande : + ${L.caravanePoidsPct} au-delà de ${L.caravanePoids}, + ${L.caravaneLongueurPct} au-delà de ${L.caravaneLongueur}. Au-delà de ${L.caravanePoidsMax}, ainsi que pour un bus, un camion ou un poids lourd, le prix est établi sur devis.`,
   },
   {
     q: "Quelles zones sont couvertes ?",
-    r: "Toute la France métropolitaine, avec une présence particulièrement forte en Île-de-France et sur la Côte d’Azur. Pour un trajet vers ou depuis l’étranger, le prix se calcule dans l’application ou sur demande.",
+    r: "Toute la France métropolitaine, avec une présence particulièrement forte en Île-de-France et sur la Côte d’Azur. Pour un trajet vers ou depuis l’étranger, faites votre demande dans l’application avec les deux adresses.",
   },
   {
     q: "Peut-on transporter plusieurs véhicules en même temps ?",
-    r: "Oui. Plusieurs motos, scooters ou voitures peuvent partir sur le même plateau quand le trajet est commun : chaque véhicule en plus bénéficie d’un tarif réduit, calculé automatiquement dans l’application. Les professionnels qui ont des besoins réguliers disposent d’un compte entreprise.",
+    r: "Oui. Plusieurs motos, scooters ou voitures peuvent partir sur le même plateau quand le trajet est commun : signalez-le dans votre demande, les transporteurs en tiennent compte dans leur prix. Les professionnels qui ont des besoins réguliers disposent d’un compte entreprise.",
   },
   {
     q: "Comment le véhicule est-il couvert pendant le transport ?",
-    r: "Le transport est exécuté par un transporteur professionnel indépendant, qui dispose de sa propre assurance professionnelle (responsabilité civile et marchandises transportées), vérifiée par SECOTO. Un état des lieux photo est réalisé au départ et à l’arrivée : en cas de dommage, il sert de référence.",
+    r: "Le transport est exécuté par un transporteur professionnel indépendant, qui dispose de sa propre assurance professionnelle (responsabilité civile et marchandises transportées), vérifiée par SECOTO. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui : en cas de dommage, il sert de référence.",
   },
   {
     q: "Combien de temps pour trouver un transporteur ?",
@@ -50,7 +46,7 @@ export default [
     r: "Avant de pouvoir accepter une mission, chaque transporteur fournit son immatriculation (Kbis ou avis de situation), son inscription au registre des transporteurs et son attestation d’assurance responsabilité civile et marchandises transportées. SECOTO contrôle ces documents avant d’ouvrir le compte.",
   },
   {
-    q: "Puis-je suivre ma commande ?",
-    r: "Oui, dans l’application : vous voyez l’avancement de votre commande, les coordonnées du transporteur une fois la mission acceptée, et vous êtes prévenu aux étapes clés jusqu’à la livraison.",
+    q: "Où retrouver mes devis ?",
+    r: "Chaque offre vous est signalée par SMS et par e-mail, avec un lien vers votre demande : vous comparez les prix et vous choisissez votre transporteur, sans créer de compte. Vous échangez ensuite directement avec lui.",
   },
 ];

@@ -16,7 +16,7 @@ export function pagesGuides(ctx) {
     lignes.push({ a, b, r, t, eco, cv: convoyage("moto", r.km), plafond: t.standard === V.moto_couloir.plafond_eur });
   }
   const tab = lignes.map((l) => ({ trajet: `${l.a.nom} → ${l.b.nom}`, url: TRAJETS_INDEX.has(`${l.a.slug}|${l.b.slug}`) ? urlTrajet(l.a, l.b) : null,
-    km: `${nf(l.r.km)} km`, c1: euros(l.t.standard), c2: euros(l.t.express), c3: l.eco ? euros(l.eco.prix) : "—" }));
+    km: `${nf(l.r.km)} km`, c1: euros(l.t.standard), c2: euros(l.t.express), c3: euros(l.cv) }));
   const min = lignes.reduce((m, l) => (l.t.standard < m.t.standard ? l : m), lignes[0]);
   const max = lignes.reduce((m, l) => (l.t.standard > m.t.standard ? l : m), lignes[0]);
   const plaf = lignes.filter((l) => l.plafond);
@@ -25,65 +25,65 @@ export function pagesGuides(ctx) {
   const pn = lignes.find((l) => l.b.slug === "nice") || lignes[1];
   const guide = {
     famille: "guides", lot: 1, cle: "guide-prix-moto", url: "/guides/prix-transport-moto/",
-    title: "Prix du transport de moto en 2027 : tarifs réels | SECOTO",
-    description: `Tarif du transport de moto sur plateau : ${lignes.length} trajets chiffrés avec le barème SECOTO, plafond de ${L.plafondMoto} Île-de-France ↔ Côte d’Azur, Standard, Express et Éco.`,
+    title: "Prix du transport de moto en 2027 : exemples | SECOTO",
+    description: `Combien coûte le transport d’une moto sur plateau ? ${lignes.length} trajets chiffrés sur les distances réelles, conseils pour payer moins cher et devis gratuits.`,
     h1: "Prix du transport de moto en 2027",
     intro: [
-      `Combien coûte le transport d’une moto ? Ce guide répond avec des chiffres réels : ${lignes.length} trajets parmi les plus demandés, calculés avec le barème en vigueur de SECOTO, de ${euros(min.t.standard)} (${min.a.nom} → ${min.b.nom}) à ${euros(max.t.standard)} (${max.a.nom} → ${max.b.nom}) en offre Standard.`,
-      "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport. Les prix ci-dessous sont des prix « à partir de » pour une moto roulante ; le prix exact de votre adresse s’affiche dans l’application.",
+      `Combien coûte le transport d’une moto ? Ce guide répond avec des chiffres réels : ${lignes.length} trajets parmi les plus demandés, estimés avec le barème SECOTO, de ${euros(min.t.standard)} (${min.a.nom} → ${min.b.nom}) à ${euros(max.t.standard)} (${max.a.nom} → ${max.b.nom}) avec un départ souple.`,
+      "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport. Les montants ci-dessous sont des estimations pour une moto roulante ; chaque transporteur vous propose ensuite son propre prix.",
     ],
-    chiffres: [{ v: `dès ${L.motoMin}`, l: "moto sur plateau" }, { v: L.plafondMoto, l: "plafond IDF ↔ Côte d’Azur" }, { v: `sous ${L.expressDelai}`, l: "départ Express" }],
+    chiffres: [{ v: `dès ${L.motoMin}`, l: "moto sur plateau" }, { v: L.plafondMoto, l: "plafond estimé IDF ↔ Côte d’Azur" }, { v: "sous 48 h", l: "vos devis gratuits" }],
     sections: [
       { h2: "Tarifs du transport de moto sur les trajets les plus courants", p: [
-        `Prix à partir de, pour une moto ou un scooter roulant transporté sur plateau. Standard : enlèvement sous ${L.standardDelai}. Express : sous ${L.expressDelai}. Éco : ${L.ecoQuand.charAt(0).toLowerCase() + L.ecoQuand.slice(1)}, avec un délai pouvant aller jusqu’à ${L.ecoDelai}.`,
-      ], tableauExemples: tab, colonnes: ["Standard", "Express", "Éco"] },
+        `Estimations pour une moto ou un scooter roulant, transporté sur plateau. Standard : départ sous ${L.standardDelai}. Express : départ sous ${L.expressDelai}. La dernière colonne donne le convoyage par un motard professionnel, pour comparer.`,
+      ], tableauExemples: tab, colonnes: ["Standard", "Express", "Convoyage"] },
       { h2: "Le plafond moto entre l’Île-de-France et la Côte d’Azur", p: [
-        `Entre l’Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes, le prix Standard d’une moto est plafonné à ${L.plafondMoto}, quelle que soit la distance. ${plaf.length ? `Dans le tableau, c’est le cas de ${plaf.map((l) => `${l.a.nom} → ${l.b.nom} (${nf(l.r.km)} km)`).join(", ")}.` : ""}`,
-        `Ce couloir est l’un des plus empruntés par les motards : départ en vacances, retour d’hivernage, achat d’occasion dans le Sud. Le plafond rend le trajet long aussi accessible qu’un trajet moyen : ${euros(pn.t.standard)} pour ${pn.a.nom} → ${pn.b.nom} (${nf(pn.r.km)} km), contre ${euros(pl.t.standard)} pour ${pl.a.nom} → ${pl.b.nom} (${nf(pl.r.km)} km).`,
+        `Entre l’Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes, notre estimation Standard d’une moto est plafonnée à ${L.plafondMoto}, quelle que soit la distance. ${plaf.length ? `Dans le tableau, c’est le cas de ${plaf.map((l) => `${l.a.nom} → ${l.b.nom} (${nf(l.r.km)} km)`).join(", ")}.` : ""}`,
+        `Ce couloir est l’un des plus empruntés par les motards : départ en vacances, retour d’hivernage, achat d’occasion dans le Sud. Beaucoup de transporteurs y circulent, ce qui tire les prix vers le bas : ${euros(pn.t.standard)} pour ${pn.a.nom} → ${pn.b.nom} (${nf(pn.r.km)} km), contre ${euros(pl.t.standard)} pour ${pl.a.nom} → ${pl.b.nom} (${nf(pl.r.km)} km).`,
       ] },
       { h2: "Ce qui fait varier le prix", ul: [
         `La distance réelle de l’itinéraire : le prix au kilomètre baisse quand le trajet s’allonge, car le chargement et l’état des lieux pèsent moins.`,
         `Le délai : l’Express (départ sous ${L.expressDelai}) coûte plus cher que le Standard (sous ${L.standardDelai}). Sur ${pl.a.nom} → ${pl.b.nom}, ${euros(pl.t.standard)} en Standard contre ${euros(pl.t.express)} en Express.`,
-        `Le groupage : l’offre Éco apparaît quand elle est moins chère que le Standard${avecEco.length ? `, par exemple ${euros(avecEco[0].eco.prix)} sur ${avecEco[0].a.nom} → ${avecEco[0].b.nom}` : ""}.`,
-        "La zone : le couloir Île-de-France ↔ Côte d’Azur bénéficie du plafond moto ; les autres trajets suivent la grille au kilomètre.",
-        "L’état de la moto : une moto qui ne roule plus se transporte aussi, le prix s’affiche dans l’application.",
+        "Le groupage : un transporteur qui a déjà une moto à charger sur le même axe peut vous proposer un prix plus bas.",
+        "La zone : le couloir Île-de-France ↔ Côte d’Azur est très fréquenté ; ailleurs, l’estimation suit surtout les kilomètres.",
+        "L’état de la moto : une moto qui ne roule plus se transporte aussi, précisez-le dès le départ.",
       ] },
       { h2: "Plateau ou convoyage pour une moto ?", p: [
-        `En convoyage, un motard professionnel conduit votre moto jusqu’à destination. Elle doit être roulante, immatriculée, assurée et à jour de son contrôle. Sur ${pl.a.nom} → ${pl.b.nom}, le convoyage revient à ${euros(pl.cv)}, contre ${euros(pl.t.standard)} sur plateau.`,
+        `En convoyage, un motard professionnel conduit votre moto jusqu’à destination. Elle doit être roulante, immatriculée, assurée et à jour de son contrôle technique s’il est obligatoire pour elle. Sur ${pl.a.nom} → ${pl.b.nom}, le convoyage revient à ${euros(pl.cv)}, contre ${euros(pl.t.standard)} sur plateau.`,
         `Sur un long trajet, le plateau est souvent plus avantageux : ${pn.a.nom} → ${pn.b.nom} coûte ${euros(pn.cv)} en convoyage et ${euros(pn.t.standard)} sur plateau. Le plateau n’ajoute aucun kilomètre et convient aux motos de collection, de compétition ou immobilisées.`,
       ] },
       { h2: "Préparer sa moto avant l’enlèvement", ul: [
-        "Photographiez la moto sous tous les angles, en plus de l’état des lieux fait par le transporteur.",
+        "Photographiez la moto sous tous les angles, compteur compris, avant de la confier au transporteur.",
         "Retirez les sacoches, top-case et objets non fixés.",
         "Laissez peu de carburant et signalez toute fuite ou fragilité (carénage, rétroviseurs).",
         "Préparez la clé, l’antivol éventuel et les papiers du véhicule.",
       ] },
-      { h2: "Comment réserver", ol: [
-        "Indiquez les adresses de départ et d’arrivée et choisissez « moto » : le prix Standard, Express ou Éco s’affiche aussitôt.",
-        "Réservez : une empreinte bancaire est réalisée, le montant n’est débité qu’après la livraison.",
-        "Le transporteur vérifié fait un état des lieux photo, charge et sangle la moto sur son plateau.",
+      { h2: "Comment recevoir vos devis", ol: [
+        "Indiquez le départ et l’arrivée, puis choisissez « moto » : l’estimation s’affiche aussitôt.",
+        "Laissez votre mobile et votre e-mail : les transporteurs vérifiés vous envoient leur prix sous 48 h.",
+        "Choisissez votre transporteur. Il fait l’état des lieux avec vous, charge et sangle la moto sur son plateau.",
         "À l’arrivée, second état des lieux, puis règlement direct au transporteur choisi, selon son offre.",
       ] },
     ],
     faq: [
-      { q: "Quel est le prix minimum pour transporter une moto ?", r: `${L.motoMin} sur plateau en Standard, sur un trajet court. Le prix exact dépend de la distance réelle entre vos deux adresses.` },
-      { q: "Combien coûte le transport d’une moto de Paris à Nice ?", r: `${euros(pn.t.standard)} en Standard et ${euros(pn.t.express)} en Express, grâce au plafond moto Île-de-France ↔ Côte d’Azur de ${L.plafondMoto}.` },
-      { q: "Comment payer moins cher le transport de ma moto ?", r: `Choisissez le Standard plutôt que l’Express, et regardez si l’offre Éco est proposée sur votre trajet : elle regroupe plusieurs véhicules sur le même axe, avec un délai plus long.` },
+      { q: "Quel est le prix minimum pour transporter une moto ?", r: `Notre estimation démarre à ${L.motoMin} sur plateau, sur un trajet court. Elle dépend ensuite de la distance entre vos deux adresses.` },
+      { q: "Combien coûte le transport d’une moto de Paris à Nice ?", r: `${euros(pn.t.standard)} en Standard et ${euros(pn.t.express)} en Express, selon nos estimations. Les transporteurs vous envoient ensuite leur propre prix.` },
+      { q: "Comment payer moins cher le transport de ma moto ?", r: "Laissez de la souplesse sur la date et faites votre demande plusieurs jours à l’avance : un transporteur qui passe déjà sur votre axe peut regrouper les véhicules. Comparez ensuite plusieurs offres." },
       { q: "Ma moto ne roule pas, peut-elle être transportée ?", r: "Oui, sur plateau. Le convoyage, lui, n’est possible que pour une moto roulante, assurée et immatriculée." },
-      { q: "Le transport de moto est-il assuré ?", r: "Le transporteur professionnel dispose de sa propre assurance, vérifiée par SECOTO. Un état des lieux photo est réalisé au départ et à l’arrivée." },
+      { q: "Le transport de moto est-il assuré ?", r: "Le transporteur professionnel dispose de sa propre assurance, vérifiée par SECOTO. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui." },
     ],
     liens: { "Pour aller plus loin": [{ url: "/services/transport-plateau/", nom: "Transport sur plateau" }, { url: "/services/convoyage/", nom: "Convoyage par chauffeur" }, { url: "/transport-moto/paris/", nom: "Transport de moto à Paris" }, { url: "/transport-moto/marseille/", nom: "Transport de moto à Marseille" }, { url: "/guides/", nom: "Tous les guides" }] },
     fil: [{ nom: "Guides", url: "/guides/" }, { nom: "Prix du transport de moto", url: "/guides/prix-transport-moto/" }],
     cta: { texte: "Calculer le prix pour ma moto", slug: "guide-prix-moto" },
     renovation: false,
-    source: "Distances : itinéraires OSRM. Prix : barème SECOTO en vigueur.",
+    source: "Distances : itinéraires OSRM. Prix : estimations du barème SECOTO.",
   };
   const hub = {
     famille: "guides", lot: 1, cle: "hub-guides", url: "/guides/", hub: true,
     title: "Guides : prix et conseils de transport | SECOTO",
-    description: "Guides SECOTO : prix réels du transport de véhicules calculés avec le barème en vigueur, et conseils pour bien préparer votre transport.",
+    description: "Guides SECOTO : prix du transport de voiture et de moto sur de vrais trajets, convoyage ou plateau, achat à distance, état des lieux.",
     h1: "Guides et prix",
-    intro: ["Des guides pratiques, avec des prix calculés sur de vrais trajets à partir du barème en vigueur."],
+    intro: ["Des guides pratiques pour estimer un transport, choisir la bonne formule et éviter les mauvaises surprises, avec des estimations calculées sur de vrais trajets."],
     chiffres: [],
     sections: [{ h2: "Guides", liensListe: [{ url: guide.url, nom: guide.h1 }] }],
     faq: [], liens: { Navigation: [{ url: "/services/", nom: "Services" }, { url: "/trajets/", nom: "Trajets" }, { url: "/professionnels/", nom: "Professionnels" }] },

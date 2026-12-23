@@ -5,7 +5,7 @@
   // Barème client lu dans la page (#secoto-bareme), lui-même issu de l'app au
   // moment de la construction du site : une seule source de vérité. Seul le
   // prix client figure ici. Plateau : barème v3 (tarif.js).
-  const B = (() => { try { return JSON.parse(document.getElementById('secoto-bareme').textContent); } catch (e) { return null; } })();
+  const B = window.SecotoBareme || (() => { try { return JSON.parse(document.getElementById('secoto-bareme').textContent); } catch (e) { return null; } })();
   const T = window.SecotoTarif;
   if (!B || !B.convoyage || !B.v3 || !T) return;
   const V3 = B.v3;
@@ -48,7 +48,9 @@
   }
 
   // Ville de la liste, écrite en entier : réponse immédiate, sans réseau.
-  function findLocal(q) { const k = norm(q); return k ? (INDEX.get(k) || null) : null; }
+  // Pages SEO : les villes de la page et leur distance réelle sont fournies par le site.
+  const PRE = (() => { const d = (document.getElementById('sim') || {}).dataset || {}; try { return { km: Number(d.km) || 0, lieux: JSON.parse(d.lieux || '[]') }; } catch (e) { return { km: 0, lieux: [] }; } })();
+  function findLocal(q) { const k = norm(q); return k ? (PRE.lieux.find(l => norm(l.n) === k) || INDEX.get(k) || null) : null; }
 
   // Toutes les communes, adresses et codes postaux de France : Base Adresse
   // Nationale (service public gratuit, sans clé). Nouvelle adresse officielle
@@ -205,7 +207,7 @@
     go.textContent = on ? 'Calcul de votre prix…' : GO_LABEL;
   }
   // Un lieu reste introuvable (étranger, faute de frappe) : pas d'impasse,
-  // le prix exact se calcule dans l'app, trajet déjà rempli.
+  // la demande continue dans l'app, trajet déjà rempli.
   function showFallback(msg) {
     const mode = (form.querySelector('input[name="sim-mode"]:checked') || {}).value || 'convoyage';
     fbTxt.textContent = msg;
@@ -306,13 +308,13 @@
       // Une seule action principale à l'écran : le bouton de secours remplace « Voir mon prix ».
       res.hidden = true; go.hidden = true; shown = false; publish(null);
       showFallback(panne
-        ? 'La recherche d’adresse ne répond pas pour le moment. Votre prix exact s’obtient en une minute dans l’application.'
-        : 'Trajet hors de France ou lieu non reconnu ? Votre prix exact s’obtient en une minute dans l’application, trajet déjà rempli.');
+        ? 'La recherche d’adresse ne répond pas pour le moment. Continuez votre demande dans l’application, trajet déjà rempli.'
+        : 'Trajet hors de France ou lieu non reconnu ? Continuez votre demande dans l’application, trajet déjà rempli.');
       return;
     }
 
     if (isCorse(a) !== isCorse(b)) {
-      setErr(fTo, 'Trajet avec traversée maritime : calculez votre prix exact dans l’application ou écrivez au SAV.');
+      setErr(fTo, 'Trajet avec traversée maritime : faites votre demande dans l’application ou écrivez au SAV.');
       res.hidden = true; go.hidden = false; shown = false; publish(null);
       if (fromSubmit) fTo.focus();
       return;
@@ -320,7 +322,8 @@
 
     // Le lieu tapé reste affiché tel quel (adresse, code postal) : seul le prix change.
 
-    const km = (a === b || (a.la === b.la && a.lo === b.lo)) ? 0 : roadKm(a, b);
+    const km = (a === b || (a.la === b.la && a.lo === b.lo)) ? 0
+      : PRE.km && a !== b && PRE.lieux.includes(a) && PRE.lieux.includes(b) ? PRE.km : roadKm(a, b);
     const convoyable = convoyagePossible(cat, rolling);
     const mode = syncMode(convoyable, cat, rolling);
     const price = Math.round(priceFor(mode, cat, km, rolling, a, b));

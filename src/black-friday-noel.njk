@@ -1,68 +1,26 @@
 ---
 layout: base.njk
 permalink: /black-friday-noel/
-title: "Black Friday & Noël : −5 % transport de véhicule | SECOTO"
-description: "Jusqu’au 31/12/2026 : jusqu’à −5 % (40 € max.) sur le transport de voiture, moto, utilitaire ou camping-car. Prix immédiat, sans code."
+title: "Offre Black Friday & Noël terminée | SECOTO"
+description: "L’offre Black Friday & Noël de SECOTO est terminée depuis le 21/12/2026. Demandez gratuitement les devis des transporteurs vérifiés, sous 48 h."
+robots: "noindex, follow"
+sitemap: false
 slugUtm: "black-friday-noel"
 fil:
   - nom: "Black Friday & Noël"
     url: "/black-friday-noel/"
-faqPrefixe: "promo"
-faq:
-  - q: "Quelles sont les dates de l’offre ?"
-    r: "La remise s’applique dès maintenant à tout devis demandé dans l’application SECOTO : Black Friday jusqu’au 30 novembre, puis Noël jusqu’au jeudi 31 décembre 2026 inclus, heure de Paris. Le prix affiché reste garanti jusqu’à la date indiquée sur votre devis, même s’il expire après le 31 décembre."
-  - q: "Combien vais-je économiser ?"
-    r: "Jusqu’à 5 % du prix de votre transport, dans la limite de 40 € par devis. La remise est calculée automatiquement selon le trajet et déjà incluse dans le prix affiché : vous voyez le prix normal du jour et le montant exact de la remise avant de réserver. Elle est la plus forte sur les grands trajets ; sur les plus petits, elle peut être réduite ou nulle."
-  - q: "Faut-il un code promo ?"
-    r: "Non. Aucun code à saisir : demandez votre prix dans l’application, la remise apparaît sous le prix de chaque offre concernée."
-  - q: "Quels transports sont concernés ?"
-    r: "Les offres de transport sur plateau proposées dans l’application (Express, Standard, Éco et Navette Pro) : voiture, moto, utilitaire, caravane ou camping-car, roulant ou non roulant, partout en France. Les devis personnalisés établis à la main ne sont pas concernés."
-  - q: "Le transporteur est-il moins bien payé ?"
-    r: "Non. La remise est prise sur la commission de SECOTO : la rémunération du transporteur validé par SECOTO qui réalise votre transport reste la même."
-  - q: "Quand suis-je débité ?"
-    r: "À la réservation, vous enregistrez simplement votre carte : rien n’est prélevé. Vous réglez à la livraison du véhicule, par carte ou par virement."
 ---
-{%- set exemples = [
-  { trajet: "Paris → Lyon", vehicule: "Citadine", km: 465, gabarit: "citadine" },
-  { trajet: "Paris → Marseille", vehicule: "Berline", km: 775, gabarit: "berline" },
-  { trajet: "Lille → Rennes", vehicule: "SUV / grand véhicule", km: 580, gabarit: "grand" }
-] -%}
 <article class="page-texte promo-page">
-  <p class="promo-dates">Black Friday jusqu’au 30/11 · Noël jusqu’au 31/12</p>
-  <h1 class="page-titre">Black Friday &amp; Noël : jusqu’à −5 % sur le transport de votre véhicule</h1>
-  <p class="promo-conditions"><strong>Offre terminée le 21/12/2026.</strong> Depuis cette date, les prix sont proposés directement par les transporteurs vérifiés : <a href="/">demandez vos devis gratuits</a>.</p>
-  <p>Pour le <strong>Black Friday</strong> puis pour <strong>Noël</strong>, SECOTO baisse le prix de vos transports de véhicules sur plateau : <strong>jusqu’à −5 %, dans la limite de 40 €</strong>, sans code promo. La remise est déjà incluse dans le prix affiché dans l’application, avec le prix normal du jour indiqué à côté.</p>
-  <p><a class="btn-nav" href="{{ slugPage | lienApp }}">Voir mon prix remisé</a></p>
+  <h1 class="page-titre">Black Friday &amp; Noël : l’offre est terminée</h1>
+  <p class="promo-conditions"><strong>Offre terminée le 21/12/2026.</strong> Depuis cette date, chaque transporteur vérifié vous propose directement son prix : la remise ne s’applique plus aux nouvelles demandes.</p>
+  <p>Vous avez réservé ou reçu un devis avant cette date ? <a href="/#contact">Écrivez au SAV</a> avec votre référence.</p>
 
-  <h2>Exemples de prix normaux</h2>
-  <p>Prix Standard indicatifs, véhicule roulant, avant les options éventuelles. La remise exacte dépend de votre trajet : elle est calculée et affichée dans l’application, sous chaque prix, avant que vous réserviez. Elle atteint 40 € sur les grands trajets et peut être réduite, voire nulle, sur les plus petits.</p>
-  <div class="promo-table-wrap">
-    <table class="promo-table">
-      <thead><tr><th scope="col">Trajet</th><th scope="col">Véhicule</th><th scope="col">Prix normal Standard</th></tr></thead>
-      <tbody>
-      {%- for e in exemples %}
-        <tr><td>{{ e.trajet }}</td><td>{{ e.vehicule }}</td><td>{{ prix.euros(prix.prixPlateau(e.gabarit, e.km)) }}</td></tr>
-      {%- endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  <h2>Comment en profiter</h2>
+  <h2>Obtenir un prix aujourd’hui</h2>
   <ol>
-    <li>Indiquez le départ, l’arrivée, la date et votre véhicule dans l’application : le prix s’affiche immédiatement.</li>
-    <li>La remise apparaît sous le prix de chaque offre (Express, Standard…).</li>
-    <li>Réservez en enregistrant votre carte : 0 € prélevé. Vous réglez à la livraison.</li>
-    <li>Un transporteur validé par SECOTO prend en charge votre véhicule, et vous suivez le transport en direct.</li>
+    <li>Indiquez le départ, l’arrivée et le véhicule : l’estimation s’affiche tout de suite.</li>
+    <li>Laissez votre mobile et votre e-mail : les transporteurs vérifiés vous envoient leur prix sous 48&nbsp;h.</li>
+    <li>Choisissez librement, puis réglez directement le transporteur retenu.</li>
   </ol>
-
-  <h2>Pourquoi réserver maintenant</h2>
-  <p>Les fêtes de fin d’année sont une période chargée pour les transporteurs. En demandant votre prix tôt, vous bloquez un tarif remisé et garanti jusqu’à la date indiquée sur votre devis, et vous avez plus de choix de dates de prise en charge.</p>
-  <p>Vous êtes un professionnel (garage, concession, marchand, loueur) ? Découvrez aussi la <a href="/professionnels/">Navette Pro et le tarif professionnel</a> : la remise s’applique également aux offres pros.</p>
-
-  <h2>Questions fréquentes</h2>
-  {% include "faq.njk" %}
-
-  <h2>Conditions de l’offre</h2>
-  <p class="promo-conditions">Offre valable pour tout devis de transport sur plateau demandé dans l’application SECOTO du 19/11/2026 au 31/12/2026 inclus (heure de Paris) : « Remise Black Friday » jusqu’au 30/11, « Remise de Noël » du 01/12 au 31/12. Remise jusqu’à 5 % du prix de l’offre, plafonnée à 40 € par devis et arrondie à l’euro inférieur ; son montant dépend du trajet et peut être réduit ou nul, notamment sur les plus petits trajets. Prix normal = prix calculé le jour même sans remise. Non applicable aux devis personnalisés, aux devis demandés avant le 19/11/2026 et aux commandes déjà passées. SECOTO agit en tant qu’intermédiaire ; le transport est exécuté par un transporteur professionnel indépendant validé par SECOTO.</p>
-  <p><a class="btn-nav" href="{{ slugPage | lienApp }}">Obtenir mon prix en 30 secondes</a></p>
+  <p><a class="btn-nav" href="/#simulateur">Demander mes devis gratuits</a></p>
+  <p>Pour payer moins cher, laissez de la souplesse sur la date : nos conseils sont dans le guide <a href="/guides/prix-transport-voiture/">Prix du transport d’une voiture</a>.</p>
 </article>

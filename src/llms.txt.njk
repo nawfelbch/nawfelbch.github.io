@@ -7,12 +7,12 @@ eleventyExcludeFromCollections: true
 {%- set L = prix.libelles -%}
 # SECOTO
 
-> SECOTO organise le transport de véhicules partout en France métropolitaine : voitures, motos, scooters, utilitaires, caravanes, camping-cars et véhicules non roulants, sur camion plateau ou en convoyage par chauffeur. Le prix s'affiche en 30 secondes sur {{ site.url | replace("https://", "") }}, sans inscription. {{ site.mentionRole }}
+> SECOTO met en relation avec des transporteurs vérifiés pour le transport de véhicules partout en France métropolitaine : voitures, motos, scooters, utilitaires, caravanes, camping-cars et véhicules non roulants, sur camion plateau ou en convoyage par chauffeur. Une estimation s'affiche en 30 secondes sur {{ site.url | replace("https://", "") }}, sans inscription. {{ site.mentionRole }}
 
 ## L'essentiel
 
 - Site : {{ site.url }}/
-- Réserver et suivre une commande : {{ site.appUrl }}
+- Demander des devis et retrouver ses offres : {{ site.appUrl }}
 - Application iPhone : {{ site.appStore }}
 - Service client : {{ site.url }}/#contact
 - E-mail : {{ site.email }}
@@ -21,16 +21,16 @@ eleventyExcludeFromCollections: true
 - Zone : toute la France métropolitaine, présence forte en Île-de-France et sur la Côte d'Azur ; trajets vers ou depuis l'étranger sur demande.
 - Fonctionnement : SECOTO met en relation. Le client reçoit les devis des transporteurs vérifiés sous 48 h, choisit librement et règle directement le transporteur retenu. SECOTO n'encaisse pas le prix du transport ; sa commission est facturée au transporteur.
 
-## Tarifs (barème en vigueur)
+## Estimations de prix (le prix final est celui du transporteur choisi)
 
 - Convoyage par chauffeur : {{ L.convoyagePriseEnCharge }} de prise en charge + {{ L.convoyageKm }}/km pour une voiture, à partir de {{ L.convoyageMin }}, carburant et péages inclus.
 - Plateau, citadine : dès {{ L.citadineMin }}.
 - Plateau, berline ou SUV compact : dès {{ L.berlineMin }}.
 - Plateau, 4x4 ou grand SUV : dès {{ L.grandMin }}.
-- Plateau, moto ou scooter : dès {{ L.motoMin }} ; jamais plus de {{ L.plafondMoto }} entre l'Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes.
+- Plateau, moto ou scooter : dès {{ L.motoMin }} ; estimation plafonnée à {{ L.plafondMoto }} entre l'Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes.
 - Utilitaire, caravane ou camping-car : dès {{ L.utilitaireMin }}.
-- Délais : Express sous {{ L.expressDelai }} (+ {{ L.expressPct }}), Standard sous {{ L.standardDelai }}, Éco de ville à ville sous {{ L.ecoDelai }}.
-- Le prix exact d'un trajet s'obtient dans le simulateur : {{ site.url }}/#simulateur
+- Départ urgent (sous {{ L.expressDelai }}) : estimation majorée de {{ L.expressPct }}. Départ souple (sous {{ L.standardDelai }}) : estimation Standard.
+- L'estimation d'un trajet s'obtient dans le simulateur : {{ site.url }}/#simulateur
 
 ## Questions fréquentes
 {% for f in faqAccueil %}
@@ -42,7 +42,7 @@ eleventyExcludeFromCollections: true
 - [Accueil et simulateur de prix]({{ site.url }}/)
 - [Professionnels et flottes]({{ site.url }}/professionnels/)
 - [Mentions légales]({{ site.url }}/mentions-legales/)
-{%- for p in seoPages.toutes %}{% if p.famille == "services" or p.famille == "hubs" %}
+{%- for p in seoPages.toutes %}{% if p.famille == "services" or p.famille == "guides" or p.famille == "pros" or p.famille == "hubs" %}
 - [{{ p.h1 or p.titre or p.title }}]({{ site.url }}{{ p.url }}){% endif %}{% endfor %}
 
 ## Exemples de trajets

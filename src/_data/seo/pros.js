@@ -10,32 +10,32 @@ export function pagesPros(ctx) {
   const navette = (graine) => ({
     h2: graine === 1 ? "Navette Pro : prix par véhicule" : graine === 2 ? "Les prix de la Navette Pro" : "Navette Pro sur les grands axes",
     p: [
-      `La Navette Pro est réservée aux comptes pros. Elle transporte des voitures roulantes en porte à porte, avec une fenêtre de ${jours} jours pour l’enlèvement. Le prix est fixe par véhicule sur l’axe, et baisse dès le 2e véhicule de la même commande.`,
+      `La Navette Pro est réservée aux comptes pros. Elle transporte des voitures roulantes en porte à porte, avec une fenêtre de ${jours} jours pour l’enlèvement. Le prix repère est le même sur tout l’axe, et baisse dès le 2e véhicule de la même demande.`,
       `Sur l’axe ${axeFr.nom} : ${euros(axeFr.voiture_1)} pour une voiture, ${euros(axeFr.voiture_par_vehicule_2_plus)} par voiture dès la 2e ; grand gabarit ${euros(axeFr.grand_1)}, puis ${euros(axeFr.grand_par_vehicule_2_plus)} dès le 2e. Sur l’axe ${axeInt.nom} : ${euros(axeInt.voiture_1)}, puis ${euros(axeInt.voiture_par_vehicule_2_plus)} ; grand gabarit ${euros(axeInt.grand_1)}, puis ${euros(axeInt.grand_par_vehicule_2_plus)}.`,
     ],
     tableauExemples: [navLigne(axeFr), navLigne(axeInt)], colonnes: ["Voiture, 1 véhicule", "Voiture, par véhicule dès le 2e", "Grand gabarit, 1 véhicule"],
   });
   const commun = [
-    { h2: "Express, état des lieux et paiement", p: [
-      `Hors navette, chaque trajet a son prix immédiat dans l’application, sur plateau ou en convoyage. Besoin d’aller vite : l’offre Express prévoit un enlèvement sous ${L.expressDelai}, contre ${L.standardDelai} en Standard.`,
-      "À chaque prise en charge, le transporteur réalise un état des lieux photo, puis un second à la livraison. Vous suivez chaque étape dans l’application. Le règlement se fait par carte ou par virement.",
+    { h2: "Vos devis et votre paiement", p: [
+      "Vous déposez votre demande gratuitement. Les transporteurs vérifiés compatibles ont 48 h pour vous répondre, chacun avec son prix et sa disponibilité. Vous comparez, vous choisissez, sans engagement.",
+      "Vous réglez ensuite directement le transporteur retenu, sur sa facture et selon les modalités de son offre. SECOTO n’encaisse pas le prix du transport et ne vous facture rien : sa commission est à la charge du transporteur.",
     ] },
     { h2: "Ce que change le compte pro", p: [
-      "Le compte pro se crée dans l’application en indiquant que vous êtes un professionnel. Il donne accès à la Navette Pro, permet de regrouper plusieurs véhicules dans une même commande et de retrouver l’historique de vos transports, avec les factures disponibles dans l’application.",
-      "Vous gardez la main sur chaque commande : adresses, dates souhaitées, contacts sur place. Le transporteur qui accepte la mission vous contacte pour organiser l’enlèvement, et vous êtes prévenu à chaque étape, jusqu’à la livraison.",
+      "Le compte pro se crée dans l’application en indiquant que vous êtes un professionnel. Il regroupe vos demandes, les offres reçues et l’historique de vos transports au même endroit.",
+      "Vous gardez la main : adresses, dates souhaitées, contacts sur place, choix du transporteur. Une fois votre choix fait, vous échangez directement avec lui pour organiser l’enlèvement.",
     ] },
-    { h2: "Commander en quatre étapes", ol: [
+    { h2: "Votre demande en quatre étapes", ol: [
       "Créez votre compte pro dans l’application.",
-      "Indiquez les adresses d’enlèvement et de livraison, puis ajoutez vos véhicules.",
-      "Choisissez l’offre : Navette Pro sur les axes couverts, Standard ou Express ailleurs.",
-      "Suivez la prise en charge et la livraison, avec l’état des lieux photo à chaque étape.",
+      "Indiquez le trajet, le véhicule et la date souhaitée.",
+      "Recevez les offres des transporteurs vérifiés sous 48 h et comparez-les.",
+      "Choisissez, faites l’état des lieux au départ et à l’arrivée, puis réglez directement le transporteur.",
     ] },
   ];
   const metiers = [
     {
       slug: "garages-carrossiers", nom: "Garages et carrossiers", h1: "Transport de véhicules pour garages et carrossiers",
       title: "Transport de véhicules pour garages et carrossiers | SECOTO",
-      description: "Garages et carrossiers : faites déplacer les véhicules de vos clients sur plateau ou en convoyage, avec état des lieux photo. Prix immédiat, compte pro.",
+      description: "Garages et carrossiers : faites déplacer les véhicules de vos clients sur plateau ou en convoyage, état des lieux compris. Devis gratuits sous 48 h.",
       intro: [
         "Un garage ou une carrosserie passe une partie de son temps à déplacer des véhicules : récupérer une voiture en panne chez un client, livrer un véhicule réparé, envoyer une boîte de vitesses chez un spécialiste… avec la voiture autour. Chaque trajet mobilise un mécanicien qui ne travaille pas à l’atelier.",
         "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport. Vous gardez vos équipes sur les ponts.",
@@ -46,25 +46,25 @@ export function pagesPros(ctx) {
           "Côté carrosserie, les véhicules sinistrés arrivent souvent de loin, après un accident en vacances ou un rapatriement. Le client attend un délai clair et un véhicule sans nouvelle rayure à la livraison.",
         ] },
         { h2: "Comment SECOTO s’y prend pour vous", ul: [
-          "Un prix immédiat pour chaque trajet, roulant ou non roulant, sans devis à demander.",
+          "Une estimation immédiate pour chaque trajet, roulant ou non roulant, puis des offres sous 48 h.",
           "Le transport sur plateau pour les véhicules immobilisés ou accidentés, chargés au treuil.",
           "Le convoyage pour les véhicules roulants réparés à rendre à leur propriétaire.",
-          "Un état des lieux photo au chargement et à la livraison, utile en cas de litige avec votre client.",
-          "Plusieurs véhicules dans une même commande, depuis un compte pro.",
+          "Un état des lieux avec photos au chargement et à la livraison, utile en cas de litige avec votre client.",
+          "Toutes vos demandes au même endroit, depuis un compte pro.",
         ] },
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Pouvez-vous transporter un véhicule non roulant jusqu’à mon atelier ?", r: "Oui, sur plateau, avec chargement au treuil. Le prix s’affiche dans l’application dès que vous indiquez que le véhicule ne roule pas." },
-        { q: "Puis-je faire livrer la voiture réparée directement chez mon client ?", r: "Oui : l’adresse de livraison est celle que vous choisissez. L’état des lieux photo est fait à la remise du véhicule." },
-        { q: "Combien de véhicules par commande ?", r: "Plusieurs véhicules peuvent être ajoutés à la même commande depuis un compte pro. Sur les axes de la Navette Pro, le prix par véhicule baisse dès le 2e." },
-        { q: "Comment je paie ?", r: "Par carte ou par virement, depuis votre compte pro." },
+        { q: "Pouvez-vous transporter un véhicule non roulant jusqu’à mon atelier ?", r: "Oui, sur plateau, avec chargement au treuil. Indiquez que le véhicule ne roule pas : les transporteurs équipés vous répondent avec leur prix." },
+        { q: "Puis-je faire livrer la voiture réparée directement chez mon client ?", r: "Oui : l’adresse de livraison est celle que vous choisissez. L’état des lieux est fait à la remise du véhicule." },
+        { q: "Puis-je faire transporter plusieurs véhicules ?", r: "Oui : signalez-le dans votre demande, les transporteurs en tiennent compte. Sur les axes de la Navette Pro, le prix repère par véhicule baisse dès le 2e." },
+        { q: "Comment je paie ?", r: "Directement au transporteur que vous avez choisi, selon les modalités de son offre (virement le plus souvent). SECOTO n’encaisse rien." },
       ],
     },
     {
       slug: "marchands-vo-concessions", nom: "Marchands VO et concessions", h1: "Transport de véhicules d’occasion pour marchands VO et concessions",
       title: "Transport VO pour marchands et concessions | SECOTO",
-      description: "Marchands VO et concessions : faites transporter vos véhicules d’occasion entre sites, achats et clients. Navette Pro, état des lieux photo, compte pro.",
+      description: "Marchands VO et concessions : faites transporter vos véhicules d’occasion entre sites, achats et clients. Navette Pro, devis gratuits sous 48 h.",
       intro: [
         "Un véhicule d’occasion qui attend son transport est un véhicule qui ne se vend pas. Entre la reprise chez un particulier, le passage en préparation et l’arrivée sur le parc, chaque jour de stock coûte.",
         "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport, du lieu d’achat jusqu’à votre parc ou jusqu’à l’acheteur final.",
@@ -76,24 +76,24 @@ export function pagesPros(ctx) {
         ] },
         { h2: "Comment SECOTO s’y prend pour vous", ul: [
           "Le plateau pour ne pas ajouter de kilomètres aux véhicules destinés à la vente.",
-          "La Navette Pro sur les grands axes, avec un prix fixe par voiture et dégressif dès la 2e.",
+          "La Navette Pro sur les grands axes, avec un prix repère par voiture, dégressif dès la 2e.",
           "Le convoyage pour les transferts courts entre vos sites, quand le kilométrage compte peu.",
-          "Des photos à l’enlèvement et à la livraison, que vous pouvez partager avec l’acheteur.",
-          "Toutes vos commandes regroupées dans un même compte pro.",
+          "Un état des lieux avec photos à l’enlèvement et à la livraison, à partager avec l’acheteur.",
+          "Toutes vos demandes regroupées dans un même compte pro.",
         ] },
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Pouvez-vous livrer un véhicule vendu directement chez l’acheteur ?", r: "Oui, à l’adresse de votre choix, avec état des lieux photo à la remise." },
-        { q: "La Navette Pro accepte-t-elle les SUV ?", r: `Oui, au tarif grand gabarit : ${euros(axeFr.grand_1)} sur l’axe ${axeFr.nom} pour un véhicule.` },
-        { q: "Les véhicules non roulants sont-ils acceptés en Navette Pro ?", r: "Non, la Navette Pro concerne les voitures roulantes. Un véhicule non roulant part sur plateau, au prix affiché dans l’application." },
+        { q: "Pouvez-vous livrer un véhicule vendu directement chez l’acheteur ?", r: "Oui, à l’adresse de votre choix, avec état des lieux à la remise." },
+        { q: "La Navette Pro accepte-t-elle les SUV ?", r: `Oui, au prix repère grand gabarit : ${euros(axeFr.grand_1)} sur l’axe ${axeFr.nom} pour un véhicule.` },
+        { q: "Les véhicules non roulants sont-ils acceptés en Navette Pro ?", r: "Non, la Navette Pro concerne les voitures roulantes. Un véhicule non roulant part sur plateau, au prix proposé par le transporteur." },
         { q: "Faut-il un compte pro ?", r: "Oui pour la Navette Pro, qui est réservée aux comptes pros. L’inscription se fait dans l’application." },
       ],
     },
     {
       slug: "loueurs", nom: "Loueurs", h1: "Transport de véhicules pour les loueurs",
       title: "Transport de véhicules pour loueurs | SECOTO",
-      description: "Loueurs : rééquilibrez votre flotte entre agences et livrez vos clients. Navette Pro sur les grands axes, convoyage, plateau, état des lieux photo.",
+      description: "Loueurs : rééquilibrez votre flotte entre agences et livrez vos clients. Navette Pro sur les grands axes, convoyage, plateau, devis gratuits.",
       intro: [
         "Pour un loueur, une voiture dans la mauvaise agence est une voiture qui ne rapporte rien. Fins de saison, allers simples, retours de location longue durée : la flotte se déséquilibre en permanence.",
         "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport, pour remettre vos véhicules là où vous en avez besoin.",
@@ -107,22 +107,22 @@ export function pagesPros(ctx) {
           "Le convoyage pour les véhicules récents et roulants, sur les trajets courts et moyens.",
           "La Navette Pro pour déplacer plusieurs voitures sur l’axe Paris – Lyon – Côte d’Azur ou vers la Belgique et l’Allemagne.",
           "Le plateau pour les véhicules endommagés ou à rapatrier après un sinistre.",
-          "Un état des lieux photo à chaque prise en charge et à chaque livraison.",
-          "Le suivi de chaque véhicule dans l’application.",
+          "Un état des lieux avec photos à chaque prise en charge et à chaque livraison.",
+          "Toutes vos demandes et les offres reçues dans un seul compte.",
         ] },
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Pouvez-vous déplacer plusieurs véhicules en même temps ?", r: "Oui, plusieurs véhicules peuvent figurer dans la même commande. En Navette Pro, le prix par véhicule baisse dès le 2e." },
+        { q: "Pouvez-vous déplacer plusieurs véhicules en même temps ?", r: "Oui, signalez-le dans votre demande. En Navette Pro, le prix repère par véhicule baisse dès le 2e." },
         { q: "Un véhicule de location peut-il être convoyé ?", r: "Oui, s’il est roulant, immatriculé, assuré et à jour de son contrôle technique." },
-        { q: "Combien de temps pour un enlèvement urgent ?", r: `L’offre Express prévoit un enlèvement sous ${L.expressDelai}.` },
+        { q: "Combien de temps pour un enlèvement urgent ?", r: "Précisez l’urgence dans votre demande : les transporteurs ont jusqu’à 48 h pour répondre, mais une offre peut arriver plus tôt. La date se confirme avec celui que vous choisissez." },
         { q: "La Navette Pro va-t-elle à l’étranger ?", r: `Oui, sur l’axe ${axeInt.nom}, à ${euros(axeInt.voiture_1)} pour une voiture.` },
       ],
     },
     {
       slug: "restitution-fin-de-leasing", nom: "Restitution de fin de leasing", h1: "Transport pour la restitution de fin de leasing",
       title: "Restitution de fin de leasing : transport | SECOTO",
-      description: "Fin de LOA ou de LLD : faites rapporter le véhicule au point de restitution, avec état des lieux photo au départ et à l’arrivée. Prix immédiat.",
+      description: "Fin de LOA ou de LLD : faites rapporter le véhicule au point de restitution, avec état des lieux au départ et à l’arrivée. Devis gratuits.",
       intro: [
         "En fin de LOA ou de LLD, le véhicule doit être rendu à une adresse précise, souvent loin du domicile ou du siège : centre de restitution, concession, parc du loueur. Et l’état du véhicule à la restitution compte, car les frais de remise en état en dépendent.",
         "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport jusqu’au point de restitution.",
@@ -134,17 +134,17 @@ export function pagesPros(ctx) {
         ] },
         { h2: "Comment SECOTO s’y prend pour vous", ul: [
           "Un enlèvement à l’adresse du conducteur ou de l’entreprise, une livraison au point de restitution.",
-          "Un état des lieux photo au départ, que vous conservez avant l’expertise du loueur.",
+          "Un état des lieux avec photos au départ, que vous conservez avant l’expertise du loueur.",
           "Le plateau pour ne pas ajouter de kilomètres, quand le contrat en limite le nombre.",
           "Le convoyage, plus économique sur les trajets courts, pour un véhicule roulant.",
-          "Plusieurs restitutions regroupées dans une commande depuis un compte pro.",
+          "Plusieurs restitutions suivies depuis un même compte pro.",
         ] },
         navette(n), ...commun,
       ],
       faq: [
         { q: "Le transport ajoute-t-il des kilomètres au compteur ?", r: "Sur plateau, aucun. En convoyage, le compteur prend la distance du trajet." },
-        { q: "Que se passe-t-il si le véhicule est rayé à l’arrivée ?", r: "L’état des lieux photo de départ et d’arrivée permet de comparer. Le transporteur professionnel dispose de sa propre assurance, vérifiée par SECOTO." },
-        { q: "Pouvez-vous respecter un rendez-vous de restitution ?", r: `Indiquez la date souhaitée à la réservation. Pour un délai court, l’offre Express prévoit un enlèvement sous ${L.expressDelai}.` },
+        { q: "Que se passe-t-il si le véhicule est rayé à l’arrivée ?", r: "L’état des lieux de départ et d’arrivée, avec photos, permet de comparer. Notez toute réserve par écrit avant de signer. Le transporteur professionnel dispose de sa propre assurance, vérifiée par SECOTO." },
+        { q: "Pouvez-vous respecter un rendez-vous de restitution ?", r: "Indiquez la date et l’heure souhaitées dans votre demande, et confirmez-les avec le transporteur avant de le choisir." },
         { q: "Un particulier peut-il utiliser ce service ?", r: "Oui : le service est ouvert à tous. Le compte pro donne en plus accès à la Navette Pro." },
       ],
     },
@@ -154,7 +154,7 @@ export function pagesPros(ctx) {
       description: "Gestionnaires de flotte : transferts entre sites, livraison aux collaborateurs, retours d’entretien. Plateau, convoyage, Navette Pro, compte pro.",
       intro: [
         "Un gestionnaire de flotte organise chaque mois des mouvements de véhicules : arrivée d’un collaborateur, départ d’un autre, passage en entretien, transfert entre deux sites, retour en fin de contrat.",
-        "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport. Vous commandez, vous suivez, vos collaborateurs restent à leur poste.",
+        "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport. Vous choisissez l’offre, vos collaborateurs restent à leur poste.",
       ],
       sections: (n) => [
         { h2: "Le problème : des mouvements nombreux et dispersés", p: [
@@ -162,19 +162,19 @@ export function pagesPros(ctx) {
           "Sans trace écrite de l’état du véhicule à chaque étape, il est difficile de savoir quand un dommage est apparu.",
         ] },
         { h2: "Comment SECOTO s’y prend pour vous", ul: [
-          "Un compte pro pour passer toutes les commandes de la flotte au même endroit.",
+          "Un compte pro pour regrouper toutes les demandes de la flotte au même endroit.",
           "Le convoyage pour les transferts de véhicules roulants entre vos sites.",
           "Le plateau pour les véhicules en panne ou à envoyer en atelier.",
-          "Un état des lieux photo à chaque mouvement, pour un historique clair.",
+          "Un état des lieux avec photos à chaque mouvement, pour un historique clair.",
           "La Navette Pro pour les transferts groupés sur les grands axes.",
         ] },
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Pouvez-vous livrer un véhicule au domicile d’un collaborateur ?", r: "Oui, à l’adresse que vous indiquez, avec état des lieux photo à la remise." },
-        { q: "Comment suivre les mouvements de la flotte ?", r: "Chaque commande se suit dans l’application, étape par étape, depuis le compte pro." },
+        { q: "Pouvez-vous livrer un véhicule au domicile d’un collaborateur ?", r: "Oui, à l’adresse que vous indiquez, avec état des lieux à la remise." },
+        { q: "Comment suivre les mouvements de la flotte ?", r: "Vos demandes, les offres reçues et vos transports se retrouvent dans l’application, depuis le compte pro." },
         { q: "Les utilitaires sont-ils acceptés ?", r: `Oui, sur plateau, à partir de ${L.utilitaireMin}. La Navette Pro concerne, elle, les voitures.` },
-        { q: "Comment régler ?", r: "Par carte ou par virement." },
+        { q: "Comment régler ?", r: "Directement au transporteur choisi, sur sa facture, selon les modalités de son offre." },
       ],
     },
     {
@@ -192,24 +192,24 @@ export function pagesPros(ctx) {
         ] },
         { h2: "Comment SECOTO s’y prend pour vous", ul: [
           "Le transport sur plateau des véhicules non roulants, chargés au treuil.",
-          "Un prix immédiat dans l’application, sans attendre de devis.",
+          "Une estimation immédiate, puis les offres des transporteurs équipés sous 48 h.",
           "Des photos à l’enlèvement et à la livraison, jointes au dossier.",
-          "Un enlèvement sous " + L.expressDelai + " en Express quand le gardiennage coûte cher.",
-          "Des commandes multiples depuis un compte pro.",
+          "Une demande signalée comme urgente quand le gardiennage coûte cher.",
+          "Des demandes multiples depuis un compte pro.",
         ] },
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Pouvez-vous enlever un véhicule en fourrière ou en gardiennage ?", r: "Oui, à condition que les documents nécessaires à la sortie soient prêts. Indiquez l’adresse exacte et les contraintes d’accès à la réservation." },
+        { q: "Pouvez-vous enlever un véhicule en fourrière ou en gardiennage ?", r: "Oui, à condition que les documents nécessaires à la sortie soient prêts. Indiquez l’adresse exacte et les contraintes d’accès au transporteur retenu." },
         { q: "Les véhicules non roulants sont-ils acceptés ?", r: "Oui, sur plateau. Le prix tient compte du chargement au treuil." },
-        { q: "Les photos sont-elles transmises ?", r: "Oui, l’état des lieux photo du départ et de l’arrivée est consultable dans l’application." },
+        { q: "Les photos sont-elles transmises ?", r: "Demandez au transporteur de vous les envoyer au chargement et à la livraison, et conservez-les avec le dossier." },
         { q: "La Navette Pro convient-elle aux véhicules sinistrés ?", r: "Non, elle est réservée aux voitures roulantes. Les véhicules sinistrés partent sur plateau." },
       ],
     },
     {
       slug: "achats-aux-encheres", nom: "Achats aux enchères", h1: "Transport de véhicules achetés aux enchères",
       title: "Transport après enchères VPauto, BCA, Alcopa | SECOTO",
-      description: "Véhicule acheté aux enchères (VPauto, BCA, Alcopa) : enlèvement sur le site de vente après adjudication et livraison chez vous. Prix immédiat.",
+      description: "Véhicule acheté aux enchères (VPauto, BCA, Alcopa) : enlèvement sur le site de vente après adjudication et livraison chez vous. Devis gratuits.",
       intro: [
         "Acheter aux enchères chez VPauto, BCA ou Alcopa, c’est souvent acheter loin de chez soi. Une fois l’adjudication prononcée et le véhicule réglé, il faut l’enlever du site de vente dans le délai fixé par la maison d’enchères.",
         "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute l’enlèvement et la livraison jusqu’à votre adresse.",
@@ -222,17 +222,17 @@ export function pagesPros(ctx) {
         { h2: "Comment SECOTO s’y prend pour vous", ul: [
           "Un enlèvement sur le site de vente après adjudication et règlement du lot.",
           "Le plateau pour les lots non roulants ou dont l’état mécanique est inconnu.",
-          "Un état des lieux photo à l’enlèvement, à comparer avec le descriptif de la vente.",
-          "Plusieurs lots dans une même commande depuis un compte pro.",
+          "Un état des lieux avec photos à l’enlèvement, à comparer avec le descriptif de la vente.",
+          "Plusieurs lots gérés depuis un même compte pro.",
           "La Navette Pro quand le site de vente et votre parc sont sur le même axe.",
         ] },
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Que faut-il pour l’enlèvement sur le site de vente ?", r: "Le lot doit être réglé et libéré par la maison d’enchères. Transmettez le bon d’enlèvement et les informations du lot à la réservation." },
+        { q: "Que faut-il pour l’enlèvement sur le site de vente ?", r: "Le lot doit être réglé et libéré par la maison d’enchères. Transmettez le bon d’enlèvement et les informations du lot au transporteur que vous choisissez." },
         { q: "Le lot ne démarre pas, est-ce un problème ?", r: "Non : il part sur plateau, au prix d’un véhicule non roulant." },
-        { q: "Puis-je faire enlever plusieurs lots ?", r: "Oui, dans une même commande depuis un compte pro." },
-        { q: "Combien de temps pour l’enlèvement ?", r: `Sous ${L.standardDelai} en Standard, sous ${L.expressDelai} en Express, à compter de la confirmation.` },
+        { q: "Puis-je faire enlever plusieurs lots ?", r: "Oui : signalez-le dans votre demande, les transporteurs adaptent leur prix au nombre de véhicules." },
+        { q: "Combien de temps pour l’enlèvement ?", r: "Les offres arrivent sous 48 h. Donnez la date limite fixée par la maison d’enchères dès votre demande : le transporteur confirme s’il peut la tenir." },
       ],
     },
     {
@@ -240,12 +240,12 @@ export function pagesPros(ctx) {
       title: `Navette Pro Paris – Lyon – Côte d’Azur : ${euros(axeFr.voiture_1)} | SECOTO`,
       description: `Navette Pro sur l’axe Paris – Lyon – Côte d’Azur : ${euros(axeFr.voiture_1)} par voiture, ${euros(axeFr.voiture_par_vehicule_2_plus)} dès la 2e. Porte à porte, voitures roulantes, comptes pros.`,
       intro: [
-        `La Navette Pro relie l’Île-de-France, la Bourgogne, Lyon, la vallée du Rhône, la Provence et la Côte d’Azur, jusqu’à Monaco. Un prix fixe par voiture sur tout l’axe : ${euros(axeFr.voiture_1)}, puis ${euros(axeFr.voiture_par_vehicule_2_plus)} par voiture dès la 2e.`,
+        `La Navette Pro relie l’Île-de-France, la Bourgogne, Lyon, la vallée du Rhône, la Provence et la Côte d’Azur, jusqu’à Monaco. Un prix repère par voiture sur tout l’axe : ${euros(axeFr.voiture_1)}, puis ${euros(axeFr.voiture_par_vehicule_2_plus)} par voiture dès la 2e.`,
         "SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.",
       ],
       sections: (n) => [
         { h2: "Le principe", p: [
-          `Vous déposez une commande d’une ou plusieurs voitures roulantes entre deux adresses de l’axe. Le transporteur dispose d’une fenêtre de ${jours} jours pour l’enlèvement, ce qui permet de regrouper les véhicules et de proposer un prix fixe.`,
+          `Vous déposez une demande pour une ou plusieurs voitures roulantes entre deux adresses de l’axe. Le transporteur dispose d’une fenêtre de ${jours} jours pour l’enlèvement, ce qui lui permet de regrouper les véhicules. Le prix final est celui de l’offre que vous acceptez.`,
           `L’axe couvre les départements ${axeFr.departements.filter((d) => d !== "98").join(", ")}, et Monaco. La distance du trajet doit être comprise entre ${axeFr.km_min} et ${axeFr.km_max} km.`,
         ] },
         { h2: "Pour qui", ul: [
@@ -254,14 +254,14 @@ export function pagesPros(ctx) {
           "Les concessions qui transfèrent des véhicules entre leurs sites.",
           "Les entreprises qui déménagent des véhicules de service.",
         ] },
-        { h2: "Ce qui est compris", ul: ["Enlèvement et livraison en porte à porte.", "État des lieux photo au départ et à l’arrivée.", "Suivi dans l’application.", `Grand gabarit (SUV, 4x4) à ${euros(axeFr.grand_1)}, puis ${euros(axeFr.grand_par_vehicule_2_plus)} dès le 2e.`] },
+        { h2: "Ce qui est compris", ul: ["Enlèvement et livraison en porte à porte.", "État des lieux au départ et à l’arrivée, photos à l’appui.", "Offres reçues et comparées dans l’application.", `Grand gabarit (SUV, 4x4) à ${euros(axeFr.grand_1)}, puis ${euros(axeFr.grand_par_vehicule_2_plus)} dès le 2e.`] },
         navette(n), ...commun,
       ],
       faq: [
-        { q: "Quel est le prix de la Navette Pro Paris – Nice ?", r: `${euros(axeFr.voiture_1)} pour une voiture, ${euros(axeFr.voiture_par_vehicule_2_plus)} par voiture dès la 2e, le même prix sur tout l’axe.` },
+        { q: "Quel est le prix de la Navette Pro Paris – Nice ?", r: `${euros(axeFr.voiture_1)} pour une voiture, ${euros(axeFr.voiture_par_vehicule_2_plus)} par voiture dès la 2e, le même prix repère sur tout l’axe.` },
         { q: "Les véhicules non roulants sont-ils acceptés ?", r: "Non, la Navette Pro concerne les voitures roulantes. Un véhicule non roulant part sur plateau." },
-        { q: "Quel délai pour l’enlèvement ?", r: `La fenêtre d’enlèvement est de ${jours} jours. Pour un départ plus rapide, choisissez l’offre Express, au prix affiché dans l’application.` },
-        { q: "Qui peut réserver la Navette Pro ?", r: "Les comptes pros uniquement. L’inscription se fait dans l’application." },
+        { q: "Quel délai pour l’enlèvement ?", r: `La fenêtre d’enlèvement est de ${jours} jours. Pour un départ plus rapide, précisez-le dans votre demande.` },
+        { q: "Qui a accès à la Navette Pro ?", r: "Les comptes pros uniquement. L’inscription se fait dans l’application." },
       ],
     },
     {
@@ -274,7 +274,7 @@ export function pagesPros(ctx) {
       ],
       sections: (n) => [
         { h2: "Le principe", p: [
-          `Une commande d’une ou plusieurs voitures roulantes, entre une adresse française de l’axe et une adresse en Belgique ou en Allemagne, ou l’inverse. La fenêtre d’enlèvement est de ${jours} jours, et le prix est fixe par véhicule.`,
+          `Une demande pour une ou plusieurs voitures roulantes, entre une adresse française de l’axe et une adresse en Belgique ou en Allemagne, ou l’inverse. La fenêtre d’enlèvement est de ${jours} jours, et le prix repère est le même sur tout l’axe.`,
           `Côté français, l’axe couvre les départements ${axeInt.departements.join(", ")}. La distance du trajet doit être comprise entre ${axeInt.km_min} et ${axeInt.km_max} km.`,
         ] },
         { h2: "Pour qui", ul: [
@@ -283,70 +283,70 @@ export function pagesPros(ctx) {
           "Les loueurs qui rapatrient des véhicules restés à l’étranger.",
           "Les concessions qui reçoivent des véhicules d’importation.",
         ] },
-        { h2: "Ce qui est compris", ul: ["Enlèvement et livraison en porte à porte, des deux côtés de la frontière.", "État des lieux photo au départ et à l’arrivée.", "Suivi dans l’application.", `Grand gabarit à ${euros(axeInt.grand_1)}, puis ${euros(axeInt.grand_par_vehicule_2_plus)} dès le 2e.`] },
+        { h2: "Ce qui est compris", ul: ["Enlèvement et livraison en porte à porte, des deux côtés de la frontière.", "État des lieux au départ et à l’arrivée, photos à l’appui.", "Offres reçues et comparées dans l’application.", `Grand gabarit à ${euros(axeInt.grand_1)}, puis ${euros(axeInt.grand_par_vehicule_2_plus)} dès le 2e.`] },
         navette(n), ...commun,
       ],
       faq: [
         { q: "Quel est le prix d’un transport Paris – Bruxelles en Navette Pro ?", r: `${euros(axeInt.voiture_1)} pour une voiture, ${euros(axeInt.voiture_par_vehicule_2_plus)} par voiture dès la 2e.` },
         { q: "Les formalités d’import sont-elles comprises ?", r: "Non : le service couvre le transport du véhicule. Les démarches d’immatriculation et d’import restent à votre charge." },
         { q: "Les véhicules non roulants sont-ils acceptés ?", r: "Non, la Navette Pro concerne les voitures roulantes." },
-        { q: "Qui peut réserver ?", r: "Les comptes pros uniquement." },
+        { q: "Qui y a accès ?", r: "Les comptes pros uniquement." },
       ],
     },
     {
       slug: "depanneurs-partenaires", nom: "Dépanneurs et transporteurs partenaires", h1: "Dépanneurs et transporteurs : devenez partenaire SECOTO",
       title: "Dépanneurs, transporteurs : devenez partenaire | SECOTO",
-      description: "Dépanneurs, plateaux, porte-voitures, convoyeurs : recevez des missions de transport de véhicules près de chez vous. Inscription dans l’application.",
+      description: "Dépanneurs, plateaux, porte-voitures, convoyeurs : recevez des demandes de transport de véhicules et fixez votre prix. Inscription gratuite, sans abonnement.",
       intro: [
-        "Vous avez un plateau, un porte-voitures ou vous êtes convoyeur, et vos journées ont des trous, ou vos camions rentrent à vide ? SECOTO diffuse des missions de transport de véhicules à des transporteurs professionnels indépendants et vérifiés.",
-        "SECOTO met en relation : c’est vous qui exécutez le transport, à votre compte, pour la rémunération indiquée sur la mission.",
+        "Vous avez un plateau, un porte-voitures ou vous êtes convoyeur, et vos journées ont des trous, ou vos camions rentrent à vide ? SECOTO vous transmet des demandes de transport de véhicules, et c’est vous qui fixez votre prix.",
+        "SECOTO met en relation : vous exécutez le transport à votre compte, et le client vous règle directement.",
       ],
       noNavette: true,
+      chiffres: [{ v: "libre", l: "votre prix" }, { v: "0 €", l: "d’abonnement" }, { v: "20 %", l: "de commission, à la livraison" }, { v: "direct", l: "paiement par le client" }],
       sections: () => [
-        { h2: "Les missions proposées", p: [
-          "Les missions viennent de particuliers et de professionnels : voitures, motos, scooters, utilitaires, véhicules de collection et véhicules non roulants. Certaines sont des trajets courts dans une même agglomération, d’autres traversent la France ou vont vers la Belgique et l’Allemagne.",
-          "Chaque mission n’est diffusée qu’aux transporteurs dont le véhicule convient : un convoyeur ne reçoit pas de mission sur plateau, un plateau ne reçoit pas de convoyage. Vous recevez une notification dès qu’une mission compatible est publiée.",
+        { h2: "Les demandes que vous recevez", p: [
+          "Elles viennent de particuliers et de professionnels : voitures, motos, scooters, utilitaires, véhicules de collection et véhicules non roulants. Certaines sont des trajets courts dans une même agglomération, d’autres traversent la France ou vont vers la Belgique et l’Allemagne.",
+          "Chaque demande n’est transmise qu’aux transporteurs dont l’activité convient : un convoyeur ne reçoit pas de demande sur plateau, un plateau ne reçoit pas de convoyage. Vous êtes prévenu dès qu’une demande compatible est publiée.",
         ] },
-        { h2: "Une mission, étape par étape", ol: [
-          "Vous consultez la mission : trajet, date, véhicule, rémunération.",
-          "Vous l’acceptez dans l’application ; le client est prévenu.",
-          "Vous organisez le rendez-vous avec le client par le chat intégré.",
-          "Au chargement, vous réalisez l’état des lieux photo guidé.",
-          "À la livraison, second état des lieux, puis la mission est clôturée.",
+        { h2: "Une demande, étape par étape", ol: [
+          "Vous consultez la demande : trajet, date souhaitée, véhicule, roulant ou non.",
+          "Vous envoyez votre prix et vos conditions depuis l’application, dans les 48 h.",
+          "Le client compare les offres. S’il vous choisit, vous échangez vos coordonnées.",
+          "Vous organisez le rendez-vous avec lui et vous faites l’état des lieux au chargement, photos à l’appui.",
+          "Vous livrez, le client vous règle directement, puis vous marquez le véhicule comme livré.",
         ] },
-        { h2: "Les bonnes pratiques", ul: [
-          "Arriver à l’heure convenue, ou prévenir le client en cas de retard.",
-          "Photographier le véhicule sous tous les angles, compteur compris.",
-          "Utiliser des sangles et des cales adaptées au véhicule transporté.",
-          "Garder vos documents à jour dans l’application.",
+        { h2: "Votre prix, votre commission", p: [
+          "Vous fixez librement votre tarif. L’application affiche avant l’envoi ce que vous devrez à SECOTO et ce qu’il vous reste : pas de surprise.",
+          "La commission est de 20 % du prix de votre offre, due seulement quand le véhicule est livré. Exemple : pour un transport à 500 €, le client vous règle 500 €, vous reversez 100 € à SECOTO et vous gardez 400 €. Une facture est émise pour votre comptabilité.",
+          "Pas d’abonnement, pas de frais d’inscription, et rien à payer pour envoyer une offre qui n’est pas retenue.",
         ] },
-        { h2: "Ce que vous recevez", ul: [
-          "Des missions adaptées à votre véhicule : plateau, porte-voitures, convoyage.",
-          "Le trajet, la date, le véhicule et la rémunération affichés avant d’accepter.",
-          "La liberté d’accepter ou non chaque mission.",
-          "Un état des lieux photo guidé dans l’application, au chargement et à la livraison.",
-          "Un chat avec le client pour organiser le rendez-vous.",
+        { h2: "Remplir vos retours à vide", p: [
+          "Un camion qui rentre à vide coûte autant de carburant et de péages qu’un camion chargé, ou presque. En regardant les demandes sur votre trajet de retour, vous pouvez proposer un prix attractif pour le client tout en couvrant vos frais.",
+          "Le même raisonnement vaut pour une place libre sur un porte-voitures, ou pour un convoyeur qui cherche à éviter un retour en train.",
+        ] },
+        { h2: "Être choisi plus souvent", ul: [
+          "Répondre vite : les premières offres sont les premières comparées.",
+          "Indiquer clairement ce que votre prix comprend et le délai de livraison.",
+          "Proposer une date précise, et prévenir le client au moindre changement.",
+          "Compléter votre fiche et garder vos documents à jour.",
         ] },
         { h2: "Les conditions pour devenir partenaire", p: [
-          "SECOTO vérifie chaque transporteur avant de lui confier des missions : immatriculation de l’entreprise, inscription au registre des transporteurs quand elle est requise, et assurance professionnelle.",
-          "Vous transmettez ces documents dans l’application au moment de l’inscription. Ils doivent rester à jour pour continuer à recevoir des missions.",
+          "Vous exercez comme professionnel : entreprise immatriculée, inscription au registre des transporteurs quand elle est requise, et assurance professionnelle adaptée au transport de véhicules.",
+          "Ces documents se déposent dans l’application, depuis votre espace, et doivent rester valides.",
         ] },
-        { h2: "Comment ça marche", ol: [
-          "Vous créez votre compte dans l’application et choisissez le profil transporteur.",
-          "Vous indiquez votre type de véhicule et déposez vos documents.",
-          "Une fois vérifié, vous recevez les missions compatibles avec votre activité.",
-          "Après la livraison, votre rémunération vous est versée.",
-        ] },
-        { h2: "Pourquoi travailler avec SECOTO", p: [
-          "Des clients particuliers et professionnels réservent chaque jour des transports de voitures, de motos et d’utilitaires partout en France. Les missions sont diffusées aux transporteurs compatibles, qui choisissent celles qui les arrangent.",
-          "Pas d’abonnement à payer pour recevoir des missions : vous voyez la rémunération de chaque course avant de vous engager.",
+        { h2: "Comment s’inscrire", ol: [
+          "Créez votre compte dans l’application et choisissez le profil transporteur.",
+          "Indiquez votre activité : plateau, porte-voitures ou convoyage.",
+          "Déposez vos documents dans votre espace.",
+          "Consultez les demandes compatibles et envoyez votre première offre.",
         ] },
       ],
       faq: [
         { q: "Faut-il être une entreprise ?", r: "Oui, il faut exercer comme professionnel, avec une immatriculation et une assurance adaptées au transport de véhicules." },
-        { q: "Suis-je obligé d’accepter les missions ?", r: "Non, vous choisissez les missions que vous acceptez." },
-        { q: "Quand suis-je payé ?", r: "Après la livraison du véhicule, selon les modalités indiquées dans l’application." },
-        { q: "Les convoyeurs sont-ils acceptés ?", r: "Oui, les missions de convoyage sont diffusées aux convoyeurs vérifiés." },
+        { q: "Suis-je obligé de répondre aux demandes ?", r: "Non, vous répondez seulement à celles qui vous intéressent, au prix que vous décidez." },
+        { q: "Quand suis-je payé ?", r: "Directement par le client, selon les modalités de votre offre : virement ou espèces, dans la limite légale. SECOTO ne détient pas l’argent du transport." },
+        { q: "Quand la commission est-elle due ?", r: "À la livraison du véhicule, par virement. Si votre offre n’est pas retenue, vous ne devez rien." },
+        { q: "Les convoyeurs sont-ils acceptés ?", r: "Oui, les demandes de convoyage sont transmises aux convoyeurs vérifiés." },
       ],
     },
   ];
@@ -354,7 +354,7 @@ export function pagesPros(ctx) {
   return metiers.map((m, i) => ({
     famille: "pros", lot: 1, cle: `pro-${m.slug}`, url: `/professionnels/${m.slug}/`,
     title: m.title, description: m.description, h1: m.h1, intro: m.intro,
-    chiffres: m.noNavette ? [] : [{ v: euros(axeFr.voiture_1), l: "Navette Pro, 1 voiture" }, { v: euros(axeFr.voiture_par_vehicule_2_plus), l: "par voiture dès la 2e" }, { v: `sous ${L.expressDelai}`, l: "enlèvement Express" }],
+    chiffres: m.chiffres || [{ v: euros(axeFr.voiture_1), l: "Navette Pro, 1 voiture" }, { v: euros(axeFr.voiture_par_vehicule_2_plus), l: "par voiture dès la 2e" }, { v: "sous 48 h", l: "vos devis gratuits" }],
     sections: m.sections((i % 3) + 1), faq: m.faq,
     liens: { "Autres métiers": [{ url: "/professionnels/", nom: "Professionnels et flottes" }, ...tous.filter((x) => x.url !== `/professionnels/${m.slug}/`)] },
     fil: [{ nom: "Professionnels", url: "/professionnels/" }, { nom: m.nom, url: `/professionnels/${m.slug}/` }],

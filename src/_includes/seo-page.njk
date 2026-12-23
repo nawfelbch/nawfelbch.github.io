@@ -14,8 +14,13 @@
       {%- endfor %}
     </dl>
     {%- endif %}
+    {%- if not s.sim %}
     <p class="seo-cta"><a class="btn" href="{{ s.cta.slug | lienApp(s.cta.params or {}) }}">{{ s.cta.texte }}</a> <span class="seo-cta-note">Devis gratuits sous 48 h · paiement direct au transporteur</span></p>
+    {%- endif %}
   </div>
+  {%- if s.sim %}
+  <div class="seo-sim">{% include "simulateur.njk" %}</div>
+  {%- endif %}
 
   {%- for sec in s.sections %}
   <section class="seo-section">
@@ -74,6 +79,6 @@
     {%- endfor %}
   </section>
 
-  <p class="seo-cta seo-cta-bas"><a class="btn" href="{{ s.cta.slug | lienApp(s.cta.params or {}) }}">{{ s.cta.texte }}</a></p>
+  <p class="seo-cta seo-cta-bas"><a class="btn{% if s.sim %} js-main-cta{% endif %}" href="{% if s.sim %}#simulateur{% else %}{{ s.cta.slug | lienApp(s.cta.params or {}) }}{% endif %}">{{ s.cta.texte }}</a></p>
   <p class="seo-note">{{ site.mentionRole }}{% if s.source %} {{ s.source }}{% endif %}</p>
 </article>

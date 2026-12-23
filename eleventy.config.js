@@ -38,6 +38,8 @@ export default function (config) {
   config.addFilter("lienApp", lienApp);
   config.addFilter("absolu", (chemin) => new URL(chemin || "/", site.url).toString());
   config.addFilter("json", (v) => { if (v === undefined) throw new Error("json : valeur absente"); return JSON.stringify(v).replace(/</g, "\\u003c"); });
+  // JSON dans un attribut HTML (les guillemets sont échappés par le gabarit).
+  config.addFilter("attrJson", (v) => JSON.stringify(v));
   config.addFilter("dateIso", (d) => new Date(d).toISOString().slice(0, 10));
   // Données structurées : fil d'Ariane (toutes les pages) et FAQ visible.
   config.addFilter("schemaFil", (fil = []) => ({

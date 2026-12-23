@@ -94,7 +94,7 @@ for (const [f, $] of docs) {
     const ancre = url.split("#")[1];
     if (ancre && ids.has(cible) && !ids.get(cible).has(ancre)) err(page, `ancre absente ${url}`);
   }
-  tableau.push({ page, titre, t: titre.length, d: desc.length, mots: $("main").text().split(/\s+/).filter(Boolean).length });
+  tableau.push({ page, noindex: /noindex/.test($('meta[name="robots"]').attr("content") || ""), titre, t: titre.length, d: desc.length, mots: $("main").text().split(/\s+/).filter(Boolean).length });
 }
 
 // Index de sitemaps (un sitemap par famille de pages) : chaque URL listée doit
@@ -113,7 +113,8 @@ for (const sm of index.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     if (!(await existe(versFichier(chemin)))) err("sitemap", `URL sans page ${loc[1]}`);
   }
 }
-for (const { page } of tableau) if (!page.endsWith(".html") && !dansSitemap.has(page)) err(page, "absente des sitemaps");
+// Une page « noindex » (offre terminée…) ne doit pas figurer dans les sitemaps ; toutes les autres, si.
+for (const { page, noindex } of tableau) if (!page.endsWith(".html") && dansSitemap.has(page) === noindex) err(page, noindex ? "noindex mais présente dans un sitemap" : "absente des sitemaps");
 
 console.table(tableau);
 if (erreurs.length) { console.error(erreurs.join("\n")); process.exit(1); }

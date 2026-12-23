@@ -84,6 +84,9 @@ const FRONTIERE = {
 };
 const CENTRE_DENSE = new Set(["paris", "lyon", "marseille", "lille", "bordeaux", "toulouse", "nice", "strasbourg", "nantes"]);
 
+// « proche du Luxembourg », « proche de la Suisse et de l’Allemagne ».
+const deFrontiere = (x) => x.split(" et ").map((n) => (n.startsWith("le ") ? `du ${n.slice(3)}` : `de ${n}`)).join(" et ");
+
 const ville = Object.fromEntries(VILLES.map((v) => [v.slug, v]));
 const paris = ville.paris;
 const GRANDES = VILLES.filter((v) => !v.idf || v.slug === "paris");
@@ -106,12 +109,12 @@ function portrait(v, graine, role) {
   const tags = [];
   if (LITTORAL.has(v.slug)) tags.push("sur le littoral");
   if (MONTAGNE.has(v.slug)) tags.push("au contact du relief");
-  if (FRONTIERE[v.slug]) tags.push(`près de ${FRONTIERE[v.slug]}`);
+  if (FRONTIERE[v.slug]) tags.push(`près ${deFrontiere(FRONTIERE[v.slug])}`);
   const lieu = tags.length ? `, ${liste(tags)}` : "";
   const phrases = un(graine + role + v.slug, [
     [`${v.nom}, ${statut}${lieu}, compte ${nf(v.population)} habitants selon l’INSEE.`, `Le transporteur peut intervenir à toute adresse de la commune, qui couvre ${cps}.`, `Villes les plus proches parmi celles que nous présentons : ${liste(vs)}.`],
     [`Avec ${nf(v.population)} habitants (INSEE), ${v.nom} est ${statut}${lieu}.`, `Ses voisines les plus proches sur ce site sont ${liste(vs)}.`, `Enlèvement ou livraison possibles partout dans la commune (${cps}).`],
-    [`${v.nom} (${v.departement}) : ${nf(v.population)} habitants, ${statut.replace(/ \(\d+[AB]?\)$/, "")}${lieu}, ${enRegion(v.region)}.`, `La commune compte ${cps} ; l’adresse exacte se précise à la réservation.`, `À proximité : ${liste(vs)}.`],
+    [`${v.nom} (${v.departement}) : ${nf(v.population)} habitants, ${statut.replace(/ \(\d+[AB]?\)$/, "")}${lieu}, ${enRegion(v.region)}.`, `${v.codesPostaux.length > 1 ? `La commune compte ${cps}` : `Son code postal est le ${v.codesPostaux[0]}`} ; l’adresse exacte se précise avec le transporteur que vous retenez.`, `À proximité : ${liste(vs)}.`],
   ]);
   return phrases.join(" ");
 }
@@ -165,6 +168,13 @@ const VEHICULES = {
   nonRoulant: { un: "un véhicule non roulant", mon: "mon véhicule", enleve: "enlevé", court: "Véhicule non roulant", slug: "transport-vehicule-non-roulant", libelle: "véhicule non roulant", titre: "Transport de véhicule non roulant", gabarit: "citadine", roulant: false },
   collection: { un: "un véhicule de collection", mon: "mon véhicule de collection", enleve: "enlevé", court: "Voiture de collection", slug: "transport-vehicule-de-collection", libelle: "véhicule de collection", titre: "Transport de véhicule de collection", gabarit: "berline", roulant: true },
 };
+const GUIDES = [
+  { url: "/guides/prix-transport-voiture/", nom: "Prix du transport d’une voiture" },
+  { url: "/guides/convoyage-ou-plateau/", nom: "Convoyage ou plateau : bien choisir" },
+  { url: "/guides/acheter-voiture-a-distance/", nom: "Acheter une voiture à distance" },
+  { url: "/guides/preparer-vehicule-transport/", nom: "Préparer son véhicule au transport" },
+];
+const GUIDE_MOTO = { url: "/guides/prix-transport-moto/", nom: "Prix du transport de moto" };
 const urlVehiculeVille = (cle, v) => `/${VEHICULES[cle].slug}/${v.slug}/`;
 const SERVICES = {
   plateau: { url: "/services/transport-plateau/", nom: "Transport sur plateau" },
@@ -186,28 +196,40 @@ const texteMission = (m) => {
 };
 
 // ---------------------------------------------------------------- bloc commun
-// Déroulement : quatre étapes, formulées de trois façons selon la page.
+// Déroulement (devis des transporteurs, paiement direct) : quatre étapes,
+// formulées de trois façons selon la page.
 function deroulement(graine, a, b, decal = 0) {
   const variante = (hash(graine) + decal) % 3;
   if (variante === 0) return [
-    `Vous saisissez l’adresse de départ ${aVille(a.nom).replace(/^à /, "à ")}, l’adresse d’arrivée et le type de véhicule : le prix s’affiche aussitôt, sans inscription.`,
-    "Vous laissez votre e-mail ou votre téléphone, sans compte. La demande part aux transporteurs vérifiés compatibles, qui vous envoient leur prix sous 48 h.",
-    "Le transporteur qui accepte la mission vous contacte, réalise un état des lieux photo au chargement, puis charge le véhicule sur son plateau ou prend le volant en convoyage.",
-    `À l’arrivée ${aVille(b.nom).replace(/^à /, "à ")}, un second état des lieux photo est fait avec vous ; vous réglez seulement à ce moment-là.`,
+    `Vous indiquez la ville de départ (${a.nom}), celle d’arrivée (${b.nom}) et le type de véhicule : l’estimation s’affiche aussitôt, sans inscription.`,
+    "Vous laissez votre mobile et votre e-mail. La demande part aux transporteurs vérifiés compatibles, qui vous envoient leur prix sous 48 h.",
+    "Vous comparez les offres et choisissez votre transporteur, puis vous fixez le rendez-vous directement avec lui.",
+    `À l’enlèvement ${aVille(a.nom)} comme à la livraison ${aVille(b.nom)}, vous faites l’état des lieux ensemble, photos à l’appui. Vous le réglez directement, selon les modalités de son offre.`,
   ];
   if (variante === 1) return [
-    `Prix immédiat : renseignez le trajet ${deVille(a.nom)} ${aVille(b.nom)} dans l’application et choisissez votre offre (Standard, Express, ou convoyage pour un véhicule roulant).`,
-    "Réservation sans paiement : votre carte bancaire est seulement enregistrée en garantie, rien n’est débité tant que le véhicule n’est pas livré.",
-    "Prise en charge : un transporteur professionnel indépendant, dont SECOTO a vérifié l’immatriculation, l’inscription au registre et l’assurance, vient chercher le véhicule et fait l’état des lieux photo.",
-    "Livraison : état des lieux d’arrivée et remise des clés. Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien.",
+    `Estimation immédiate : renseignez le trajet ${deVille(a.nom)} ${aVille(b.nom)} sur cette page, sur plateau ou en convoyage si le véhicule roule.`,
+    "Demande gratuite : un mobile et un e-mail suffisent, sans compte et sans carte bancaire.",
+    "Offres sous 48 h : des transporteurs professionnels indépendants vous proposent leur prix et leur date. Vous retenez celui qui vous convient, ou aucun.",
+    "Transport : le professionnel choisi vient chercher le véhicule et le livre à l’adresse prévue. Vous le payez directement (virement, espèces…) ; SECOTO n’encaisse rien.",
   ];
   return [
-    `Étape 1 — le devis : adresse exacte ${deVille(a.nom)} et ${deVille(b.nom)}, gabarit du véhicule, roulant ou non. Le prix calculé par l’application tient compte de tout cela.`,
-    "Étape 2 — la réservation : vous choisissez la date d’enlèvement souhaitée et enregistrez une carte. Aucun prélèvement à la commande.",
-    "Étape 3 — l’enlèvement : le transporteur arrive au rendez-vous convenu, photographie le véhicule sous tous les angles et le sangle sur le plateau (ou prend la route en convoyage).",
-    "Étape 4 — la remise : vérification contradictoire à l’arrivée, puis règlement. Vous suivez l’avancement dans l’application à chaque étape.",
+    `Étape 1 — l’estimation : départ ${deVille(a.nom)}, arrivée ${aVille(b.nom)}, gabarit du véhicule, roulant ou non. Le calcul tient compte de tout cela.`,
+    "Étape 2 — la demande : modèle, date souhaitée, mobile et e-mail. Rien à payer, aucune carte demandée.",
+    "Étape 3 — le choix : les transporteurs vérifiés ont 48 h pour répondre avec leur tarif. Vous comparez et retenez l’offre de votre choix.",
+    "Étape 4 — le transport : état des lieux au chargement puis à la remise des clés, et règlement direct au transporteur.",
   ];
 }
+
+// ================================================================ SIMULATEUR DANS LA PAGE
+// Même distance et même barème que les tableaux : le prix du simulateur et celui
+// de la page sont identiques.
+const lieuSim = (v) => ({ n: v.nom, la: v.lat, lo: v.lng, d: v.departement });
+const simTrajet = (a, b, km, cit, conv) => ({
+  depart: a.nom, arrivee: b.nom, cat: "citadine", mode: "plateau", km, lieux: [lieuSim(a), lieuSim(b)],
+  prix: euros(cit.standard), etiquette: `Standard · sous ${L.standardDelai}`,
+  detail: `${a.nom} → ${b.nom} · env. ${nf(km)} km · Transport sur plateau, péages inclus`,
+  express: euros(cit.express), alt: `Plateau : votre véhicule est chargé, aucun kilomètre ajouté au compteur. En convoyage : ${euros(conv)}.`,
+});
 
 // ================================================================ PAGES TRAJET
 function pageTrajet(a, b, r, lot) {
@@ -230,47 +252,47 @@ function pageTrajet(a, b, r, lot) {
       `Comptez ${nf(km)} km de route ${deVille(a.nom)} ${aVille(b.nom)}, environ ${duree(r.minutes)} sans les pauses${autoroutes.length ? `, en empruntant surtout ${liste(autoroutes.slice(0, 3).map((x) => `l’${x}`))}` : ""}.`,
     ]),
     U("i2", [
-      `Avec SECOTO, vous obtenez le prix exact de ce transport en quelques secondes, puis un transporteur professionnel indépendant et vérifié prend en charge votre voiture, votre moto ou votre utilitaire. Rien n’est payé avant la livraison.`,
-      `SECOTO calcule le prix de ce trajet immédiatement et transmet votre demande à des transporteurs professionnels vérifiés : c’est l’un d’eux qui exécute le transport, sur plateau ou en convoyage. Vous ne réglez qu’à l’arrivée.`,
-      `Le prix se calcule en ligne en quelques secondes. SECOTO organise ensuite la mise en relation avec un transporteur professionnel indépendant, contrôlé avant chaque ouverture de compte, et vous ne payez qu’une fois le véhicule livré.`,
+      `Avec SECOTO, vous obtenez une estimation en quelques secondes, puis des transporteurs professionnels indépendants et vérifiés vous envoient leur prix pour votre voiture, votre moto ou votre utilitaire. Vous choisissez, et vous réglez directement le transporteur.`,
+      `SECOTO estime ce trajet immédiatement et transmet votre demande à des transporteurs professionnels vérifiés, qui répondent avec leur tarif sous 48 h. Celui que vous retenez exécute le transport, sur plateau ou en convoyage.`,
+      `L’estimation se calcule en ligne en quelques secondes. SECOTO organise ensuite la mise en relation : plusieurs transporteurs professionnels indépendants peuvent vous proposer leur prix, sans engagement de votre part.`,
     ]),
   ];
 
   // Prix et explication de la zone.
   const zoneTexte = {
-    axe: `${a.nom} et ${b.nom} sont toutes deux sur l’axe Île-de-France – Lyon – Marseille – Côte d’Azur, le plus desservi par les transporteurs : pour une voiture, c’est la grille la moins chère du barème.`,
-    normal: `${a.nom} (${a.departement}) et ${b.nom} (${b.departement}) sont deux zones bien desservies par les transporteurs : le prix d’une voiture suit la grille standard du barème, sans majoration.`,
+    axe: `${a.nom} et ${b.nom} sont toutes deux sur l’axe Île-de-France – Lyon – Marseille – Côte d’Azur, le plus desservi par les transporteurs : pour une voiture, c’est là que l’estimation est la plus basse.`,
+    normal: `${a.nom} (${a.departement}) et ${b.nom} (${b.departement}) sont deux zones bien desservies par les transporteurs : l’estimation d’une voiture suit la grille standard du barème, sans majoration.`,
     hors_zone: `L’un des deux départements (${a.departement === b.departement ? a.departement : `${a.departement} ou ${b.departement}`}) compte moins de transporteurs réguliers : pour une voiture, le barème applique la grille « hors grandes zones », qui tient compte du retour à vide probable du camion.`,
   }[zone];
   const prixParas = [
     U("p1", [
-      `Pour une citadine qui roule, le transport sur plateau ${deVille(a.nom)} ${aVille(b.nom)} coûte ${euros(cit.standard)} en Standard (enlèvement sous ${L.standardDelai}) et ${euros(cit.express)} en Express (sous ${L.expressDelai}). ${zoneTexte}`,
-      `${zoneTexte} Résultat pour une citadine roulante : ${euros(cit.standard)} avec un enlèvement sous ${L.standardDelai}, ou ${euros(cit.express)} si elle doit partir sous ${L.expressDelai}.`,
+      `Pour une citadine qui roule, le transport sur plateau ${deVille(a.nom)} ${aVille(b.nom)} est estimé à ${euros(cit.standard)} en Standard (départ sous ${L.standardDelai}) et ${euros(cit.express)} en Express (sous ${L.expressDelai}). ${zoneTexte}`,
+      `${zoneTexte} Estimation pour une citadine roulante : ${euros(cit.standard)} avec un départ sous ${L.standardDelai}, ou ${euros(cit.express)} si elle doit partir sous ${L.expressDelai}.`,
     ]),
     couloirMoto(a, b)
-      ? `Pour une moto, ce trajet relie l’Île-de-France à la Provence ou à la Côte d’Azur : le prix est plafonné à ${L.plafondMoto} en Standard, ici ${euros(moto.standard)}.`
+      ? `Pour une moto, ce trajet relie l’Île-de-France à la Provence ou à la Côte d’Azur : notre estimation est plafonnée à ${L.plafondMoto} en Standard, ici ${euros(moto.standard)}.`
       : U("p2", [
-        `Une moto ou un scooter voyage sanglé sur un plateau pour ${euros(moto.standard)} en Standard ; un utilitaire jusqu’à 3,5 t revient à ${euros(util.standard)}, selon le barème des véhicules lourds.`,
-        `Autres véhicules sur ce trajet : ${euros(util.standard)} pour un utilitaire de 3,5 t au plus (barème des véhicules lourds) et ${euros(moto.standard)} pour une moto ou un scooter, toujours en Standard.`,
+        `Pour une moto ou un scooter sanglé sur un plateau, comptez environ ${euros(moto.standard)} en Standard ; pour un utilitaire jusqu’à 3,5 t, environ ${euros(util.standard)}.`,
+        `Autres estimations sur ce trajet, toujours en Standard : ${euros(util.standard)} pour un utilitaire de 3,5 t au plus et ${euros(moto.standard)} pour une moto ou un scooter.`,
       ]),
-    `Ces montants sont ceux du barème en vigueur, pour des adresses en ville et sans remise. Le prix définitif s’affiche dans l’application pour vos adresses exactes : il ne change plus une fois la commande passée.`,
+    U("p3", [`Ces montants sont des estimations, calculées pour des adresses en ville. Le prix final est celui du transporteur que vous choisissez : il fixe librement son tarif et vous l’indique avant tout engagement.`, `Il s’agit d’estimations pour des adresses en ville. Chaque transporteur fixe ensuite son propre prix, que vous recevez avant de vous engager : il peut être plus bas ou plus élevé.`]),
   ];
 
   // Plateau ou convoyage : comparaison chiffrée sur ce trajet.
-  const ecart = convV - cit.standard;
+  const ecart = Math.round(convV) - Math.round(cit.standard);
   const choix = [
-    `En convoyage, un chauffeur professionnel conduit votre voiture jusqu’${b.nom.startsWith("Le ") ? "au " + b.nom.slice(3) : "à " + b.nom} : ${euros(convV)} pour ${nf(km)} km (${L.convoyagePriseEnCharge} de prise en charge + ${L.convoyageKm} par km, carburant et péages inclus). Pour un utilitaire, le convoyage revient à ${euros(convU)}.`,
-    ecart > 0
+    `En convoyage, un chauffeur professionnel conduit votre voiture jusqu’${b.nom.startsWith("Le ") ? "au " + b.nom.slice(3) : "à " + b.nom} : ${euros(convV)} pour ${nf(km)} km (${L.convoyagePriseEnCharge} de prise en charge + ${L.convoyageKm} par km, carburant et péages compris dans l’estimation). Pour un utilitaire, comptez ${euros(convU)}.`,
+    ecart === 0 ? "Sur cette distance, les deux solutions reviennent au même prix pour une citadine : choisissez selon l’état du véhicule et l’importance que vous accordez à son kilométrage." : ecart > 0
       ? U("c2", [`Sur cette distance, le plateau Standard est donc moins cher que le convoyage de ${euros(ecart)} pour une citadine, et votre compteur n’augmente pas d’un kilomètre. Le convoyage reste utile si vous êtes pressé et que le véhicule est roulant, assuré et en règle.`,
           `Le calcul est vite fait : ${euros(ecart)} d’écart en faveur du plateau Standard pour une citadine, sans aucun kilomètre ajouté au compteur. Le convoyage se justifie surtout pour un départ rapide d’un véhicule roulant, assuré et en règle.`])
       : U("c2", [`Sur cette distance, le convoyage est moins cher que le plateau Standard de ${euros(-ecart)} pour une citadine roulante, assurée et en règle. Le plateau reste indispensable pour une moto, un véhicule non roulant, sans contrôle technique ou de valeur.`,
           `Ici, le convoyage l’emporte de ${euros(-ecart)} sur le plateau Standard pour une citadine en état de rouler et assurée. Pour une moto, un véhicule en panne, sans contrôle technique ou de valeur, le plateau reste la seule bonne solution.`]),
-    `Véhicule en panne ou accidenté : seul le plateau convient. Pour une citadine non roulante, comptez ${euros(nr.standard)} en Standard sur ce trajet ; précisez dans l’application si le véhicule peut être poussé ou s’il faut un treuil.`,
+    `Véhicule en panne ou accidenté : seul le plateau convient. Pour une citadine non roulante, comptez ${euros(nr.standard)} en Standard sur ce trajet ; précisez au transporteur si le véhicule peut être poussé ou s’il faut un treuil.`,
   ];
 
   // Itinéraire.
   const itin = [];
-  if (autoroutes.length) itin.push(`L’itinéraire calculé emprunte ${liste(autoroutes.map((x) => `l’${x}`))}. Les éventuels péages ne vous sont jamais refacturés : ils sont compris dans le prix du convoyage et à la charge du transporteur sur plateau.`);
+  if (autoroutes.length) itin.push(`L’itinéraire calculé emprunte ${liste(autoroutes.map((x) => `l’${x}`))}. Les éventuels péages sont compris dans nos estimations, en convoyage comme sur plateau.`);
   else itin.push("Le trajet se fait surtout par le réseau national et départemental, sans longue section d’autoroute.");
   if (longe.length) itin.push(`La route passe à proximité ${deVille(liste(longe.slice(0, 5)))} : les transporteurs qui desservent déjà ces villes peuvent intégrer votre véhicule à leur tournée.`);
   itin.push(a.region === b.region
@@ -280,37 +302,37 @@ function pageTrajet(a, b, r, lot) {
   // Conseils propres au trajet.
   const conseils = [];
   if (km >= 700) conseils.push(U("c1", [
-    `Sur plus de ${nf(Math.floor(km / 100) * 100)} km, réservez quelques jours à l’avance en Standard : la fenêtre d’enlèvement de ${L.standardDelai} laisse au transporteur le temps de regrouper votre véhicule avec d’autres sur le même axe, ce qui explique un prix plus bas qu’en Express.`,
-    `Pour un trajet aussi long, l’offre Standard est la plus intéressante : le transporteur dispose de ${L.standardDelai} pour organiser l’enlèvement et optimiser son chargement.`,
+    `Sur plus de ${nf(Math.floor(km / 100) * 100)} km, faites votre demande quelques jours à l’avance : avec une date souple, le transporteur peut regrouper votre véhicule avec d’autres sur le même axe, ce qui aide à obtenir un meilleur prix.`,
+    `Pour un trajet aussi long, laissez de la souplesse sur la date : un transporteur qui passe déjà sur cet axe peut compléter son chargement avec votre véhicule.`,
   ]));
   else if (km <= 250) conseils.push(`Sur un trajet court comme celui-ci (${nf(km)} km), l’écart entre plateau et convoyage est faible : choisissez selon l’état du véhicule et votre délai.`);
-  else conseils.push(U("c3", [`À ${nf(km)} km, la date exacte de chargement se cale avec le transporteur dans la fenêtre que vous avez choisie ; vous êtes prévenu à chaque étape dans l’application.`, `Pour ${nf(km)} km, réservez dès que votre date est connue : le transporteur fixe avec vous le jour de chargement dans la fenêtre Standard ou Express.`]));
+  else conseils.push(U("c3", [`À ${nf(km)} km, la date de chargement se cale directement avec le transporteur que vous avez choisi : indiquez-lui vos contraintes d’horaires dès le premier échange.`, `Pour ${nf(km)} km, faites votre demande dès que votre date est connue : les transporteurs ont 48 h pour répondre, puis vous fixez le jour de chargement ensemble.`]));
   if (CENTRE_DENSE.has(a.slug) || CENTRE_DENSE.has(b.slug)) {
     const dense = [a, b].filter((v) => CENTRE_DENSE.has(v.slug)).map((v) => v.nom);
-    conseils.push(`À ${liste(dense)}, un camion plateau ne peut pas toujours s’arrêter devant chez vous : indiquez dans la commande une adresse où il peut stationner quelques minutes (parking, rue large, zone de livraison).`);
+    conseils.push(`À ${liste(dense)}, un camion plateau ne peut pas toujours s’arrêter devant chez vous : indiquez au transporteur une adresse où il peut stationner quelques minutes (parking, rue large, zone de livraison).`);
   }
   for (const v of [a, b]) {
     if (MONTAGNE.has(v.slug)) { conseils.push(`${v.nom} est au pied du relief : de novembre à mars, gardez un peu de souplesse sur la date, la neige peut décaler un chargement ou une livraison.`); break; }
   }
   for (const v of [a, b]) {
-    if (FRONTIERE[v.slug]) { conseils.push(`${v.nom} est proche de ${FRONTIERE[v.slug]} : si votre véhicule part ou arrive de l’autre côté de la frontière, le prix se calcule aussi dans l’application ou sur demande.`); break; }
+    if (FRONTIERE[v.slug]) { conseils.push(`${v.nom} est proche ${deFrontiere(FRONTIERE[v.slug])} : si votre véhicule part ou arrive de l’autre côté de la frontière, faites votre demande dans l’application, avec l’adresse exacte.`); break; }
   }
   conseils.push(U("c9", [
     "Videz le véhicule de vos effets personnels, laissez un double des clés au transporteur et prévenez la personne qui le réceptionnera.",
     "Retirez les objets de valeur, notez le kilométrage et vérifiez que la carte grise est dans le véhicule ou remise au transporteur.",
-    "Avant l’enlèvement, lavez le véhicule si possible : l’état des lieux photo n’en sera que plus précis, au départ comme à l’arrivée.",
+    "Avant l’enlèvement, lavez le véhicule si possible : l’état des lieux et vos photos n’en seront que plus précis, au départ comme à l’arrivée.",
   ]));
 
   // Sens du trajet par rapport à Paris : contenu propre à l'enlèvement ou à la livraison.
   const sens = [];
   const idfLiens = (n, dec) => IDF.slice(dec, dec + n).map((v) => v.nom);
   if (a.slug === "paris") sens.push({ h2: "Enlèvement à Paris et en Île-de-France", p: [
-    `Le transporteur vient chercher le véhicule à l’adresse que vous indiquez dans Paris (${paris.codesPostaux.length} codes postaux, du ${paris.codesPostaux[0]} au ${paris.codesPostaux[paris.codesPostaux.length - 1]}) ou en proche banlieue. Pour un départ de ${liste(idfLiens(4, hash(g) % 20))}, le prix vers ${b.nom} se calcule de la même façon dans l’application.`,
+    `Le transporteur vient chercher le véhicule à l’adresse que vous indiquez dans Paris (${paris.codesPostaux.length} codes postaux, du ${paris.codesPostaux[0]} au ${paris.codesPostaux[paris.codesPostaux.length - 1]}) ou en proche banlieue. Pour un départ de ${liste(idfLiens(4, hash(g) % 20))}, l’estimation vers ${b.nom} se calcule de la même façon.`,
     `Dans Paris, le stationnement d’un camion plateau est souvent le point délicat : un parking public, une contre-allée ou une zone de livraison facilite le chargement. Si le véhicule est en parking souterrain, vérifiez qu’il peut en sortir par ses propres moyens ; sinon, signalez-le comme non roulant.`,
   ] });
   if (b.slug === "paris") sens.push({ h2: "Livraison à Paris et en Île-de-France", p: [
-    `À l’arrivée, le véhicule est livré à l’adresse de votre choix dans Paris ou ailleurs en Île-de-France (${liste(idfLiens(4, hash(g) % 20))}…). Une personne doit être présente pour l’état des lieux d’arrivée et la remise des clés : vous pouvez désigner un proche dans la commande.`,
-    `Le paiement se fait à ce moment-là, une fois le véhicule contrôlé. Si l’adresse de livraison ne permet pas à un camion de s’arrêter, convenez avec le transporteur d’un point proche, à indiquer dans l’application.`,
+    `À l’arrivée, le véhicule est livré à l’adresse de votre choix dans Paris ou ailleurs en Île-de-France (${liste(idfLiens(4, hash(g) % 20))}…). Une personne doit être présente pour l’état des lieux d’arrivée et la remise des clés : ce peut être un proche, prévenez simplement le transporteur.`,
+    `Vérifiez le véhicule avant de signer quoi que ce soit, et gardez les photos du départ sous la main pour comparer. Si l’adresse de livraison ne permet pas à un camion de s’arrêter, convenez d’un point proche avec le transporteur.`,
   ] });
 
   // Missions réelles à proximité.
@@ -319,15 +341,15 @@ function pageTrajet(a, b, r, lot) {
   // FAQ (formulations variées, réponses chiffrées).
   const faq = [
     { q: U("q1", [`Quel est le prix d’un transport de voiture ${deVille(a.nom)} ${aVille(b.nom)} ?`, `Combien coûte le transport d’une voiture entre ${a.nom} et ${b.nom} ?`, `Quel budget prévoir pour faire transporter une voiture ${deVille(a.nom)} ${aVille(b.nom)} ?`]),
-      r: U("r1", [`Sur plateau, ${euros(cit.standard)} en Standard et ${euros(cit.express)} en Express pour une citadine roulante, d’après le barème actuel ; ${euros(convV)} en convoyage. Le prix exact pour vos adresses s’affiche dans l’application, sans inscription.`,
-        `${euros(convV)} en convoyage, ou sur plateau ${euros(cit.standard)} (Standard) et ${euros(cit.express)} (Express) pour une citadine. L’application donne le prix au centime près pour vos adresses, sans créer de compte.`]) },
+      r: U("r1", [`Estimation sur plateau : ${euros(cit.standard)} en Standard et ${euros(cit.express)} en Express pour une citadine roulante ; ${euros(convV)} en convoyage. Les transporteurs vous envoient ensuite leur propre prix, gratuitement et sans engagement.`,
+        `Prévoyez environ ${euros(convV)} en convoyage, ou sur plateau ${euros(cit.standard)} (Standard) et ${euros(cit.express)} (Express) pour une citadine. Le prix final est celui du transporteur que vous retenez parmi les offres reçues.`]) },
     { q: U("q2", [`Quelle distance entre ${a.nom} et ${b.nom} ?`, `Combien de kilomètres ${deVille(a.nom)} ${aVille(b.nom)} ?`]),
       r: `${nf(km)} km par la route, soit environ ${duree(r.minutes)} de conduite${autoroutes.length ? `, surtout par ${liste(autoroutes.slice(0, 2).map((x) => `l’${x}`))}` : ""}.` },
     { q: U("q3", [`Sous quel délai mon véhicule est-il enlevé ${aVille(a.nom)} ?`, `Quand le transporteur passe-t-il prendre le véhicule ${aVille(a.nom)} ?`]),
-      r: U("r3", [`En Standard, l’enlèvement a lieu sous ${L.standardDelai} ; en Express, sous ${L.expressDelai}. La demande part aux transporteurs vérifiés dès la réservation, et vous êtes prévenu dès qu’un transporteur l’accepte.`,
-        `Sous ${L.expressDelai} en Express, sous ${L.standardDelai} en Standard. Dès votre réservation, les transporteurs vérifiés reçoivent la demande ; une notification vous prévient quand l’un d’eux l’accepte.`]) },
+      r: U("r3", [`Vous indiquez la date souhaitée dans la demande. Les transporteurs vérifiés ont 48 h pour répondre, puis vous convenez du rendez-vous avec celui que vous choisissez. Pour un départ urgent, précisez-le dès le début.`,
+        `Cela dépend de la date que vous demandez et de la disponibilité des transporteurs : leurs offres arrivent sous 48 h, par SMS et par e-mail. Le jour exact se fixe ensuite avec le professionnel retenu.`]) },
     { q: U("q4", [`Ma moto peut-elle faire ${a.nom} – ${b.nom} ?`, `Et pour une moto ou un scooter ?`]),
-      r: `Oui, sur plateau, sanglée : ${euros(moto.standard)} en Standard sur ce trajet${couloirMoto(a, b) ? ` (prix plafonné à ${L.plafondMoto} entre l’Île-de-France et la Provence ou la Côte d’Azur)` : ""}.` },
+      r: `Oui, sur plateau, sanglée : environ ${euros(moto.standard)} en Standard sur ce trajet${couloirMoto(a, b) ? ` (estimation plafonnée à ${L.plafondMoto} entre l’Île-de-France et la Provence ou la Côte d’Azur)` : ""}.` },
     { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
   ];
 
@@ -339,8 +361,11 @@ function pageTrajet(a, b, r, lot) {
       { url: urlVille(b), nom: `Transport de véhicule ${aVille(b.nom)}` },
       { url: SERVICES.plateau.url, nom: SERVICES.plateau.nom },
       { url: SERVICES.convoyage.url, nom: SERVICES.convoyage.nom },
+      { url: urlModeVille("plateau", a), nom: `Transport sur plateau ${aVille(a.nom)}` },
+      { url: urlModeVille("convoyage", b), nom: `Convoyage de voiture ${aVille(b.nom)}` },
       { url: urlRegion(b.regionSlug), nom: `Transport de véhicule ${enRegion(b.region)}` },
     ],
+    Guides: [GUIDES[hash(g) % 4], GUIDES[(hash(g) + 1) % 4]],
   };
 
   return {
@@ -350,18 +375,18 @@ function pageTrajet(a, b, r, lot) {
     title: borne(60, `Transport voiture ${a.nom} → ${b.nom} : ${nf(km)} km, dès ${euros(cit.standard)} | SECOTO`,
       `Transport voiture ${a.nom} → ${b.nom}, dès ${euros(cit.standard)} | SECOTO`, `Voiture ${a.nom} → ${b.nom} : dès ${euros(cit.standard)} | SECOTO`,
       `${a.nom} → ${b.nom} : transport dès ${euros(cit.standard)} | SECOTO`, `${a.nom} → ${b.nom} | SECOTO`),
-    description: borne(155, `Transport de voiture ${deVille(a.nom)} ${aVille(b.nom)} (${nf(km)} km) : ${euros(cit.standard)} sur plateau, ${euros(convV)} en convoyage. Prix immédiat, paiement à la livraison.`,
-      `Voiture ${deVille(a.nom)} ${aVille(b.nom)} (${nf(km)} km) : ${euros(cit.standard)} sur plateau, ${euros(convV)} en convoyage. Paiement à la livraison.`),
+    description: borne(155, `Transport de voiture ${deVille(a.nom)} ${aVille(b.nom)} (${nf(km)} km) : ${euros(cit.standard)} sur plateau, ${euros(convV)} en convoyage. Devis gratuits sous 48 h.`,
+      `Voiture ${deVille(a.nom)} ${aVille(b.nom)} (${nf(km)} km) : ${euros(cit.standard)} sur plateau, ${euros(convV)} en convoyage. Devis gratuits.`),
     h1: `Transport de voiture ${deVille(a.nom)} ${aVille(b.nom)}`,
     intro,
     chiffres: [
       { v: `${nf(km)} km`, l: "par la route" },
       { v: duree(r.minutes), l: "de conduite" },
       { v: `dès ${euros(cit.standard)}`, l: "sur plateau (Standard)" },
-      { v: `sous ${L.standardDelai}`, l: `enlèvement (${L.expressDelai} en Express)` },
+      { v: "sous 48 h", l: "vos devis gratuits" },
     ],
     sections: [
-      { h2: `Prix du transport ${titreCourt}`, p: prixParas, tableau: { titre: `Prix ${deVille(a.nom)} ${aVille(b.nom)} (${nf(km)} km), barème actuel`, lignes: grille } },
+      { h2: `Prix du transport ${titreCourt}`, p: prixParas, tableau: { titre: `Estimations ${deVille(a.nom)} ${aVille(b.nom)} (${nf(km)} km)`, lignes: grille } },
       { h2: "Plateau ou convoyage sur ce trajet ?", p: choix },
       { h2: `L’itinéraire ${deVille(a.nom)} ${aVille(b.nom)}`, p: itin },
       { h2: U("hd", [`Au départ ${deVille(a.nom)}`, `Enlèvement ${aVille(a.nom)}`, `${a.nom}, ville de départ`]), p: [portrait(a, g, "depart")] },
@@ -369,15 +394,16 @@ function pageTrajet(a, b, r, lot) {
       ...sens,
       { h2: "Comment se passe le transport", ol: deroulement(paire, a, b, decal) },
       { h2: "Nos conseils pour ce trajet", ul: conseils },
-      ...(missions.length ? [{ h2: "Missions récentes dans ces départements", p: ["Exemples de transports organisés par SECOTO et réellement livrés, au départ ou à l’arrivée de ces départements :"], ul: missions.map(texteMission) }] : []),
+      ...(missions.length ? [{ h2: "Missions récentes dans ces départements", p: ["Exemples de transports trouvés via SECOTO et réellement livrés, au départ ou à l’arrivée de ces départements :"], ul: missions.map(texteMission) }] : []),
     ],
     faq,
     liens,
     fil: [{ nom: "Trajets", url: "/trajets/" }, { nom: titreCourt, url: urlTrajet(a, b) }],
     cta: { texte: `Calculer mon prix ${titreCourt}`, slug: `trajet-${g}` },
+    sim: simTrajet(a, b, km, cit, convV),
     renovation: false,
     schema: serviceSchema(`Transport de véhicule ${deVille(a.nom)} ${aVille(b.nom)}`, Math.min(cit.standard, convV), [a, b]),
-    source: `Distance et durée : itinéraire OSRM (données OpenStreetMap) calculé le ${r.calculeLe.split("-").reverse().join("/")}. Prix : barème SECOTO en vigueur.`,
+    source: `Distance et durée : itinéraire OSRM (données OpenStreetMap) calculé le ${r.calculeLe.split("-").reverse().join("/")}. Prix : estimations du barème SECOTO.`,
   };
 }
 
@@ -421,17 +447,17 @@ function pageVille(v, lot) {
   const cps = v.codesPostaux.length > 1 ? `${v.codesPostaux.length} codes postaux, de ${v.codesPostaux[0]} à ${v.codesPostaux[v.codesPostaux.length - 1]}` : `code postal ${v.codesPostaux[0]}`;
 
   const intro = [
-    `${v.nom}, ${statut} (${v.departement}), compte ${nf(v.population)} habitants (${cps}). SECOTO y organise le transport de voitures, motos, utilitaires et véhicules non roulants, au départ comme à l’arrivée, avec des transporteurs professionnels indépendants et vérifiés.`,
+    `${v.nom}, ${statut} (${v.departement}), compte ${nf(v.population)} habitants (${cps}). SECOTO vous y met en relation avec des transporteurs professionnels indépendants et vérifiés, pour une voiture, une moto, un utilitaire ou un véhicule non roulant, au départ comme à l’arrivée.`,
     un(g, [
-      `Le prix de chaque transport s’affiche immédiatement dans l’application, pour vos adresses exactes. Vous réservez sans rien payer : le règlement se fait à la livraison.`,
-      `Indiquez votre trajet, votre véhicule et s’il roule : le prix tombe en quelques secondes. Les transporteurs vérifiés vous envoient ensuite leur prix sous 48 h.`,
+      `L’estimation s’affiche immédiatement, sans compte. Plusieurs transporteurs vous répondent ensuite avec leur propre prix : vous comparez et vous réglez directement celui que vous choisissez.`,
+      `Indiquez votre trajet, votre véhicule et s’il roule : l’estimation tombe en quelques secondes. Les transporteurs vérifiés vous envoient ensuite leur prix sous 48 h.`,
     ]),
   ];
   const sections = [];
   sections.push({
     h2: `Prix depuis ${v.nom} vers les grandes villes`,
     p: [
-      `Les prix ci-dessous sont calculés avec le barème actuel, pour des adresses en ville, sur les vraies distances routières. Du plus proche (${plusProche.autre.nom}, ${nf(plusProche.r.km)} km) au plus éloigné (${plusLoin.autre.nom}, ${nf(plusLoin.r.km)} km), le prix d’une citadine sur plateau va de ${lignes[0].voiture} à ${lignes[lignes.length - 1].voiture} en Standard.`,
+      `Les prix ci-dessous sont des estimations, calculées pour des adresses en ville sur les vraies distances routières. Du plus proche (${plusProche.autre.nom}, ${nf(plusProche.r.km)} km) au plus éloigné (${plusLoin.autre.nom}, ${nf(plusLoin.r.km)} km), le prix d’une citadine sur plateau va de ${lignes[0].voiture} à ${lignes[lignes.length - 1].voiture} en Standard.`,
     ],
     tableauVille: lignes,
   });
@@ -439,20 +465,20 @@ function pageVille(v, lot) {
   if (v.idf) {
     const rp = route(v.slug, "lyon");
     p2.push(`Depuis ${v.nom}, les transporteurs rejoignent le réseau autoroutier francilien en quelques minutes${autorDep.length ? ` (${liste(autorDep)} vers les grandes destinations)` : ""}. ${rp ? `Pour Lyon, comptez ${nf(rp.km)} km depuis ${v.nom}.` : ""}`.trim());
-    p2.push(`Comme pour Paris, ${v.nom} est desservie par de nombreux transporteurs : ${v.departement} fait partie des départements de l’axe le moins cher du barème pour les voitures vers Lyon, Marseille et la Côte d’Azur.`);
+    p2.push(`Comme pour Paris, ${v.nom} est desservie par de nombreux transporteurs : ${v.departement} fait partie des départements où nos estimations sont les plus basses pour les voitures vers Lyon, Marseille et la Côte d’Azur.`);
   } else {
     if (autorDep.length) p2.push(`Les grands départs ${deVille(v.nom)} se font par ${liste(autorDep.map((x) => `l’${x}`))}, d’après les itinéraires calculés vers les principales villes.`);
     const rp = route(v.slug, "paris");
     if (rp) p2.push(`Paris est à ${nf(rp.km)} km, environ ${duree(rp.minutes)} de route : ${euros(tarif("citadine", rp.km, true, v, paris).standard)} pour une citadine sur plateau en Standard, ${euros(convoyage("voiture", rp.km))} en convoyage.`);
-    if (V.axe_departements.includes(v.departement)) p2.push(`Le département ${v.departement} fait partie de l’axe Île-de-France – Lyon – Marseille – Côte d’Azur : entre deux départements de cet axe, les voitures bénéficient de la grille la moins chère.`);
+    if (V.axe_departements.includes(v.departement)) p2.push(`Le département ${v.departement} fait partie de l’axe Île-de-France – Lyon – Marseille – Côte d’Azur : entre deux départements de cet axe, c’est là que nos estimations sont les plus basses pour une voiture.`);
     else if (!V.grandes_zones.includes(v.departement)) p2.push(`Le département ${v.departement} est moins desservi que les grandes métropoles : pour une voiture, le barème applique une grille un peu plus élevée, qui couvre le trajet à vide du transporteur.`);
     else p2.push(`Le département ${v.departement} fait partie des grandes zones desservies par les transporteurs : pas de majoration de zone pour les voitures.`);
-    if (FRONTIERE[v.slug]) p2.push(`${v.nom} est proche de ${FRONTIERE[v.slug]} : les transports vers ou depuis l’étranger se chiffrent dans l’application ou sur demande.`);
+    if (FRONTIERE[v.slug]) p2.push(`${v.nom} est proche ${deFrontiere(FRONTIERE[v.slug])} : pour un transport vers ou depuis l’étranger, faites votre demande dans l’application avec les deux adresses.`);
     if (MONTAGNE.has(v.slug)) p2.push(`En hiver, les conditions de route autour ${deVille(v.nom).replace(/^de /, "de ").replace(/^d’/, "d’")} peuvent décaler un chargement : prévoir un peu de souplesse sur la date.`);
-    if (LITTORAL.has(v.slug)) p2.push(`Ville littorale, ${v.nom} voit beaucoup de transports saisonniers (motos, voitures de résidences secondaires) : en été, réservez quelques jours avant la date voulue.`);
+    if (LITTORAL.has(v.slug)) p2.push(`Ville littorale, ${v.nom} voit beaucoup de transports saisonniers (motos, voitures de résidences secondaires) : en été, faites votre demande plusieurs jours avant la date voulue.`);
   }
   p2.push(portrait(v, g, "ville").split(". ").slice(-1)[0]);
-  p2.push(`Les ${dests.length} destinations du tableau ne sont que des repères : pour toute autre adresse au départ ou à l’arrivée ${deVille(v.nom)}, le prix se calcule de la même manière dans l’application, en quelques secondes.`);
+  p2.push(`Les ${dests.length} destinations du tableau ne sont que des repères : pour toute autre adresse au départ ou à l’arrivée ${deVille(v.nom)}, l’estimation se calcule de la même manière sur cette page, en quelques secondes.`);
   sections.push({ h2: `Partir ou arriver ${aVille(v.nom)}`, p: p2 });
   sections.push({
     h2: "Quel transport pour quel véhicule ?",
@@ -466,10 +492,10 @@ function pageVille(v, lot) {
   });
   sections.push({ h2: `Comment se passe un transport ${aVille(v.nom)}`, ol: deroulement(g, v, dests[0].autre) });
   const missions = missionsProches([v.departement]);
-  if (missions.length) sections.push({ h2: "Missions récentes", p: [`Transports organisés par SECOTO et livrés, au départ ou à l’arrivée du département ${v.departement} :`], ul: missions.map(texteMission) });
+  if (missions.length) sections.push({ h2: "Missions récentes", p: [`Transports trouvés via SECOTO et livrés, au départ ou à l’arrivée du département ${v.departement} :`], ul: missions.map(texteMission) });
 
   const faq = [
-    { q: un(g + "q1", [`Combien coûte un transport de voiture depuis ${v.nom} ?`, `Quel prix pour faire transporter une voiture ${aVille(v.nom)} ?`]), r: `Cela dépend surtout de la distance : de ${lignes[0].voiture} vers ${lignes[0].nom} à ${lignes[lignes.length - 1].voiture} vers ${lignes[lignes.length - 1].nom} pour une citadine sur plateau en Standard. Le prix exact s’affiche dans l’application.` },
+    { q: un(g + "q1", [`Combien coûte un transport de voiture depuis ${v.nom} ?`, `Quel prix pour faire transporter une voiture ${aVille(v.nom)} ?`]), r: `Cela dépend surtout de la distance : de ${lignes[0].voiture} vers ${lignes[0].nom} à ${lignes[lignes.length - 1].voiture} vers ${lignes[lignes.length - 1].nom} pour une citadine sur plateau en Standard. Ce sont des estimations : les transporteurs vous envoient ensuite leur propre prix, sans engagement.` },
     { q: `Le transporteur vient-il dans tous les quartiers ${deVille(v.nom)} ?`, r: `Oui, l’enlèvement et la livraison se font à l’adresse que vous indiquez (${cps}). Si la rue ne permet pas l’arrêt d’un camion, convenez d’un point de rendez-vous proche.` },
     { q: "Qui réalise le transport ?", r: "Un transporteur professionnel indépendant, dont SECOTO a vérifié l’immatriculation, l’inscription au registre des transporteurs et l’assurance responsabilité civile et marchandises transportées. SECOTO organise la mise en relation." },
     { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
@@ -477,27 +503,29 @@ function pageVille(v, lot) {
   const liens = {
     [`Trajets au départ ${deVille(v.nom)}`]: lignes.slice(0, 8).map((l) => ({ url: l.url, nom: `${v.nom} → ${l.nom}` })),
     "Services": Object.values(SERVICES).map((s) => ({ url: s.url, nom: s.nom })),
+    Guides: [GUIDES[0], GUIDES[1]],
     "Autour": [{ url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` }, { url: "/villes/", nom: "Toutes les villes" }],
   };
   return {
     famille: "villes", lot, cle: g, url: urlVille(v), ville: v.slug,
-    title: borne(60, `Transport de véhicule ${aVille(v.nom)} (${v.departement}) : prix immédiat | SECOTO`, `Transport de véhicule ${aVille(v.nom)} (${v.departement}) | SECOTO`, `Transport véhicule ${v.nom} (${v.departement}) | SECOTO`),
-    description: borne(155, `Transport de voiture, moto ou utilitaire au départ ou à l’arrivée ${deVille(v.nom)} : ${lignes[0].voiture} vers ${lignes[0].nom}, prix immédiat en ligne, paiement à la livraison.`,
-      `Voiture, moto ou utilitaire au départ ${deVille(v.nom)} : ${lignes[0].voiture} vers ${lignes[0].nom}, prix immédiat, paiement à la livraison.`),
+    title: borne(60, `Transport de véhicule ${aVille(v.nom)} (${v.departement}) : devis gratuits | SECOTO`, `Transport de véhicule ${aVille(v.nom)} (${v.departement}) | SECOTO`, `Transport véhicule ${v.nom} (${v.departement}) | SECOTO`),
+    description: borne(155, `Transport de voiture, moto ou utilitaire au départ ou à l’arrivée ${deVille(v.nom)} : dès ${lignes[0].voiture} vers ${lignes[0].nom}. Estimation immédiate, devis gratuits.`,
+      `Voiture, moto ou utilitaire au départ ${deVille(v.nom)} : dès ${lignes[0].voiture} vers ${lignes[0].nom}. Devis gratuits sous 48 h.`),
     h1: `Transport de véhicule ${aVille(v.nom)}`,
     intro,
     chiffres: [
       { v: nf(v.population), l: "habitants (INSEE)" },
       { v: `${dests.length}`, l: "grandes destinations chiffrées" },
       { v: `dès ${lignes[0].voiture}`, l: `vers ${lignes[0].nom}` },
-      { v: `sous ${L.standardDelai}`, l: "enlèvement en Standard" },
+      { v: "sous 48 h", l: "vos devis gratuits" },
     ],
     sections, faq, liens,
     fil: [{ nom: "Villes", url: "/villes/" }, { nom: nomRegion(v.region), url: urlRegion(v.regionSlug) }, { nom: v.nom, url: urlVille(v) }],
     cta: { texte: `Calculer mon prix ${aVille(v.nom)}`, slug: `ville-${v.slug}` },
+    sim: { depart: v.nom, cat: "citadine", mode: "plateau", lieux: [lieuSim(v)] },
     renovation: v.idf,
     schema: serviceSchema(`Transport de véhicule ${aVille(v.nom)}`, Math.min(...dests.map((d) => tarif("citadine", d.r.km, true, v, d.autre).standard)), [v]),
-    source: "Population et codes postaux : référentiel INSEE (Etalab). Distances : itinéraires OSRM. Prix : barème SECOTO en vigueur.",
+    source: "Population et codes postaux : référentiel INSEE (Etalab). Distances : itinéraires OSRM. Prix : estimations du barème SECOTO.",
   };
 }
 
@@ -508,50 +536,50 @@ const TEXTES_VEHICULE = {
       `Faire transporter une moto ${aVille(v.nom)}, c’est la confier à un transporteur équipé pour les deux-roues : chargement sur plateau, roue avant calée, sanglage aux points d’ancrage. La moto ne roule pas un seul kilomètre.`,
       `Scooter, roadster, trail, sportive ou grosse routière : le prix dépend de la distance et du trajet, jamais de la cylindrée.`,
     ],
-    conseils: ["Laissez le réservoir à moitié plein au plus, retirez les sacoches non fixées et l’antivol de disque.", "Signalez une béquille fragile, un carénage déjà abîmé ou une moto non roulante : le transporteur s’organise en conséquence.", "Gardez la clé de contact et les papiers à portée de main pour l’état des lieux photo."],
+    conseils: ["Laissez le réservoir à moitié plein au plus, retirez les sacoches non fixées et l’antivol de disque.", "Signalez une béquille fragile, un carénage déjà abîmé ou une moto non roulante : le transporteur s’organise en conséquence.", "Gardez la clé de contact et les papiers à portée de main pour l’état des lieux."],
     bonASavoir: [
-      "Plusieurs motos qui font le même trajet peuvent partir sur le même plateau : chaque moto en plus bénéficie d’un tarif réduit, calculé automatiquement dans l’application. Pratique pour un retour de vacances à deux ou l’achat de deux machines chez le même vendeur.",
+      "Plusieurs motos qui font le même trajet peuvent partir sur le même plateau : signalez-le dans votre demande, les transporteurs en tiennent compte dans leur prix. Pratique pour un retour de vacances à deux ou l’achat de deux machines chez le même vendeur.",
       "Une moto sans assurance, sans contrôle technique ou en panne voyage sans difficulté sur plateau : elle ne circule pas. Précisez seulement si elle roule, pour que le transporteur prévoie de quoi la charger.",
       "Pour un achat à distance, vous pouvez faire enlever la moto chez le vendeur et la recevoir chez vous : indiquez simplement les deux adresses et le contact sur place à l’enlèvement.",
     ],
-    faq: (v, d) => ({ q: `Le prix change-t-il selon la cylindrée de ma moto ${aVille(v.nom)} ?`, r: `Non : le barème moto dépend de la distance et du trajet. Exemple depuis ${v.nom} : ${d}.` }),
+    faq: (v, d) => ({ q: `Le prix change-t-il selon la cylindrée de ma moto ${aVille(v.nom)} ?`, r: `Non : notre estimation moto dépend de la distance et du trajet, pas de la cylindrée. Exemple depuis ${v.nom} : ${d}.` }),
   },
   utilitaire: {
     intro: (v) => [
       `Un utilitaire (fourgon, camionnette, plateau, jusqu’à 3,5 t) part ${deVille(v.nom)} sur un porte-engin ou un plateau adapté à son gabarit, ou en convoyage s’il roule et qu’il est assuré.`,
-      `Le prix suit le barème des véhicules lourds : il dépend de la distance, de l’état du véhicule (roulant ou non) et du délai choisi. En convoyage, un utilitaire roulant et assuré est facturé ${L.convoyagePriseEnCharge} de prise en charge plus ${C.eur_per_km.utilitaire.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € par kilomètre, carburant et péages inclus.`,
+      `L’estimation suit le barème des véhicules lourds : elle dépend de la distance, de l’état du véhicule (roulant ou non) et du délai choisi. En convoyage, un utilitaire roulant et assuré est estimé à ${L.convoyagePriseEnCharge} de prise en charge plus ${C.eur_per_km.utilitaire.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € par kilomètre, carburant et péages inclus.`,
     ],
     conseils: ["Indiquez la longueur et la hauteur exactes : un utilitaire long ou surélevé ne monte pas sur tous les plateaux.", "Videz la caisse : le transport concerne le véhicule, pas son chargement.", "Pour un utilitaire roulant, comparez avec le convoyage, souvent plus économique sur courte distance."],
     bonASavoir: [
-      `Au-delà de 3,5 t (porteur, camion, bus), le transport ne suit plus le barème : le prix est établi sur devis. Jusqu’à 3,5 t, il s’affiche immédiatement dans l’application.`,
-      "Un utilitaire aménagé (atelier, frigorifique, plateau à ridelles) se transporte de la même façon : précisez ses dimensions et son poids réel à la réservation pour que le bon camion soit envoyé.",
-      "Les professionnels qui déplacent régulièrement des utilitaires (loueurs, concessions, flottes) peuvent ouvrir un compte entreprise pour centraliser leurs commandes.",
+      `Au-delà de 3,5 t (porteur, camion, bus), le transport ne suit plus le barème : il faut une demande détaillée. Jusqu’à 3,5 t, l’estimation s’affiche immédiatement sur cette page.`,
+      "Un utilitaire aménagé (atelier, frigorifique, plateau à ridelles) se transporte de la même façon : précisez ses dimensions et son poids réel pour que seuls les transporteurs bien équipés vous répondent.",
+      "Les professionnels qui déplacent régulièrement des utilitaires (loueurs, concessions, flottes) peuvent ouvrir un compte entreprise pour centraliser leurs demandes.",
     ],
     faq: (v, d) => ({ q: `Peut-on transporter un utilitaire non roulant depuis ${v.nom} ?`, r: `Oui, sur plateau, chargé au treuil s’il le faut. Exemple depuis ${v.nom} : ${d}.` }),
   },
   nonRoulant: {
     intro: (v) => [
       `Panne moteur, boîte cassée, accident, absence de contrôle technique ou d’assurance : un véhicule non roulant ${aVille(v.nom)} ne peut voyager que sur plateau. Le transporteur le charge poussé ou au treuil.`,
-      `Le supplément « non roulant » est déjà inclus dans les prix ci-dessous ; il dépend du gabarit et de la distance.`,
+      `Le supplément « non roulant » est déjà inclus dans les estimations ci-dessous ; il dépend du gabarit et de la distance.`,
     ],
-    conseils: ["Précisez dans la commande si les roues tournent et si la direction répond : c’est ce qui décide entre chargement poussé et treuil.", "Si le véhicule est dans un parking souterrain ou une cour étroite, indiquez-le : il faut parfois le sortir avant l’arrivée du camion.", "Laissez la clé et la carte grise au transporteur ; un véhicule sans batterie peut quand même être chargé."],
+    conseils: ["Précisez au transporteur si les roues tournent et si la direction répond : c’est ce qui décide entre chargement poussé et treuil.", "Si le véhicule est dans un parking souterrain ou une cour étroite, indiquez-le : il faut parfois le sortir avant l’arrivée du camion.", "Laissez la clé et la carte grise au transporteur ; un véhicule sans batterie peut quand même être chargé."],
     bonASavoir: [
       "Un véhicule non roulant n’a pas besoin d’être assuré ni d’avoir un contrôle technique à jour pour voyager sur plateau : il ne circule pas.",
-      "Si votre assurance prévoit un remorquage après un accident, vérifiez d’abord ce qu’elle couvre ; pour un déplacement que vous organisez vous-même (garage de votre choix, vente, retour à domicile), le prix s’affiche immédiatement.",
-      "Pour un véhicule vendu en l’état, l’acheteur peut réserver lui-même le transport depuis l’adresse du vendeur : il suffit d’indiquer le contact sur place.",
+      "Si votre assurance prévoit un remorquage après un accident, vérifiez d’abord ce qu’elle couvre ; pour un déplacement que vous organisez vous-même (garage de votre choix, vente, retour à domicile), l’estimation s’affiche immédiatement.",
+      "Pour un véhicule vendu en l’état, l’acheteur peut demander lui-même le transport depuis l’adresse du vendeur : il suffit de donner le contact sur place au transporteur retenu.",
     ],
     faq: (v, d) => ({ q: `Combien coûte le transport d’une voiture en panne depuis ${v.nom} ?`, r: `Selon la distance et le gabarit, supplément non roulant inclus. Exemple pour une citadine depuis ${v.nom} : ${d}.` }),
   },
   collection: {
     intro: (v) => [
-      `Une voiture de collection ${aVille(v.nom)} voyage sur plateau : pas un kilomètre au compteur, pas d’usure mécanique, pas d’exposition à la circulation. C’est la solution la plus sûre pour une ancienne, un youngtimer ou une sportive.`,
-      `Le prix est celui du barème selon le gabarit (ici une berline) et la distance ; les précautions propres à votre véhicule se signalent dans la commande.`,
+      `Une voiture de collection ${aVille(v.nom)} voyage sur plateau : pas un kilomètre au compteur, pas d’usure mécanique, pas d’exposition à la circulation. C’est la solution la plus adaptée pour une ancienne, un youngtimer ou une sportive.`,
+      `L’estimation dépend du gabarit (ici une berline) et de la distance ; signalez aux transporteurs les précautions propres à votre véhicule, ils en tiennent compte dans leur offre.`,
     ],
     conseils: ["Signalez une garde au sol basse, un spoiler ou un échappement fragile : le transporteur prévoit des rampes adaptées.", "Pour une ancienne, notez les particularités de démarrage (starter, coupe-circuit) et laissez la batterie chargée.", "Faites vos propres photos en plus de l’état des lieux : détails de carrosserie, chromes, jantes."],
     bonASavoir: [
-      "Pour un achat en salle des ventes ou chez un particulier éloigné, le transport peut partir directement de l’adresse du vendeur : indiquez le contact sur place à la réservation.",
+      "Pour un achat en salle des ventes ou chez un particulier éloigné, le transport peut partir directement de l’adresse du vendeur : donnez le contact sur place au transporteur retenu.",
       "Un véhicule de collection non immatriculé ou sans contrôle technique peut voyager sur plateau, puisqu’il ne circule pas sur la route.",
-      "Pour un rassemblement ou une exposition, prévoyez la date d’arrivée avec de la marge : choisissez Express si l’enlèvement doit avoir lieu sous 48 h.",
+      "Pour un rassemblement ou une exposition, prévoyez la date d’arrivée avec de la marge, et faites votre demande plusieurs jours avant.",
     ],
     faq: (v, d) => ({ q: `Une voiture ancienne peut-elle partir ${deVille(v.nom)} en convoyage ?`, r: `C’est possible si elle est roulante, assurée et en règle, mais le plateau est recommandé pour préserver la mécanique. Exemple sur plateau depuis ${v.nom} : ${d}.` }),
   },
@@ -579,13 +607,13 @@ function pageVehiculeVille(cle, v, lot) {
   const p1 = [];
   if (cle === "moto") {
     const couloir = dests.filter((d) => couloirMoto(v, d.autre)).map((d) => d.autre.nom);
-    p1.push(couloir.length ? `Depuis ${v.nom}, les trajets vers ${liste(couloir)} profitent du plafond moto : jamais plus de ${L.plafondMoto} en Standard entre l’Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes.` : `Depuis ${v.nom}, le prix d’une moto en Standard va de ${lignes[0].standard} (${lignes[0].nom}) à ${lignes[lignes.length - 1].standard} (${lignes[lignes.length - 1].nom}).`);
+    p1.push(couloir.length ? `Depuis ${v.nom}, les trajets vers ${liste(couloir)} profitent du plafond moto : notre estimation ne dépasse pas ${L.plafondMoto} en Standard entre l’Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes.` : `Depuis ${v.nom}, l’estimation d’une moto en Standard va de ${lignes[0].standard} (${lignes[0].nom}) à ${lignes[lignes.length - 1].standard} (${lignes[lignes.length - 1].nom}).`);
     const r0 = dests[0];
     p1.push(`En convoyage, un motard professionnel peut aussi conduire une moto roulante et assurée : ${euros(convoyage("moto", r0.r.km))} pour ${r0.autre.nom}, contre ${lignes[0].standard} sur plateau.`);
   } else if (cle === "utilitaire") {
     const r0 = dests[0];
     p1.push(`Exemple : ${v.nom} → ${r0.autre.nom}, ${nf(r0.r.km)} km. Sur plateau, ${lignes[0].standard} en Standard et ${lignes[0].express} en Express (${L.expressLourds}) ; en convoyage, ${euros(convoyage("utilitaire", r0.r.km))}.`);
-    p1.push(`Non roulant, le même utilitaire coûte ${euros(tarif("utilitaire", r0.r.km, false, v, r0.autre).standard)} sur ce trajet, chargement au treuil compris.`);
+    p1.push(`Non roulant, le même utilitaire est estimé à ${euros(tarif("utilitaire", r0.r.km, false, v, r0.autre).standard)} sur ce trajet, chargement au treuil compris.`);
   } else if (cle === "nonRoulant") {
     const r0 = dests[0];
     const roul = tarif("citadine", r0.r.km, true, v, r0.autre).standard;
@@ -615,37 +643,39 @@ function pageVehiculeVille(cle, v, lot) {
     { h2: "Déroulement", ol: deroulement(g, v, dests[0].autre) },
   ];
   const missions = MISSIONS.filter((m) => (m.depDe === v.departement || m.depVers === v.departement)).slice(0, 3);
-  if (missions.length) sections.push({ h2: "Missions récentes", p: [`Transports organisés par SECOTO et livrés, au départ ou à l’arrivée du département ${v.departement} :`], ul: missions.map(texteMission) });
+  if (missions.length) sections.push({ h2: "Missions récentes", p: [`Transports trouvés via SECOTO et livrés, au départ ou à l’arrivée du département ${v.departement} :`], ul: missions.map(texteMission) });
   const faq = [
     T0.faq(v, exemple),
-    { q: un(g + "q2", [`Sous quel délai ${veh.mon} est-${veh.enleve === "enlevée" ? "elle" : "il"} ${veh.enleve} ${aVille(v.nom)} ?`, `Quand le transporteur passe-t-il ${aVille(v.nom)} ?`]), r: `Sous ${L.standardDelai} en Standard, sous ${L.expressDelai} en Express. Vous êtes prévenu dès qu’un transporteur vérifié accepte la mission.` },
-    { q: "Comment le véhicule est-il couvert pendant le transport ?", r: "Le transporteur professionnel dispose de sa propre assurance responsabilité civile et marchandises transportées, vérifiée par SECOTO. Un état des lieux photo est fait au départ et à l’arrivée." },
+    { q: un(g + "q2", [`Sous quel délai ${veh.mon} est-${veh.enleve === "enlevée" ? "elle" : "il"} ${veh.enleve} ${aVille(v.nom)} ?`, `Quand le transporteur passe-t-il ${aVille(v.nom)} ?`]), r: `À la date convenue avec le transporteur que vous choisissez. Indiquez le jour souhaité dans la demande : les offres arrivent sous 48 h, avec le prix de chacun.` },
+    { q: "Comment le véhicule est-il couvert pendant le transport ?", r: "Le transporteur professionnel dispose de sa propre assurance responsabilité civile et marchandises transportées, vérifiée par SECOTO. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui : en cas de dommage, il sert de référence." },
     { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
   ];
   const autresVeh = Object.keys(VEHICULES).filter((k) => k !== cle).map((k) => ({ url: urlVehiculeVille(k, v), nom: `${VEHICULES[k].titre} ${aVille(v.nom)}` }));
   return {
     famille: "vehicules", lot, cle: g, url: urlVehiculeVille(cle, v),
     title: borne(60, `${veh.titre} ${aVille(v.nom)} : prix dès ${lignes[0].standard} | SECOTO`, `${veh.titre} ${aVille(v.nom)} | SECOTO`, `${veh.court} ${aVille(v.nom)} | SECOTO`, `${veh.court} ${v.nom} | SECOTO`),
-    description: borne(155, `${veh.titre} au départ ${deVille(v.nom)} : ${exemple}. Transporteurs vérifiés, prix immédiat, paiement à la livraison.`,
-      `${veh.titre} au départ ${deVille(v.nom)} : ${exemple}. Paiement à la livraison.`, `${veh.titre} ${aVille(v.nom)} : dès ${lignes[0].standard} vers ${lignes[0].nom}. Prix immédiat, paiement à la livraison.`),
+    description: borne(155, `${veh.titre} au départ ${deVille(v.nom)} : ${exemple}. Transporteurs vérifiés, devis gratuits.`,
+      `${veh.titre} au départ ${deVille(v.nom)} : ${exemple}. Devis gratuits.`, `${veh.titre} ${aVille(v.nom)} : dès ${lignes[0].standard} vers ${lignes[0].nom}. Estimation immédiate, devis gratuits sous 48 h.`),
     h1: `${veh.titre} ${aVille(v.nom)}`,
     intro: T0.intro(v),
     chiffres: [
       { v: `dès ${lignes[0].standard}`, l: `vers ${lignes[0].nom}` },
       { v: `${dests.length}`, l: "destinations chiffrées" },
-      { v: `sous ${L.standardDelai}`, l: "enlèvement Standard" },
-      { v: "0 €", l: "à la réservation" },
+      { v: "sous 48 h", l: "vos devis gratuits" },
+      { v: "direct", l: "paiement au transporteur" },
     ],
     sections, faq,
     liens: {
       [`Autres véhicules ${aVille(v.nom)}`]: autresVeh,
+      Guides: [cle === "moto" ? GUIDE_MOTO : GUIDES[0], cle === "nonRoulant" || cle === "collection" ? GUIDES[3] : GUIDES[2]],
       "Pour aller plus loin": [{ url: urlVille(v), nom: `Transport de véhicule ${aVille(v.nom)}` }, { url: cle === "nonRoulant" ? SERVICES.accidente.url : SERVICES.plateau.url, nom: cle === "nonRoulant" ? SERVICES.accidente.nom : SERVICES.plateau.nom }, { url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` }],
     },
     fil: [{ nom: "Villes", url: "/villes/" }, { nom: v.nom, url: urlVille(v) }, { nom: veh.titre, url: urlVehiculeVille(cle, v) }],
     cta: { texte: `Calculer le prix pour ${veh.mon}`, slug: `${veh.slug}-${v.slug}` },
+    sim: { depart: v.nom, cat: veh.gabarit, mode: "plateau", nonRoulant: !veh.roulant, lieux: [lieuSim(v)] },
     renovation: false,
     schema: serviceSchema(`${veh.titre} ${aVille(v.nom)}`, Math.min(...dests.map((d) => tarif(veh.gabarit, d.r.km, veh.roulant, v, d.autre).standard)), [v]),
-    source: "Distances : itinéraires OSRM. Prix : barème SECOTO en vigueur.",
+    source: "Distances : itinéraires OSRM. Prix : estimations du barème SECOTO.",
   };
 }
 
@@ -677,21 +707,21 @@ function pageModeVille(mode, v, lot = 1) {
     const moinsCher = L8.filter((x) => x.cv < x.std);
     h1 = `Convoyage de voiture ${Av}`;
     title = borne(60, `Convoyage voiture ${v.nom} : prix dès ${euros(proche.cv)} | SECOTO`, `Convoyage voiture ${Av} | SECOTO`, `Convoyage ${v.nom} | SECOTO`);
-    description = borne(155, `Convoyage de voiture au départ ${Dv} par un chauffeur professionnel : ${euros(proche.cv)} vers ${proche.autre.nom}, ${euros(loin.cv)} vers ${loin.autre.nom}. Prix immédiat.`,
-      `Convoyage voiture ${Av} : ${euros(proche.cv)} vers ${proche.autre.nom}. Chauffeur professionnel vérifié, prix immédiat.`);
+    description = borne(155, `Convoyage de voiture au départ ${Dv} par un chauffeur professionnel : ${euros(proche.cv)} vers ${proche.autre.nom}, ${euros(loin.cv)} vers ${loin.autre.nom}. Devis gratuits.`,
+      `Convoyage voiture ${Av} : ${euros(proche.cv)} vers ${proche.autre.nom}. Chauffeurs professionnels vérifiés, devis gratuits.`);
     intro = [
       un(g + "i1", [
         `Le convoyage consiste à faire conduire votre voiture par un chauffeur professionnel, de l’adresse de départ ${Av} jusqu’à l’adresse d’arrivée. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
-        `Faire convoyer sa voiture au départ ${Dv}, c’est confier le volant à un chauffeur professionnel le temps du trajet. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport, et calcule le prix tout de suite.`,
+        `Faire convoyer sa voiture au départ ${Dv}, c’est confier le volant à un chauffeur professionnel le temps du trajet. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport, et vous donne une estimation tout de suite.`,
         `Pas le temps de conduire vous-même depuis ${v.nom} ? En convoyage, un chauffeur professionnel prend la route avec votre véhicule. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
       ]),
       `Sur les ${L8.length} trajets détaillés ci-dessous, le convoyage va de ${euros(proche.cv)} (${proche.autre.nom}, ${nf(proche.r.km)} km) à ${euros(loin.cv)} (${loin.autre.nom}, ${nf(loin.r.km)} km).`,
     ];
-    chiffres = [{ v: `dès ${euros(proche.cv)}`, l: `vers ${proche.autre.nom}` }, { v: L.convoyageKm, l: "par km, voiture" }, { v: `${L8.length}`, l: "trajets chiffrés" }, { v: `sous ${L.standardDelai}`, l: "prise en charge Standard" }];
+    chiffres = [{ v: `dès ${euros(proche.cv)}`, l: `vers ${proche.autre.nom}` }, { v: L.convoyageKm, l: "par km, voiture" }, { v: `${L8.length}`, l: "trajets chiffrés" }, { v: "sous 48 h", l: "vos devis gratuits" }];
     sections = [
       { h2: `Prix du convoyage au départ ${Dv}`, p: [
-        `Le prix d’un convoyage de voiture se compose d’une prise en charge de ${L.convoyagePriseEnCharge} et de ${L.convoyageKm} par kilomètre, avec un minimum de ${L.convoyageMin}. ${un(g + "p1", ["Le tableau compare chaque trajet avec le prix d’une citadine sur plateau, en offre Standard.", "Pour comparer, la dernière colonne donne le prix d’une citadine transportée sur plateau, en Standard.", "En regard, la colonne plateau indique ce que coûterait le même trajet sur camion, pour une citadine."])}`,
-        moinsCher.length ? `${un(g + "p2", ["Depuis", "Au départ de", "En partant de"])} ${v.nom}, le convoyage revient moins cher que le plateau vers ${liste(moinsCher.slice(0, 4).map((x) => x.autre.nom))}.` : `Depuis ${v.nom}, le plateau reste compétitif sur ces trajets : comparez les deux colonnes avant de choisir.`,
+        `Notre estimation d’un convoyage de voiture se compose d’une prise en charge de ${L.convoyagePriseEnCharge} et de ${L.convoyageKm} par kilomètre, avec un minimum de ${L.convoyageMin}. ${un(g + "p1", ["Le tableau compare chaque trajet avec le prix d’une citadine sur plateau, en offre Standard.", "Pour comparer, la dernière colonne donne le prix d’une citadine transportée sur plateau, en Standard.", "En regard, la colonne plateau indique ce que coûterait le même trajet sur camion, pour une citadine."])}`,
+        moinsCher.length ? `${un(g + "p2", [`Depuis ${v.nom}`, `Au départ ${Dv}`, `En partant ${Dv}`])}, le convoyage revient moins cher que le plateau vers ${liste(moinsCher.slice(0, 4).map((x) => x.autre.nom))}.` : `Depuis ${v.nom}, le plateau reste compétitif sur ces trajets : comparez les deux colonnes avant de choisir.`,
       ], tableauExemples: lignes, colonnes: ["Durée de route", "Convoyage", "Citadine sur plateau"] },
       { h2: un(g + "h2b", [`Convoyage ou plateau depuis ${v.nom} ?`, "Quand préférer le plateau", "Bien choisir entre convoyage et plateau"]), p: [
         `Vers ${mil.autre.nom} (${nf(mil.r.km)} km), le convoyage coûte ${euros(mil.cv)} et le plateau ${euros(mil.std)} : ${mil.cv < mil.std ? `soit ${euros(mil.std - mil.cv)} d’écart en faveur du convoyage` : `soit ${euros(mil.cv - mil.std)} d’écart en faveur du plateau`}. Le compteur, lui, prend environ ${nf(mil.r.km)} km en convoyage, et aucun sur plateau.`,
@@ -703,23 +733,23 @@ function pageModeVille(mode, v, lot = 1) {
         `Si votre voiture ne roule pas, le même trajet ${Dv} vers ${proche.autre.nom} coûte ${euros(proche.nr)} sur plateau en Standard, chargement compris.`,
       ] },
       { h2: "Les conditions pour un convoyage", ul: un(g + "cond", [
-        ["Le véhicule démarre et roule normalement.", "Il est immatriculé, avec une plaque et un certificat d’immatriculation valides.", "Il est assuré pendant toute la durée du convoyage.", "Son contrôle technique est à jour.", "Le réservoir permet au moins de rejoindre la première station."],
-        ["Une voiture en état de marche, sans voyant bloquant.", "Une assurance en cours de validité.", "Un contrôle technique à jour et une immatriculation valide.", "Les papiers du véhicule remis au chauffeur au départ.", "Assez de carburant ou de charge pour démarrer le trajet."],
+        ["Le véhicule démarre et roule normalement.", "Il est immatriculé, avec une plaque et un certificat d’immatriculation valides.", "Votre assurance est en cours de validité et couvre un autre conducteur : vérifiez-le avant le départ.", "Son contrôle technique est à jour.", "Le réservoir permet au moins de rejoindre la première station."],
+        ["Une voiture en état de marche, sans voyant bloquant.", "Une assurance en cours de validité, qui accepte un autre conducteur.", "Un contrôle technique à jour et une immatriculation valide.", "Les papiers du véhicule remis au chauffeur au départ.", "Assez de carburant ou de charge pour démarrer le trajet."],
       ]) },
       { h2: `${v.nom} et ses routes`, p: [portrait(v, g, "conv"),
         autor.length ? `Au départ ${Dv}, les itinéraires de ce tableau empruntent d’abord ${liste(autor.map((a) => `l’${a}`))}. Vers ${loin.autre.nom}, comptez ${nf(loin.r.km)} km et environ ${duree(loin.r.minutes)} de conduite${via(loin)}.` : `Vers ${loin.autre.nom}, comptez ${nf(loin.r.km)} km et environ ${duree(loin.r.minutes)} de conduite.`,
         longe(loin).length ? `Sur ce trajet, la route passe à proximité de ${liste(longe(loin))}.` : "",
       ].filter(Boolean) },
       { h2: "Comment se passe le convoyage", ol: un(g + "ol", [
-        [`Vous indiquez l’adresse de départ ${Av}, l’adresse d’arrivée et le modèle : le prix du convoyage s’affiche immédiatement.`, "Vous réservez : une empreinte bancaire est réalisée, le montant n’est débité qu’après la livraison.", "Le chauffeur vérifié qui accepte la mission vous contacte, fait l’état des lieux photo et prend le volant.", "À l’arrivée, second état des lieux photo et remise des clés."],
-        ["Demande de prix dans l’application, sans inscription.", "Réservation avec empreinte bancaire : rien n’est débité avant la livraison.", `Rendez-vous ${Av} avec le chauffeur, état des lieux photo du véhicule, puis départ.`, "Livraison à l’adresse choisie, état des lieux d’arrivée, puis paiement."],
+        [`Vous indiquez l’adresse de départ ${Av}, l’adresse d’arrivée et le type de véhicule : l’estimation s’affiche immédiatement.`, "Vous envoyez votre demande avec votre mobile et votre e-mail : les convoyeurs vérifiés répondent sous 48 h avec leur prix.", "Le chauffeur que vous choisissez vient au rendez-vous, fait l’état des lieux avec vous et prend le volant.", "À l’arrivée, second état des lieux, remise des clés et règlement direct au professionnel."],
+        ["Estimation sur cette page, sans inscription.", "Envoi gratuit de votre demande : vous recevez les offres des convoyeurs sous 48 h et vous comparez.", `Rendez-vous ${Av} avec le chauffeur retenu, état des lieux du véhicule, photos à l’appui, puis départ.`, "Livraison à l’adresse choisie, état des lieux d’arrivée, puis paiement direct au convoyeur."],
       ]) },
     ];
     faq = [
-      { q: `Combien coûte un convoyage de voiture au départ ${Dv} ?`, r: `${euros(proche.cv)} vers ${proche.autre.nom}, ${euros(mil.cv)} vers ${mil.autre.nom} et ${euros(loin.cv)} vers ${loin.autre.nom}, selon le barème en vigueur. Le prix exact s’affiche dans l’application pour votre adresse.` },
-      { q: `Combien de temps dure un convoyage ${Dv} ${aVille(loin.autre.nom)} ?`, r: `L’itinéraire compte ${nf(loin.r.km)} km, soit environ ${duree(loin.r.minutes)} de route, hors pauses. La prise en charge a lieu sous ${L.standardDelai} en Standard ou sous ${L.expressDelai} en Express.` },
+      { q: `Combien coûte un convoyage de voiture au départ ${Dv} ?`, r: `${euros(proche.cv)} vers ${proche.autre.nom}, ${euros(mil.cv)} vers ${mil.autre.nom} et ${euros(loin.cv)} vers ${loin.autre.nom}, selon nos estimations. Les convoyeurs vous envoient ensuite leur propre prix.` },
+      { q: `Combien de temps dure un convoyage ${Dv} ${aVille(loin.autre.nom)} ?`, r: `L’itinéraire compte ${nf(loin.r.km)} km, soit environ ${duree(loin.r.minutes)} de route, hors pauses. Le jour du départ se fixe avec le convoyeur que vous choisissez, selon la date indiquée dans votre demande.` },
       { q: "Combien de kilomètres ma voiture va-t-elle faire ?", r: `La distance de l’itinéraire : par exemple ${nf(proche.r.km)} km vers ${proche.autre.nom}. Si vous ne voulez ajouter aucun kilomètre, choisissez le transport sur plateau.` },
-      { q: "Dois-je être présent au départ et à l’arrivée ?", r: `Vous ou une personne de confiance : le chauffeur fait l’état des lieux photo avec vous ${Av} au départ, puis avec le destinataire à l’arrivée, avant de remettre les clés. Vous pouvez désigner un contact différent à chaque adresse.` },
+      { q: "Dois-je être présent au départ et à l’arrivée ?", r: `Vous ou une personne de confiance : le chauffeur fait l’état des lieux avec vous ${Av} au départ, puis avec le destinataire à l’arrivée, avant de remettre les clés. Ce peut être une personne différente à chaque adresse.` },
       { q: `Ma voiture ne roule pas, que faire ${Av} ?`, r: `Le convoyage n’est pas possible. Sur plateau, une citadine non roulante part ${Dv} vers ${proche.autre.nom} pour ${euros(proche.nr)} en Standard.` },
     ];
   } else {
@@ -727,20 +757,20 @@ function pageModeVille(mode, v, lot = 1) {
     h1 = `Transport de voiture sur plateau ${Av}`;
     title = borne(60, `Transport voiture plateau ${v.nom} : dès ${euros(proche.std)} | SECOTO`, `Transport voiture plateau ${v.nom} | SECOTO`, `Plateau voiture ${v.nom} | SECOTO`);
     description = borne(155, `Transport de voiture sur plateau au départ ${Dv} : ${euros(proche.std)} vers ${proche.autre.nom}, ${euros(loin.std)} vers ${loin.autre.nom} en Standard. Transporteurs vérifiés.`,
-      `Transport voiture sur plateau ${Av} : dès ${euros(proche.std)} vers ${proche.autre.nom}. Prix immédiat, transporteurs vérifiés.`);
+      `Transport voiture sur plateau ${Av} : dès ${euros(proche.std)} vers ${proche.autre.nom}. Transporteurs vérifiés, devis gratuits.`);
     intro = [
       un(g + "i1", [
         `Sur plateau, votre voiture est chargée sur un camion ${Av} puis sanglée jusqu’à l’arrivée : elle ne roule pas, son compteur n’avance pas. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
         `Le transport sur plateau au départ ${Dv} convient aux voitures roulantes comme aux véhicules immobilisés. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
-        `Faire transporter sa voiture sur camion plateau depuis ${v.nom}, c’est l’assurance qu’elle arrive sans un kilomètre de plus. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
+        `Faire transporter sa voiture sur camion plateau depuis ${v.nom}, c’est la voir arriver sans un kilomètre de plus au compteur. SECOTO vous met en relation avec un transporteur professionnel indépendant et vérifié, qui exécute le transport.`,
       ]),
       `Pour une citadine roulante, les ${L8.length} trajets détaillés ci-dessous vont de ${euros(proche.std)} (${proche.autre.nom}) à ${euros(loin.std)} (${loin.autre.nom}) en Standard.`,
     ];
-    chiffres = [{ v: `dès ${euros(proche.std)}`, l: `vers ${proche.autre.nom}` }, { v: `sous ${L.standardDelai}`, l: "enlèvement Standard" }, { v: `sous ${L.expressDelai}`, l: "enlèvement Express" }, { v: `${L8.length}`, l: "trajets chiffrés" }];
+    chiffres = [{ v: `dès ${euros(proche.std)}`, l: `vers ${proche.autre.nom}` }, { v: "sous 48 h", l: "vos devis gratuits" }, { v: "0 km", l: "ajouté au compteur" }, { v: `${L8.length}`, l: "trajets chiffrés" }];
     const gab = [["Citadine (Clio, 208, Polo…)", "citadine"], ["Berline ou SUV compact", "berline"], ["4x4 ou grand SUV", "grand"], ["Moto ou scooter", "moto"], ["Utilitaire (jusqu’à 3,5 t)", "utilitaire"]];
     sections = [
       { h2: `Prix du plateau au départ ${Dv}`, p: [
-        un(g + "p1", [`Prix pour une citadine roulante, en Standard (enlèvement sous ${L.standardDelai}) et en Express (sous ${L.expressDelai}).`, `Le tableau donne, pour une citadine, le prix Standard (départ sous ${L.standardDelai}) et le prix Express (départ sous ${L.expressDelai}).`, `Chaque ligne indique le prix d’une citadine sur plateau : Standard sous ${L.standardDelai}, Express sous ${L.expressDelai}.`]),
+        un(g + "p1", [`Estimations pour une citadine roulante, en Standard (départ sous ${L.standardDelai}) et en Express (sous ${L.expressDelai}).`, `Le tableau donne, pour une citadine, l’estimation Standard (départ sous ${L.standardDelai}) et l’estimation Express (départ sous ${L.expressDelai}).`, `Chaque ligne indique l’estimation d’une citadine sur plateau : Standard sous ${L.standardDelai}, Express sous ${L.expressDelai}.`]),
         `Le prix au kilomètre baisse avec la distance : ${pKm(proche.std, proche.r.km)} vers ${proche.autre.nom}, ${pKm(mil.std, mil.r.km)} vers ${mil.autre.nom}, ${pKm(loin.std, loin.r.km)} vers ${loin.autre.nom}.`,
       ], tableauExemples: lignes, colonnes: ["Durée de route", "Standard", "Express"] },
       { h2: un(g + "h2g", ["Le prix selon le gabarit", `Autres véhicules ${Dv} vers ${t0.autre.nom}`, "Citadine, SUV, moto, utilitaire"]), p: [
@@ -756,13 +786,13 @@ function pageModeVille(mode, v, lot = 1) {
       { h2: un(g + "h2p", ["Pourquoi choisir le plateau", "Les avantages du plateau", "Ce que le plateau apporte"]), p: [
         un(g + "av1", [
           "Le véhicule voyage à l’arrêt : pas d’usure des pneus, de l’embrayage ou des freins, et aucun kilomètre ajouté au compteur.",
-          "Aucun kilomètre au compteur, aucune usure mécanique : c’est l’option la plus sûre pour une voiture récente, en vente ou de valeur.",
+          "Aucun kilomètre au compteur, aucune usure mécanique : c’est l’option à privilégier pour une voiture récente, en vente ou de valeur.",
           "Le plateau ne demande ni assurance valide ni contrôle technique à jour, puisque le véhicule ne circule pas lui-même.",
         ]),
         un(g + "av2", [
           "Il accepte aussi les véhicules en panne, accidentés ou sans contrôle technique, que le convoyage ne peut pas prendre.",
           "C’est aussi la seule solution pour une voiture immobilisée, accidentée ou dont l’assurance a expiré.",
-          "Le transporteur sangle le véhicule et réalise un état des lieux photo au chargement et à la livraison.",
+          "Le véhicule est sanglé au départ et reste immobile jusqu’à la livraison.",
         ]),
       ] },
       { h2: `Itinéraires au départ ${Dv}`, p: [
@@ -773,7 +803,7 @@ function pageModeVille(mode, v, lot = 1) {
       { h2: un(g + "h2c", ["Plateau ou convoyage ?", `Et en convoyage depuis ${v.nom} ?`, "Comparer avec le convoyage"]), p: [
         `Si votre voiture roule et qu’elle est assurée, le convoyage par chauffeur est une autre option. Vers ${mil.autre.nom}, il coûte ${euros(mil.cv)}, contre ${euros(mil.std)} sur plateau en Standard. ${mil.cv < mil.std ? "Il est moins cher, mais il ajoute" : "Le plateau reste moins cher, et le convoyage ajouterait"} environ ${nf(mil.r.km)} km au compteur.`,
         un(g + "pc", [
-          "Pour une voiture récente, en vente ou de collection, la plupart des propriétaires préfèrent le plateau : aucun kilomètre, aucune usure, aucun risque lié à la conduite.",
+          "Pour une voiture récente, en vente ou de collection, le plateau a un vrai avantage : aucun kilomètre au compteur, aucune usure mécanique.",
           "Le plateau reste la seule solution pour une voiture sans assurance valide, sans contrôle technique à jour ou immobilisée.",
           "Le bon choix dépend de l’état de la voiture et de l’importance que vous accordez à son kilométrage.",
         ]),
@@ -783,19 +813,19 @@ function pageModeVille(mode, v, lot = 1) {
         ["Retirez les objets de valeur et les accessoires amovibles.", "Indiquez si la voiture démarre, et si elle peut avancer pour monter sur le plateau.", "Prévoyez un accès dégagé pour le camion à l’adresse d’enlèvement.", "Gardez les clés et la carte grise à portée de main."],
       ]) },
       { h2: "Déroulement", ol: un(g + "ol", [
-        ["Vous indiquez le trajet et le véhicule : le prix Standard et Express s’affiche aussitôt.", "Vous réservez : une empreinte bancaire est réalisée, rien n’est débité avant la livraison.", `Le transporteur vérifié vient ${Av}, fait l’état des lieux photo, charge et sangle la voiture.`, "À la livraison, état des lieux d’arrivée, puis paiement."],
-        ["Prix immédiat dans l’application, sans inscription.", "Choix de l’offre Standard ou Express, puis réservation avec empreinte bancaire.", "Chargement sur le plateau après un état des lieux photo complet.", "Livraison, vérification contradictoire et paiement après la livraison."],
+        ["Vous indiquez le trajet et le véhicule : l’estimation Standard et Express s’affiche aussitôt.", "Vous envoyez votre demande : les transporteurs vérifiés vous répondent sous 48 h, chacun avec son prix.", `Le transporteur choisi vient ${Av}, fait l’état des lieux avec vous, charge et sangle la voiture.`, "À la livraison, état des lieux d’arrivée, puis règlement direct au transporteur."],
+        ["Estimation immédiate sur cette page, sans inscription.", "Réception des offres sous 48 h, comparaison, puis choix de votre transporteur.", "Chargement sur le plateau après un état des lieux complet, photos à l’appui.", "Livraison, vérification à deux et paiement direct au professionnel."],
       ]) },
     ];
     faq = [
-      { q: `Quel est le prix d’un transport de voiture sur plateau au départ ${Dv} ?`, r: `Pour une citadine en Standard : ${euros(proche.std)} vers ${proche.autre.nom}, ${euros(mil.std)} vers ${mil.autre.nom}, ${euros(loin.std)} vers ${loin.autre.nom}. Le prix exact s’affiche dans l’application.` },
-      { q: `Standard ou Express ${Av} : quelle différence ?`, r: `Le délai d’enlèvement : sous ${L.standardDelai} en Standard, sous ${L.expressDelai} en Express. Vers ${mil.autre.nom}, une citadine coûte ${euros(mil.std)} en Standard et ${euros(mil.exp)} en Express.` },
+      { q: `Quel est le prix d’un transport de voiture sur plateau au départ ${Dv} ?`, r: `Pour une citadine en Standard : ${euros(proche.std)} vers ${proche.autre.nom}, ${euros(mil.std)} vers ${mil.autre.nom}, ${euros(loin.std)} vers ${loin.autre.nom}. Ce sont des estimations : chaque transporteur vous propose ensuite son prix.` },
+      { q: `Standard ou Express ${Av} : quelle différence ?`, r: `Le délai de départ retenu pour l’estimation : sous ${L.standardDelai} en Standard, sous ${L.expressDelai} en Express. Vers ${mil.autre.nom}, une citadine coûte ${euros(mil.std)} en Standard et ${euros(mil.exp)} en Express.` },
       { q: `Une voiture non roulante peut-elle partir ${Dv} ?`, r: `Oui, chargée au treuil : ${euros(proche.nr)} en Standard vers ${proche.autre.nom} pour une citadine non roulante.` },
       { q: `Le plateau est-il plus cher que le convoyage ${Av} ?`, r: `Cela dépend du trajet. Vers ${proche.autre.nom}, comptez ${euros(proche.std)} sur plateau et ${euros(proche.cv)} en convoyage ; vers ${loin.autre.nom}, ${euros(loin.std)} sur plateau et ${euros(loin.cv)} en convoyage.` },
       { q: `Combien de temps dure le trajet ${v.nom} → ${loin.autre.nom} ?`, r: `${nf(loin.r.km)} km, environ ${duree(loin.r.minutes)} de route pour le camion, hors pauses réglementaires.` },
     ];
   }
-  if (missions.length) sections.push({ h2: "Missions récentes", p: [`Transports ${conv ? "en convoyage" : "sur plateau"} organisés par SECOTO et livrés, au départ ou à l’arrivée du département ${v.departement} :`], ul: missions.map(texteMission) });
+  if (missions.length) sections.push({ h2: "Missions récentes", p: [`Transports ${conv ? "en convoyage" : "sur plateau"} trouvés via SECOTO et livrés, au départ ou à l’arrivée du département ${v.departement} :`], ul: missions.map(texteMission) });
   const autre = conv ? "plateau" : "convoyage";
   return {
     famille: "vehicules", lot, cle: g, url: urlModeVille(mode, v), h1, title, description, intro, chiffres, sections, faq,
@@ -806,13 +836,15 @@ function pageModeVille(mode, v, lot = 1) {
         { url: conv ? SERVICES.convoyage.url : SERVICES.plateau.url, nom: conv ? SERVICES.convoyage.nom : SERVICES.plateau.nom },
         { url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` },
       ],
+      Guides: [GUIDES[1], GUIDES[0]],
       [`Par type de véhicule ${Av}`]: Object.keys(VEHICULES).map((k) => ({ url: urlVehiculeVille(k, v), nom: `${VEHICULES[k].titre} ${Av}` })),
     },
     fil: [{ nom: "Villes", url: "/villes/" }, { nom: v.nom, url: urlVille(v) }, { nom: conv ? "Convoyage" : "Plateau", url: urlModeVille(mode, v) }],
     cta: { texte: "Calculer mon prix", slug: `${mode}-${v.slug}` },
+    sim: { depart: v.nom, cat: "citadine", mode, lieux: [lieuSim(v)] },
     renovation: false,
     schema: serviceSchema(h1, Math.min(...L8.map((x) => (conv ? x.cv : x.std))), [v]),
-    source: "Distances : itinéraires OSRM. Prix : barème SECOTO en vigueur.",
+    source: "Distances : itinéraires OSRM. Prix : estimations du barème SECOTO.",
   };
 }
 
@@ -859,6 +891,7 @@ for (const p of pagesTrajets) {
 // ================================================================ SERVICES, RÉGIONS, HUBS
 import { pagesServices, pageAPropos } from "./seo/services.js";
 import { pagesGuides } from "./seo/guides.js";
+import { pagesGuidesPlus } from "./seo/guidesPlus.js";
 import { pagesPros } from "./seo/pros.js";
 
 const toutesPages = [...pagesTrajets, ...pagesVilles, ...pagesVehicules, ...pagesModes];
@@ -873,23 +906,50 @@ function pageRegion(reg) {
   const vsIdf = reg.villes.filter((v) => v.idf && v.slug !== "paris");
   const traj = pagesTrajets.filter((p) => publiees(p) && (reg.villes.some((v) => v.slug === p.a))).slice(0, 24);
   const pop = reg.villes.reduce((s, v) => s + v.population, 0);
+  const ligne = (a, b) => {
+    const rt = route(a.slug, b.slug); if (!rt) return null;
+    return { trajet: `${a.nom} → ${b.nom}`, url: TRAJETS_INDEX.has(`${a.slug}|${b.slug}`) ? urlTrajet(a, b) : null, km: `${nf(rt.km)} km`,
+      c1: euros(tarif("citadine", rt.km, true, a, b).standard), c2: euros(tarif("moto", rt.km, true, a, b).standard), c3: euros(convoyage("voiture", rt.km)) };
+  };
+  const lignesPrix = (reg.nom === "Île-de-France"
+    ? ["lyon", "marseille", "lille", "bordeaux", "nantes", "strasbourg"].map((s) => ligne(paris, ville[s]))
+    : vs.map((v) => ligne(v, paris))).filter(Boolean);
+  const deps = [...new Set(reg.villes.map((v) => v.departement))];
+  const zoneBien = deps.filter((d) => V.grandes_zones.includes(d));
+  const misReg = MISSIONS.filter((m) => deps.includes(m.depDe) || deps.includes(m.depVers)).slice(0, 4);
+  const centre = (x) => ({ lat: x.villes.reduce((s, v) => s + v.lat, 0) / x.villes.length, lng: x.villes.reduce((s, v) => s + v.lng, 0) / x.villes.length });
+  const voisinsReg = regions.filter((x) => x !== reg).map((x) => ({ ...x, dist: volOiseau(centre(reg), centre(x)) })).sort((p, q) => p.dist - q.dist).slice(0, 4);
   return {
     famille: "hubs", lot: 1, cle: `region-${reg.slug}`, url: urlRegion(reg.slug),
     title: borne(60, `Transport de véhicule ${enRegion(reg.nom)} : villes et trajets | SECOTO`, `Transport de véhicule ${enRegion(reg.nom)} | SECOTO`, `Transport véhicule ${enRegion(reg.nom)} | SECOTO`),
-    description: borne(155, `Transport de voiture, moto ou utilitaire ${enRegion(reg.nom)} : ${liste(reg.villes.slice(0, 4).map((v) => v.nom))}… Prix immédiat, transporteurs vérifiés, paiement à la livraison.`,
-      `Voiture, moto ou utilitaire ${enRegion(reg.nom)} : ${liste(reg.villes.slice(0, 3).map((v) => v.nom))}… Prix immédiat, paiement à la livraison.`),
+    description: borne(155, `Transport de voiture, moto ou utilitaire ${enRegion(reg.nom)} : ${liste(reg.villes.slice(0, 4).map((v) => v.nom))}… Transporteurs vérifiés, devis gratuits sous 48 h.`,
+      `Voiture, moto ou utilitaire ${enRegion(reg.nom)} : ${liste(reg.villes.slice(0, 3).map((v) => v.nom))}… Devis gratuits sous 48 h.`),
     h1: `Transport de véhicule ${enRegion(reg.nom)}`,
     intro: [
-      `SECOTO organise le transport de véhicules au départ et à l’arrivée de ${reg.villes.length} villes ${enRegion(reg.nom)} présentées sur ce site, qui totalisent ${nf(pop)} habitants (INSEE). Pour toute autre commune de la région, le prix se calcule de la même façon dans l’application.`,
+      `Voiture, moto, utilitaire ou véhicule en panne : des transporteurs professionnels indépendants et vérifiés répondent aux demandes ${enRegion(reg.nom)}, au départ comme à l’arrivée. Vous obtenez une estimation tout de suite, puis leurs prix sous 48 h, gratuitement.`,
+      `Cette page réunit ${reg.villes.length > 1 ? `les ${reg.villes.length} villes que nous présentons` : "la ville que nous présentons"} dans la région, soit ${nf(pop)} habitants (INSEE), et les principaux trajets. Votre commune n’y figure pas ? Le simulateur accepte n’importe quelle adresse de France métropolitaine.`,
     ],
-    chiffres: [{ v: `${reg.villes.length}`, l: "villes présentées" }, { v: `${traj.length}`, l: "trajets détaillés" }, { v: "0 €", l: "à la réservation" }],
+    chiffres: [{ v: `${reg.villes.length}`, l: reg.villes.length > 1 ? "villes présentées" : "ville présentée" }, { v: `${traj.length}`, l: "trajets détaillés" }, { v: "sous 48 h", l: "vos devis gratuits" }, { v: "direct", l: "paiement au transporteur" }],
     sections: [
+      { h2: `Estimations au départ ${reg.nom === "Île-de-France" ? "de Paris" : "des villes de la région"}`, p: [reg.nom === "Île-de-France"
+        ? "Une citadine roulante sur plateau, avec un départ souple, de Paris vers six grandes villes :"
+        : "Une citadine roulante sur plateau, avec un départ souple, ou conduite par un chauffeur, vers Paris :"],
+        tableauExemples: lignesPrix, colonnes: ["Plateau, citadine", "Moto", "Convoyage"] },
       { h2: "Villes", liensListe: vs.map((v) => ({ url: urlVille(v), nom: `Transport de véhicule ${aVille(v.nom)}` })) },
       ...(vsIdf.length ? [{ h2: "Autres villes d’Île-de-France", liensListe: vsIdf.map((v) => ({ url: urlVille(v), nom: v.nom })) }] : []),
       ...(traj.length ? [{ h2: "Trajets au départ de la région", liensListe: traj.map((p) => ({ url: p.url, nom: `${ville[p.a].nom} → ${ville[p.b].nom}` })) }] : []),
+      { h2: "Sur plateau ou par chauffeur", p: [
+        `${zoneBien.length ? `${zoneBien.length > 1 ? `Les départements ${liste(zoneBien)} font` : `Le département ${zoneBien[0]} fait`} partie des zones bien desservies par les transporteurs, ce qui aide à obtenir plusieurs offres.` : "La région compte moins de transporteurs réguliers que les grands axes : une date souple aide à obtenir plusieurs offres."} Le plateau convient à tous les véhicules, roulants ou non ; le convoyage suppose une voiture ou un utilitaire en règle et assuré.`,
+      ], liensListe: vs.slice(0, 6).flatMap((v) => [{ url: urlModeVille("plateau", v), nom: `Plateau ${aVille(v.nom)}` }, { url: urlModeVille("convoyage", v), nom: `Convoyage ${aVille(v.nom)}` }]) },
+      { h2: "Par type de véhicule", liensListe: vs.slice(0, 4).flatMap((v) => Object.keys(VEHICULES).map((k) => ({ url: urlVehiculeVille(k, v), nom: `${VEHICULES[k].titre} ${aVille(v.nom)}` }))) },
+      ...(misReg.length ? [{ h2: "Missions récentes dans la région", p: ["Transports trouvés via SECOTO et réellement livrés :"], ul: misReg.map(texteMission) }] : []),
     ],
-    faq: [],
-    liens: { Services: Object.values(SERVICES).map((s) => ({ url: s.url, nom: s.nom })), Navigation: [{ url: "/villes/", nom: "Toutes les villes" }, { url: "/trajets/", nom: "Tous les trajets" }] },
+    faq: [
+      { q: `Combien coûte le transport d’une voiture ${enRegion(reg.nom)} ?`, r: `Cela dépend surtout de la distance. Exemple : ${lignesPrix[0].trajet} (${lignesPrix[0].km}) est estimé à ${lignesPrix[0].c1} pour une citadine sur plateau. Chaque transporteur vous propose ensuite son propre prix.` },
+      { q: `Desservez-vous toutes les communes ${enRegion(reg.nom)} ?`, r: "Toute adresse de France métropolitaine peut faire l’objet d’une demande. Ce sont les transporteurs qui décident de répondre, selon leurs tournées et leur matériel." },
+    ],
+    liens: { Services: Object.values(SERVICES).map((s) => ({ url: s.url, nom: s.nom })), Guides: GUIDES, "Régions voisines": voisinsReg.map((x) => ({ url: urlRegion(x.slug), nom: nomRegion(x.nom) })), Navigation: [{ url: "/villes/", nom: "Toutes les villes" }, { url: "/trajets/", nom: "Tous les trajets" }] },
+    sim: vs.length ? { depart: vs[0].nom, cat: "citadine", mode: "plateau", lieux: [lieuSim(vs[0])] } : {},
     fil: [{ nom: "Villes", url: "/villes/" }, { nom: nomRegion(reg.nom), url: urlRegion(reg.slug) }],
     cta: { texte: "Calculer mon prix", slug: `region-${reg.slug}` },
     renovation: reg.nom === "Île-de-France",
@@ -907,36 +967,67 @@ const hubTrajets = {
   title: "Trajets : distances et prix du transport | SECOTO",
   description: `${pubTrajets.length} trajets détaillés entre les grandes villes françaises : distance réelle, durée, prix du transport sur plateau et en convoyage.`,
   h1: "Tous les trajets",
-  intro: ["Chaque page donne la distance routière réelle, la durée de conduite, l’itinéraire et le prix du barème SECOTO pour une voiture, une moto ou un utilitaire. Votre trajet n’y figure pas ? Le prix se calcule pour n’importe quelle adresse dans l’application."],
-  chiffres: [{ v: `${pubTrajets.length}`, l: "trajets détaillés" }],
+  intro: ["Chaque page donne la distance routière réelle, la durée de conduite, l’itinéraire et une estimation de prix pour une voiture, une moto ou un utilitaire. Votre trajet n’y figure pas ? L’estimation se calcule pour n’importe quelle ville de France, ici même."],
+  chiffres: [{ v: `${pubTrajets.length}`, l: "trajets détaillés" }, { v: "sous 48 h", l: "vos devis gratuits" }],
   sections: GRANDES.map((v) => ({ h2: `Au départ ${deVille(v.nom)}`, liensListe: pubTrajets.filter((p) => p.a === v.slug).map((p) => ({ url: p.url, nom: `${v.nom} → ${ville[p.b].nom}` })) })).filter((s) => s.liensListe.length),
-  faq: [], liens: { Navigation: [{ url: "/villes/", nom: "Toutes les villes" }, { url: "/services/", nom: "Services" }, { url: "/", nom: "Accueil" }] },
-  fil: [{ nom: "Trajets", url: "/trajets/" }], cta: { texte: "Calculer mon prix", slug: "hub-trajets" }, renovation: false,
+  faq: [], liens: { Guides: [GUIDES[0], GUIDES[1], GUIDE_MOTO], Navigation: [{ url: "/villes/", nom: "Toutes les villes" }, { url: "/services/", nom: "Services" }, { url: "/", nom: "Accueil" }] },
+  fil: [{ nom: "Trajets", url: "/trajets/" }], cta: { texte: "Calculer mon prix", slug: "hub-trajets" }, sim: {}, renovation: false,
 };
 const hubVilles = {
   famille: "hubs", lot: 1, cle: "hub-villes", url: "/villes/", hub: true,
   title: "Villes desservies : transport de véhicule | SECOTO",
   description: "Transport de voiture, moto, utilitaire et véhicule non roulant dans les grandes villes françaises et en Île-de-France, par région.",
   h1: "Villes et régions",
-  intro: ["SECOTO organise des transports dans toute la France métropolitaine. Voici les villes présentées en détail, classées par région."],
+  intro: ["SECOTO vous met en relation avec des transporteurs vérifiés dans toute la France métropolitaine. Voici les villes présentées en détail, classées par région."],
   chiffres: [{ v: `${VILLES.length}`, l: "villes" }, { v: `${regions.length}`, l: "régions" }],
   sections: regions.map((reg) => ({ h2: nomRegion(reg.nom), liensListe: [{ url: urlRegion(reg.slug), nom: `Toute la région ${nomRegion(reg.nom)}` }, ...reg.villes.map((v) => ({ url: urlVille(v), nom: v.nom }))] })),
-  faq: [], liens: { Navigation: [{ url: "/trajets/", nom: "Tous les trajets" }, { url: "/services/", nom: "Services" }, { url: "/", nom: "Accueil" }] },
-  fil: [{ nom: "Villes", url: "/villes/" }], cta: { texte: "Calculer mon prix", slug: "hub-villes" }, renovation: false,
+  faq: [], liens: { Guides: [GUIDES[0], GUIDES[1], GUIDE_MOTO], Navigation: [{ url: "/trajets/", nom: "Tous les trajets" }, { url: "/services/", nom: "Services" }, { url: "/", nom: "Accueil" }] },
+  fil: [{ nom: "Villes", url: "/villes/" }], cta: { texte: "Calculer mon prix", slug: "hub-villes" }, sim: {}, renovation: false,
 };
 const hubServices = {
   famille: "hubs", lot: 1, cle: "hub-services", url: "/services/", hub: true,
   title: "Services : plateau, convoyage, porte-voitures | SECOTO",
   description: "Transport sur plateau, porte-voitures, convoyage par chauffeur et véhicule accidenté : comment ça marche, pour quels véhicules, à quel prix.",
   h1: "Nos services",
-  intro: ["Quatre façons de faire transporter un véhicule, selon son état, sa valeur et votre délai. Dans tous les cas, SECOTO organise la mise en relation et un transporteur professionnel indépendant et vérifié exécute le transport."],
+  intro: ["Quatre façons de faire transporter un véhicule, selon son état, sa valeur et votre délai. Dans tous les cas, SECOTO organise la mise en relation : plusieurs transporteurs professionnels indépendants et vérifiés peuvent vous proposer leur prix, et celui que vous choisissez exécute le transport."],
   chiffres: [{ v: L.convoyageMin, l: "convoyage, minimum" }, { v: L.plateauMin, l: "plateau, à partir de" }],
-  sections: [{ h2: "Services", liensListe: services.map((s) => ({ url: s.url, nom: s.h1 })) }],
-  faq: [], liens: { Navigation: [{ url: "/villes/", nom: "Villes" }, { url: "/trajets/", nom: "Trajets" }, { url: "/a-propos/", nom: "À propos" }] },
-  fil: [{ nom: "Services", url: "/services/" }], cta: { texte: "Calculer mon prix", slug: "hub-services" }, renovation: false,
+  sections: [
+    { h2: "Quel service pour votre véhicule ?", ul: [
+      "Il ne roule pas, n’est pas assuré ou n’a plus de contrôle technique : transport sur plateau.",
+      "Il est accidenté, sans clé ou bloqué en fourrière : plateau équipé d’un treuil, voyez la page véhicule accidenté.",
+      "Il roule, il est en règle, et vous voulez une remise en main propre : convoyage par chauffeur.",
+      "Vous n’êtes pas pressé et le trajet suit un grand axe : le groupage en porte-voitures peut faire baisser le prix.",
+      "C’est une moto ou un scooter : sur plateau, sanglé, sans kilomètre au compteur.",
+    ] },
+    { h2: "Nos services en détail", liensListe: services.map((s) => ({ url: s.url, nom: s.h1 })) },
+    { h2: "Repères de prix", p: ["Estimations pour une citadine et une moto, sur plateau, et pour une voiture en convoyage :"],
+      tableauExemples: [["paris", "lyon"], ["paris", "bordeaux"], ["lyon", "marseille"], ["lille", "strasbourg"], ["nantes", "rennes"]].map(([x, y]) => {
+        const a = ville[x], b = ville[y], rt = route(x, y);
+        return { trajet: `${a.nom} → ${b.nom}`, url: TRAJETS_INDEX.has(`${x}|${y}`) ? urlTrajet(a, b) : null, km: `${nf(rt.km)} km`, c1: euros(tarif("citadine", rt.km, true, a, b).standard), c2: euros(tarif("moto", rt.km, true, a, b).standard), c3: euros(convoyage("voiture", rt.km)) };
+      }), colonnes: ["Citadine", "Moto", "Convoyage"] },
+    { h2: "Comment ça se passe", ol: [
+      "Vous indiquez le trajet et le véhicule : l’estimation s’affiche aussitôt.",
+      "Vous laissez votre mobile et votre e-mail pour recevoir les offres.",
+      "Les transporteurs vérifiés vous répondent sous 48 h, chacun avec son prix.",
+      "Vous choisissez, puis vous réglez directement le transporteur.",
+    ] },
+  ],
+  faq: [], liens: { Guides: [GUIDES[0], GUIDES[1], GUIDE_MOTO], Navigation: [{ url: "/villes/", nom: "Villes" }, { url: "/trajets/", nom: "Trajets" }, { url: "/a-propos/", nom: "À propos" }] },
+  fil: [{ nom: "Services", url: "/services/" }], cta: { texte: "Calculer mon prix", slug: "hub-services" }, sim: {}, renovation: false,
 };
 
 const guides = pagesGuides({ euros, nf, duree, route, ville, tarif, convoyage, L, V, T, urlTrajet, TRAJETS_INDEX });
+const guidesPlus = pagesGuidesPlus({ euros, nf, duree, route, ville, tarif, convoyage, L, V, urlTrajet, TRAJETS_INDEX });
+const hubGuides = guides.find((p) => p.cle === "hub-guides");
+hubGuides.sections = [
+  { h2: "Comprendre les prix", p: ["Combien coûte un transport, pourquoi le tarif au kilomètre baisse avec la distance, et ce qui distingue deux devis : ces guides donnent des chiffres sur de vrais trajets."], liensListe: [GUIDES[0], GUIDE_MOTO, GUIDES[1]] },
+  { h2: "Acheter, préparer, réceptionner", p: ["Un véhicule trouvé à l’autre bout de la France, un état des lieux à faire dans les règles : les étapes dans l’ordre, avec les vérifications à ne pas oublier."], liensListe: [GUIDES[2], GUIDES[3]] },
+  { h2: "Par service", p: ["Pour aller plus loin sur chaque façon de transporter un véhicule."], liensListe: Object.values(SERVICES).map((s) => ({ url: s.url, nom: s.nom })) },
+];
+guides.push(...guidesPlus);
+// Le simulateur est dans la page, sauf pour les professionnels (compte pro).
+for (const p of [...services, ...guides]) p.sim = { cat: p.cle === "guide-prix-moto" ? "moto" : "citadine", mode: p.cle === "service-convoyage" ? "convoyage" : "plateau", nonRoulant: /accidente/.test(p.url) };
+for (const p of services) p.liens.Guides = [GUIDES[0], GUIDES[1], GUIDES[3]];
 const pros = pagesPros({ euros, L, V });
 hubServices.liens.Navigation.push({ url: "/guides/", nom: "Guides et prix" }, { url: "/professionnels/", nom: "Professionnels" });
 const toutes = [...toutesPages, ...services, ...pagesRegions, hubTrajets, hubVilles, hubServices, aPropos, ...guides, ...pros]

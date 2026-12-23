@@ -736,6 +736,20 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .seo-maillage{margin-top:2.5rem;}
 .seo-note{margin-top:2rem;font-size:.78rem;color:var(--txt3);}
 .seo .seo-section{padding:0;}
+/* Simulateur dans les pages SEO : il garde son apparence de l'accueil. */
+.seo-sim{max-width:600px;margin:1.6rem auto 2rem;line-height:1.5;}
+.seo .seo-sim .sim-title{font-size:1.7rem;letter-spacing:.04em;color:var(--txt);margin:0;line-height:1;}
+.seo .seo-sim p,.seo .seo-sim ul{margin-bottom:0;font-size:inherit;}
+.seo .seo-sim ul,.seo .seo-sim li{padding-left:0;margin-bottom:0;}
+.seo .seo-sim .sim-offres li{padding:.5rem .7rem;font-size:.82rem;}
+.seo .seo-sim .sim-sub,.seo .seo-sim .sim-call{font-size:.82rem;}
+.seo .seo-sim .sim-err,.seo .seo-sim .sim-hint{font-size:.76rem;}
+.seo .seo-sim .sim-hint{margin-top:.4rem;}
+.seo .seo-sim .sim-next{font-size:.78rem;}
+.seo .seo-sim .sim-legal{font-size:.7rem;}
+.seo .seo-sim .sim-merci{font-size:.95rem;}
+.seo .seo-sim .sim-fallback p{font-size:.86rem;}
+.seo .seo-sim .btn,.seo-cta-bas .btn{color:#fff;}
 /* Fil d'Ariane : il est dans un <nav>, que le menu mobile masquait. */
 nav.fil a:not(.btn-nav){display:inline !important;font-size:.82rem;letter-spacing:0;color:var(--txt2) !important;}
 nav.fil a:not(.btn-nav)::after{display:none;}

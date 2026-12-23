@@ -37,7 +37,7 @@ for (const f of await fichiers(RACINE)) {
   const url = urlDe(f);
   const seo = $("article.seo").length > 0;
   const zone = seo ? $("article.seo").clone() : $("main").clone();
-  zone.find(".seo-maillage, .seo-note, .fil, script, style").remove();
+  zone.find(".seo-sim, .seo-maillage, .seo-note, .fil, script, style").remove();
   const texte = zone.text().replace(/\s+/g, " ").trim();
   const liensInternes = new Set();
   $("main a[href^='/']").each((_, a) => { const h = $(a).attr("href").split("#")[0]; if (h !== url) liensInternes.add(h); });

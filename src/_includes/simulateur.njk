@@ -12,6 +12,19 @@
       <p class="sim-sub">Sans inscription · estimation affichée tout de suite</p>
     </div>
 
+    {#- Véhicule en 3D (assets/js/apercu-3d.js) : décoratif, retiré si le navigateur ne peut pas l'afficher. -#}
+    <div class="sim-3d" id="sim-3d" data-src="/assets/js/vehicules-3d.js?v={{ build.version }}" aria-hidden="true"{% if preCat == "caravane" %} hidden{% endif %}>
+      <canvas></canvas>
+      <div class="v3-message" hidden>
+        <span class="v3-coche"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" /><path d="M19 33.5l9 9 17-19" /></svg></span>
+        <div>
+          <p class="v3-titre">{% for mot in ["Demande", "envoyée"] %}<span>{% for l in mot %}<b>{{ l }}</b>{% endfor %}</span>{% endfor %}</p>
+          <i class="v3-trait"></i>
+        </div>
+      </div>
+    </div>
+    <script nomodule>document.getElementById("sim-3d").hidden = true;</script>
+
     <div class="sim-row">
       <div class="sim-field">
         <label for="sim-from">Départ</label>

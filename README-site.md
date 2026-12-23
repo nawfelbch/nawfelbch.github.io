@@ -19,3 +19,9 @@ Provenance des visiteurs (`src/assets/js/site.js`, 07/12/2026) : Google sans pub
 - **Page `/professionnels/` (Navette Pro)** : prix client pro lus dans `bareme.json` → `v3.navette_pro` (migration 146 de l'app), exemples calculés au build par `src/_data/navette.js` (affichés seulement si la Navette est moins chère que le Standard). Sans ce bloc, la page reste valide, sans prix.
 - **Simulateur pro** `src/assets/js/pro.js` : SIREN = 9 chiffres (espaces, points, tirets acceptés), aucun autre contrôle, ni envoyé ni enregistré ; France + grandes villes de Belgique et d'Allemagne ; même règle d'axe que l'app (`tarif.js` : `axeNavette`, `prixNavette`). Bouton → app `?compte=pro` (inscription pro directe).
 - **Accueil** : sélecteur « Particulier | Professionnel · Tarif dédié » en tête du hero, lien « Professionnels » dans le menu, carte tarifs « Navette Pro ». **Aucun prix pro sur l'accueil** (anti-friction : les particuliers gardent le parcours classique).
+
+## Véhicules 3D du simulateur
+
+- `src/assets/js/apercu-3d.js` : affiche le véhicule en 3D dans le simulateur (il suit le « Type de véhicule »), puis joue le départ avec « Demande envoyée » quand `#sim-merci` s'affiche. Décoratif : sans WebGL 2, en économie de données ou si le chargement échoue, le bloc disparaît.
+- `src/assets/js/vehicules-3d.js` : dessin 3D, **fichier généré**, ne pas le modifier ici. Il vient du dépôt de l'app (`src/3d/`) : `cd demos/vehicules-3d && npm run site`, puis copier `dist/vehicules-3d.js`. Chargé à part, après la page (environ 170 Ko compressés).
+- Caravane : pas de modèle, donc pas de 3D.

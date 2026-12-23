@@ -176,6 +176,11 @@ nav a:not(.btn-nav):hover::after{right:0;}
 .offres-titre .acc{color:#f5620f;}
 .offres-note{max-width:60rem;margin:1.2rem auto 0;text-align:center;}
 .sim-alt{color:var(--txt3);font-size:.8rem;line-height:1.45;}
+.sim-envoi{display:flex;flex-direction:column;gap:.7rem;text-align:left;margin-top:.4rem;}
+.sim-envoi .sim-book{width:100%;border:none;cursor:pointer;}
+.sim-envoi .sim-book:disabled{opacity:.75;cursor:progress;}
+.sim-envoi .sim-legal{text-align:center;margin:0;}
+.sim-merci{padding:1rem;border-radius:10px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.1);color:var(--txt);font-size:.95rem;line-height:1.5;}
 .sim-next{color:var(--txt2);font-size:.78rem;}
 .sim-legal{color:var(--txt3);font-size:.7rem;line-height:1.5;}
 .sim-fallback{display:flex;flex-direction:column;gap:.55rem;text-align:center;padding:.9rem;border-radius:10px;border:1px solid rgba(245,98,15,.35);background:rgba(245,98,15,.07);}

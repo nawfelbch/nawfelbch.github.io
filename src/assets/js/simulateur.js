@@ -213,6 +213,59 @@
     fb.hidden = false;
   }
 
+  /* ── Envoi aux transporteurs vérifiés, sans quitter le site ── */
+  const fModele = $('sim-modele'), fJour = $('sim-jour'), fContact = $('sim-contact');
+  const envoyer = $('sim-book'), envoiErr = $('sim-envoi-err'), merci = $('sim-merci');
+  let trajetVu = null, cle = null, cleDe = '';
+  const jourLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  fJour.min = jourLocal();
+  function resetEnvoi() {
+    $('sim-envoi').hidden = false; merci.hidden = true; envoiErr.textContent = '';
+  }
+  function contactOk(v) {
+    if (v.includes('@')) return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v);
+    return /^\+?\d{9,15}$/.test(v.replace(/[\s.\-()]/g, ''));
+  }
+  async function envoyerDemande() {
+    if (!trajetVu || envoyer.disabled) return;
+    const modele = fModele.value.replace(/[<>\r\n]/g, ' ').trim(), contact = fContact.value.trim();
+    setErr(fModele, modele.length < 2 ? 'Indiquez la marque et le modèle.' : '');
+    setErr(fJour, !fJour.value ? 'Choisissez une date.' : fJour.value < jourLocal() ? 'Cette date est passée.' : '');
+    setErr(fContact, contactOk(contact) ? '' : 'Indiquez un mobile ou un e-mail valide.');
+    envoiErr.textContent = '';
+    const faux = [fModele, fJour, fContact].find(f => f.getAttribute('aria-invalid'));
+    if (faux) { faux.focus(); return; }
+    const lieu = (champ, ville) => (champ.value.replace(/[<>\r\n]/g, ' ').trim() || ville.n).slice(0, 100);
+    const demande = {
+      depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
+      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, contact
+    };
+    // Même demande renvoyée (réseau coupé) : même clé, donc jamais de doublon.
+    const empreinte = JSON.stringify(demande);
+    if (empreinte !== cleDe) { cle = window.crypto && crypto.randomUUID ? crypto.randomUUID() : null; cleDe = empreinte; }
+    const libelle = envoyer.textContent;
+    envoyer.disabled = true; envoyer.textContent = 'Envoi en cours…';
+    try {
+      if (!cle) throw new Error('navigateur ancien');
+      const r = await fetch(APP_URL + '.netlify/functions/devis-vitrine', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle, ...demande })
+      });
+      if (r.status === 429) { envoiErr.textContent = 'Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.'; return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      merci.textContent = '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par ' + (contact.includes('@') ? 'e-mail (pensez aux indésirables)' : 'SMS') + ' sous 48 h.';
+      $('sim-envoi').hidden = true; merci.hidden = false;
+      merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) {
+      envoiErr.textContent = 'L’envoi n’a pas abouti. Réessayez, ou ';
+      const l = document.createElement('a'); l.href = trajetVu.url; l.textContent = 'continuez dans l’application'; envoiErr.append(l, '.');
+    } finally { envoyer.disabled = false; envoyer.textContent = libelle; }
+  }
+  envoyer.addEventListener('click', envoyerDemande);
+  [[fModele, () => fJour.focus()], [fJour, () => fContact.focus()], [fContact, envoyerDemande]].forEach(([f, suite]) => {
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); suite(); } });
+    f.addEventListener('input', () => setErr(f, ''));
+  });
+
   let seq = 0;
   async function compute(fromSubmit) {
     const mySeq = ++seq;
@@ -309,11 +362,12 @@
 
     // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
     const url = lienApp({ service: mode, from: a.n, to: b.n, gabarit: cat, roulant: rolling ? '1' : '0' });
-    $('sim-book').href = url;
-    $('sim-book').textContent = 'Recevoir mes devis (estimation ' + eur(price) + ')';
+    // La demande part d'ici, sans quitter le site. « url » reste le secours.
+    trajetVu = { de: a, vers: b, cat, rolling, mode, url };
+    resetEnvoi();
 
     go.hidden = true; res.hidden = false;
-    publish({ price, url, label: 'Recevoir mes devis (estimation ' + eur(price) + ')' });
+    publish({ price, url: '#sim-envoi', label: 'Recevoir mes devis (estimation ' + eur(price) + ')' });
 
     if (fromSubmit || !shown) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

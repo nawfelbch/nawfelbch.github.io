@@ -358,7 +358,7 @@
         return;
       }
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      reussi('✓ Demande envoyée aux transporteurs vérifiés : vous recevez leurs devis par ' + (g('f-email') ? 'e-mail' : 'SMS') + ' sous 24 h.');
+      reussi('✓ Demande envoyée aux transporteurs vérifiés : vous recevez leurs devis par ' + (g('f-email') ? 'e-mail' : 'SMS') + ' sous 48 h.');
     }).catch(() => ancien().catch(() => {
       dire('L’envoi n’a pas abouti. Réessayez ou écrivez au SAV via la rubrique SAV.', true);
       if (btn) { btn.disabled = false; btn.textContent = libelle; }

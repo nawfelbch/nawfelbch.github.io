@@ -191,7 +191,7 @@ function deroulement(graine, a, b, decal = 0) {
   const variante = (hash(graine) + decal) % 3;
   if (variante === 0) return [
     `Vous saisissez l’adresse de départ ${aVille(a.nom).replace(/^à /, "à ")}, l’adresse d’arrivée et le type de véhicule : le prix s’affiche aussitôt, sans inscription.`,
-    "Vous laissez votre e-mail ou votre téléphone, sans compte. La demande part aux transporteurs vérifiés compatibles, qui vous envoient leur prix sous 24 h.",
+    "Vous laissez votre e-mail ou votre téléphone, sans compte. La demande part aux transporteurs vérifiés compatibles, qui vous envoient leur prix sous 48 h.",
     "Le transporteur qui accepte la mission vous contacte, réalise un état des lieux photo au chargement, puis charge le véhicule sur son plateau ou prend le volant en convoyage.",
     `À l’arrivée ${aVille(b.nom).replace(/^à /, "à ")}, un second état des lieux photo est fait avec vous ; vous réglez seulement à ce moment-là.`,
   ];
@@ -424,7 +424,7 @@ function pageVille(v, lot) {
     `${v.nom}, ${statut} (${v.departement}), compte ${nf(v.population)} habitants (${cps}). SECOTO y organise le transport de voitures, motos, utilitaires et véhicules non roulants, au départ comme à l’arrivée, avec des transporteurs professionnels indépendants et vérifiés.`,
     un(g, [
       `Le prix de chaque transport s’affiche immédiatement dans l’application, pour vos adresses exactes. Vous réservez sans rien payer : le règlement se fait à la livraison.`,
-      `Indiquez votre trajet, votre véhicule et s’il roule : le prix tombe en quelques secondes. Les transporteurs vérifiés vous envoient ensuite leur prix sous 24 h.`,
+      `Indiquez votre trajet, votre véhicule et s’il roule : le prix tombe en quelques secondes. Les transporteurs vérifiés vous envoient ensuite leur prix sous 48 h.`,
     ]),
   ];
   const sections = [];

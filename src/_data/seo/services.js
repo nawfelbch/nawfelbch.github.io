@@ -56,7 +56,7 @@ export function pagesServices(ctx) {
       ] },
       { h2: "Comment se passe un transport sur plateau", ol: [
         "Vous indiquez le trajet, le gabarit du véhicule et s’il roule : le prix s’affiche immédiatement.",
-        "Vous envoyez votre demande, sans compte : les transporteurs vérifiés compatibles vous répondent avec leur prix sous 24 h.",
+        "Vous envoyez votre demande, sans compte : les transporteurs vérifiés compatibles vous répondent avec leur prix sous 48 h.",
         "Le transporteur fait l’état des lieux photo au chargement, sangle le véhicule et prend la route.",
         "À l’arrivée, second état des lieux, remise des clés et règlement direct au transporteur choisi.",
       ] },
@@ -144,7 +144,7 @@ export function pagesServices(ctx) {
     faq: [
       { q: "Le carburant est-il à ma charge ?", r: "Non : carburant et péages sont compris dans le prix du convoyage." },
       { q: "Le convoyeur peut-il récupérer le véhicule chez un vendeur ?", r: "Oui : indiquez l’adresse du vendeur comme adresse de départ et le nom de la personne présente sur place. L’état des lieux photo est fait avec elle au départ, puis avec vous à l’arrivée." },
-      { q: "Que se passe-t-il si aucun convoyeur n’est disponible ?", r: "La demande reste ouverte aux convoyeurs vérifiés pendant 24 h. Sans offre, vous ne payez rien et vous pouvez relancer une demande." },
+      { q: "Que se passe-t-il si aucun convoyeur n’est disponible ?", r: "La demande reste ouverte aux convoyeurs vérifiés pendant 48 h. Sans offre, vous ne payez rien et vous pouvez relancer une demande." },
       { q: "Peut-on convoyer un utilitaire ?", r: "Oui, s’il est roulant et assuré, au tarif utilitaire. Au-delà de 3,5 t, le transport se fait sur devis." },
       { q: "Le convoyage est-il possible pour une moto ?", r: "Oui pour une moto roulante et assurée, mais le plateau reste la solution la plus courante pour les deux-roues." },
       { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },

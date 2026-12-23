@@ -214,7 +214,7 @@
   }
 
   /* ── Envoi aux transporteurs vérifiés, sans quitter le site ── */
-  const fModele = $('sim-modele'), fJour = $('sim-jour'), fContact = $('sim-contact');
+  const fModele = $('sim-modele'), fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email');
   const envoyer = $('sim-book'), envoiErr = $('sim-envoi-err'), merci = $('sim-merci');
   let trajetVu = null, cle = null, cleDe = '';
   const jourLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -222,23 +222,24 @@
   function resetEnvoi() {
     $('sim-envoi').hidden = false; merci.hidden = true; envoiErr.textContent = '';
   }
-  function contactOk(v) {
-    if (v.includes('@')) return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v);
-    return /^\+?\d{9,15}$/.test(v.replace(/[\s.\-()]/g, ''));
-  }
+  const emailOk = v => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v);
+  const telOk = v => /^(0[1-9]\d{8}|0033[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(v.replace(/[\s.\-()/]/g, ''));
   async function envoyerDemande() {
     if (!trajetVu || envoyer.disabled) return;
-    const modele = fModele.value.replace(/[<>\r\n]/g, ' ').trim(), contact = fContact.value.trim();
+    const modele = fModele.value.replace(/[<>\r\n]/g, ' ').trim(), tel = fTel.value.trim(), email = fEmail.value.trim();
     setErr(fModele, modele.length < 2 ? 'Indiquez la marque et le modèle.' : '');
     setErr(fJour, !fJour.value ? 'Choisissez une date.' : fJour.value < jourLocal() ? 'Cette date est passée.' : '');
-    setErr(fContact, contactOk(contact) ? '' : 'Indiquez un mobile ou un e-mail valide.');
+    setErr(fTel, telOk(tel) ? '' : 'Vérifiez le numéro (exemple : 06 12 34 56 78).');
+    setErr(fEmail, emailOk(email) ? '' : 'Vérifiez l’adresse e-mail.');
     envoiErr.textContent = '';
-    const faux = [fModele, fJour, fContact].find(f => f.getAttribute('aria-invalid'));
+    const faux = [fModele, fJour, fTel, fEmail].find(f => f.getAttribute('aria-invalid'));
     if (faux) { faux.focus(); return; }
     const lieu = (champ, ville) => (champ.value.replace(/[<>\r\n]/g, ' ').trim() || ville.n).slice(0, 100);
     const demande = {
       depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
-      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, contact
+      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, tel, email, contact: email,
+      // Position des villes : départage seulement les communes du même nom.
+      geo: { de: [trajetVu.de.la, trajetVu.de.lo], vers: [trajetVu.vers.la, trajetVu.vers.lo] }
     };
     // Même demande renvoyée (réseau coupé) : même clé, donc jamais de doublon.
     const empreinte = JSON.stringify(demande);
@@ -252,7 +253,7 @@
       });
       if (r.status === 429) { envoiErr.textContent = 'Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.'; return; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      merci.textContent = '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par ' + (contact.includes('@') ? 'e-mail (pensez aux indésirables)' : 'SMS') + ' sous 48 h.';
+      merci.textContent = '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).';
       $('sim-envoi').hidden = true; merci.hidden = false;
       merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (e) {
@@ -261,7 +262,7 @@
     } finally { envoyer.disabled = false; envoyer.textContent = libelle; }
   }
   envoyer.addEventListener('click', envoyerDemande);
-  [[fModele, () => fJour.focus()], [fJour, () => fContact.focus()], [fContact, envoyerDemande]].forEach(([f, suite]) => {
+  [[fModele, () => fJour.focus()], [fJour, () => fTel.focus()], [fTel, () => fEmail.focus()], [fEmail, envoyerDemande]].forEach(([f, suite]) => {
     f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); suite(); } });
     f.addEventListener('input', () => setErr(f, ''));
   });

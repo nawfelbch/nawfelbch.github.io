@@ -43,7 +43,7 @@ export default [
   },
   {
     q: "Combien de temps pour trouver un transporteur ?",
-    r: "Une estimation s’affiche immédiatement. Votre demande part aussitôt aux transporteurs vérifiés compatibles, qui ont jusqu’à 24 h pour vous envoyer leur prix. Vous choisissez librement, sans engagement.",
+    r: "Une estimation s’affiche immédiatement. Votre demande part aussitôt aux transporteurs vérifiés compatibles, qui ont jusqu’à 48 h pour vous envoyer leur prix. Vous choisissez librement, sans engagement.",
   },
   {
     q: "Comment les transporteurs sont-ils vérifiés ?",

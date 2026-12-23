@@ -5,7 +5,7 @@
   <form class="sim" id="sim" data-campagne="{{ slugPage }}" novalidate autocomplete="off" aria-labelledby="sim-title">
     <div class="sim-head">
       <h2 class="sim-title" id="sim-title">Votre prix en 30 secondes</h2>
-      <p class="sim-sub">Sans inscription · aucune donnée personnelle</p>
+      <p class="sim-sub">Sans inscription · estimation affichée tout de suite</p>
     </div>
 
     <div class="sim-row">
@@ -62,7 +62,27 @@
       <div class="sim-detail" id="sim-detail"></div>
       <ul class="sim-offres" id="sim-offres" hidden></ul>
       <div class="sim-alt" id="sim-alt" hidden></div>
-      <a class="btn sim-book" id="sim-book" href="{{ slugPage | lienApp }}">Recevoir mes devis</a>
+      <div class="sim-envoi" id="sim-envoi">
+        <div class="sim-field">
+          <label for="sim-modele">Marque et modèle</label>
+          <input type="text" id="sim-modele" maxlength="80" placeholder="Ex. Peugeot 208" autocapitalize="words" enterkeyhint="next" aria-describedby="sim-modele-err" />
+          <p class="sim-err" id="sim-modele-err" role="alert"></p>
+        </div>
+        <div class="sim-field">
+          <label for="sim-jour">Enlèvement à partir du</label>
+          <input type="date" id="sim-jour" aria-describedby="sim-jour-err" />
+          <p class="sim-err" id="sim-jour-err" role="alert"></p>
+        </div>
+        <div class="sim-field">
+          <label for="sim-contact">Mobile ou e-mail</label>
+          <input type="text" id="sim-contact" maxlength="120" placeholder="06 12 34 56 78" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="sim-contact-err" />
+          <p class="sim-err" id="sim-contact-err" role="alert"></p>
+        </div>
+        <button type="button" class="btn sim-book" id="sim-book">Recevoir mes devis</button>
+        <p class="sim-err" id="sim-envoi-err" role="alert"></p>
+        <p class="sim-legal">Votre contact sert uniquement à vous envoyer vos devis. <a href="https://app.secoto-transport.fr/politique-confidentialite.html">Confidentialité</a></p>
+      </div>
+      <p class="sim-merci" id="sim-merci" role="status" hidden></p>
       <p class="sim-next"><strong>Gratuit et sans engagement</strong> : les transporteurs vérifiés vous envoient leur prix sous 48&nbsp;h. Sans compte ni mot de passe.</p>
       <p class="sim-legal">Estimation indicative : le prix final est celui du transporteur que vous choisissez, que vous réglez directement. TVA non applicable, article 293 B du CGI. {{ site.mentionRole }}</p>
     </div>

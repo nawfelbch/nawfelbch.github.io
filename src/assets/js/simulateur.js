@@ -221,6 +221,39 @@
   let trajetVu = null, cle = null, cleDe = '';
   const jourLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   fJour.min = jourLocal();
+
+  /* ── Standard ou Express (course urgente, sur plateau, départ sous 48 h) ── */
+  let express = false, prixVus = null;
+  const delais = [...form.querySelectorAll('input[name="sim-delai"]')];
+  const jourDans = n => { const d = new Date(), p = v => String(v).padStart(2, '0'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+  const EXPRESS_JOURS = Math.round(V3.express.delai_h / 24);
+  // Aujourd'hui ou demain : moins de 48 h, l'Express s'impose.
+  const departProche = () => fJour.value >= jourDans(0) && fJour.value < jourDans(EXPRESS_JOURS);
+  function majDelai(urgent) {
+    express = Boolean(urgent && prixVus);
+    delais.forEach(r => { r.checked = (r.value === 'express') === express; });
+    if (express) fJour.max = jourDans(EXPRESS_JOURS); else fJour.removeAttribute('max');
+    // Le barème de l'app ajoute un supplément « délai court » pour un départ à moins de 24 h.
+    $('sim-jour-hint').textContent = !express ? '' : departProche()
+      ? 'Départ aujourd’hui ou demain : comptez jusqu’à 20 % de plus que l’estimation Express.'
+      : 'Express : votre demande est signalée urgente aux transporteurs.';
+    if (!prixVus) return;
+    const p = express ? prixVus.express : prixVus.standard;
+    $('sim-price').textContent = eur(p);
+    $('sim-price-label').textContent = express ? 'Express · sous ' + V3.express.delai_h + ' h' + (departProche() ? ' · à partir de' : '') : 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours';
+    annoncer(p);
+  }
+  delais.forEach(r => r.addEventListener('change', () => {
+    if (r.value === 'express') {
+      if (!(fJour.value >= jourDans(0) && fJour.value <= jourDans(EXPRESS_JOURS))) fJour.value = jourDans(EXPRESS_JOURS);
+    } else if (departProche()) fJour.value = '';
+    setErr(fJour, '');
+    majDelai(r.value === 'express');
+  }));
+  fJour.addEventListener('change', () => {
+    if (!prixVus || !fJour.value) return;
+    if (departProche()) majDelai(true); else if (fJour.value > jourDans(EXPRESS_JOURS)) majDelai(false);
+  });
   function resetEnvoi() {
     $('sim-envoi').hidden = false; merci.hidden = true; envoiErr.textContent = '';
   }
@@ -239,7 +272,7 @@
     const lieu = (champ, ville) => (champ.value.replace(/[<>\r\n]/g, ' ').trim() || ville.n).slice(0, 100);
     const demande = {
       depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
-      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, tel, email, contact: email,
+      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, express, tel, email, contact: email,
       // Position des villes : départage seulement les communes du même nom.
       geo: { de: [trajetVu.de.la, trajetVu.de.lo], vers: [trajetVu.vers.la, trajetVu.vers.lo] }
     };
@@ -255,7 +288,9 @@
       });
       if (r.status === 429) { envoiErr.textContent = 'Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.'; return; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      merci.textContent = '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).';
+      merci.textContent = express
+        ? '✓ Demande Express envoyée aux transporteurs vérifiés, signalée urgente. Vous recevez leurs devis par SMS et par e-mail dès qu’ils répondent (pensez aux indésirables).'
+        : '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).';
       $('sim-envoi').hidden = true; merci.hidden = false;
       merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (e) {
@@ -330,7 +365,7 @@
     const plateau = mode === 'plateau';
 
     $('sim-price').textContent = eur(price);
-    $('sim-price-label').textContent = plateau ? 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours' : 'Estimation';
+    $('sim-price-label').textContent = 'Estimation';
     const trajet = km === 0 ? a.n + ' (trajet local)' : a.n + ' → ' + b.n + ' · env. ' + km.toLocaleString('fr-FR') + ' km';
     const grand = cat === 'caravane' || cat === 'camping_car';
     $('sim-detail').textContent = trajet + ' · ' + (plateau
@@ -338,23 +373,15 @@
         + (grand ? '. + ' + V3.caravane.poids_majoration_pct + ' % au-delà de ' + (V3.caravane.poids_majore_kg / 1000).toLocaleString('fr-FR') + ' t, + ' + V3.caravane.longueur_majoration_pct + ' % au-delà de ' + V3.caravane.longueur_majoree_m.toLocaleString('fr-FR') + ' m, sur devis au-delà de ' + (V3.caravane.poids_max_kg / 1000).toLocaleString('fr-FR') + ' t' : '')
       : 'Convoyage par chauffeur, carburant et péages inclus');
 
-    // Plateau : les trois offres de l'app (Express, Standard, Éco).
-    const offres = $('sim-offres');
-    offres.replaceChildren();
-    if (plateau && km > 0) {
-      const ligne = (titre, sous, prix) => {
-        const li = document.createElement('li');
-        const g = document.createElement('span'); g.textContent = titre;
-        const s2 = document.createElement('small'); s2.textContent = sous; g.appendChild(s2);
-        const p = document.createElement('strong'); p.textContent = eur(prix);
-        li.append(g, p); offres.appendChild(li);
-      };
-      ligne('Express', 'prise en charge sous ' + V3.express.delai_h + ' h, obligatoire pour un départ dans moins de ' + V3.express.delai_h + ' h', T.prixExpress(V3, price, cat, km));
-      // 150 : Éco en groupage seulement — proposée dans l'app, pas au simulateur.
-      const eco = V3.eco.sur_groupage ? null : T.offreEco(V3, cat, km, rolling, a, b, price);
-      if (eco) ligne('Éco', 'de ville à ville : dépôt à ' + eco.depot + ', retrait à ' + eco.retrait + ', sous ' + Math.round(V3.eco.delai_h / 24) + ' jours', eco.prix);
-      offres.hidden = false;
-    } else offres.hidden = true;
+    // Plateau : Standard ou Express, au choix du client (mêmes offres que l'app).
+    prixVus = plateau && km > 0 ? { standard: price, express: T.prixExpress(V3, price, cat, km) } : null;
+    $('sim-offres').hidden = !prixVus;
+    if (prixVus) { $('sim-prix-standard').textContent = eur(prixVus.standard); $('sim-prix-express').textContent = eur(prixVus.express); }
+    if (plateau) $('sim-price-label').textContent = 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours';
+    // 150 : Éco en groupage seulement — proposée dans l'app, pas au simulateur.
+    const eco = !prixVus || V3.eco.sur_groupage ? null : T.offreEco(V3, cat, km, rolling, a, b, price);
+    $('sim-eco').hidden = !eco;
+    if (eco) $('sim-eco').textContent = 'Éco, de ville à ville : dépôt à ' + eco.depot + ', retrait à ' + eco.retrait + ', sous ' + Math.round(V3.eco.delai_h / 24) + ' jours : ' + eur(eco.prix);
 
     const alt = $('sim-alt');
     if (convoyable) {
@@ -371,7 +398,7 @@
     resetEnvoi();
 
     go.hidden = true; res.hidden = false;
-    publish({ price, url: '#sim-envoi', label: 'Recevoir mes devis (estimation ' + eur(price) + ')' });
+    if (prixVus) majDelai(express || departProche()); else { majDelai(false); annoncer(price); }
 
     if (fromSubmit || !shown) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -382,6 +409,7 @@
   }
 
   // Informe le reste de la page (CTA répétés, barre mobile) du prix affiché.
+  function annoncer(p) { publish({ price: p, url: '#sim-envoi', label: 'Recevoir mes devis (estimation ' + eur(p) + ')' }); }
   function publish(detail) { window.dispatchEvent(new CustomEvent('secoto:price', { detail })); }
 
   form.addEventListener('submit', e => { e.preventDefault(); compute(true); });
@@ -390,7 +418,7 @@
   fFrom.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fTo.focus(); } });
   // Une fois le prix affiché, il suit les modifications sans nouveau clic.
   form.addEventListener('change', e => {
-    if (e.target.type !== 'radio' && e.target.id !== 'sim-cat') return;
+    if (e.target.name === 'sim-delai' || (e.target.type !== 'radio' && e.target.id !== 'sim-cat')) return;
     // Les options impossibles se désactivent tout de suite, avant même le premier calcul.
     const cat = $('sim-cat').value || 'berline';
     const rolling = ((form.querySelector('input[name="sim-roll"]:checked') || {}).value || '1') === '1';

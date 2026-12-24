@@ -52,6 +52,68 @@
   const PRE = (() => { const d = (document.getElementById('sim') || {}).dataset || {}; try { return { km: Number(d.km) || 0, lieux: JSON.parse(d.lieux || '[]') }; } catch (e) { return { km: 0, lieux: [] }; } })();
   function findLocal(q) { const k = norm(q); return k ? (PRE.lieux.find(l => norm(l.n) === k) || INDEX.get(k) || null) : null; }
 
+  // Belgique et Allemagne : grandes villes couvertes par le barème de l'app
+  // (nom, position, pays, noms locaux). Liste partagée avec le simulateur pro.
+  const PAYS = { BE: 'Belgique', DE: 'Allemagne' };
+  const ETRANGER = [
+    ['Bruxelles', 50.847, 4.357, 'BE', 'brussel brussels'], ['Anvers', 51.220, 4.402, 'BE', 'antwerpen antwerp'], ['Gand', 51.054, 3.717, 'BE', 'gent ghent'],
+    ['Liège', 50.633, 5.567, 'BE', 'luik'], ['Charleroi', 50.411, 4.444, 'BE', ''], ['Namur', 50.467, 4.867, 'BE', ''], ['Bruges', 51.209, 3.224, 'BE', 'brugge'],
+    ['Mons', 50.454, 3.952, 'BE', 'bergen'], ['Louvain', 50.879, 4.701, 'BE', 'leuven'],
+    ['Cologne', 50.938, 6.960, 'DE', 'koln koeln'], ['Düsseldorf', 51.227, 6.774, 'DE', 'dusseldorf duesseldorf'], ['Francfort', 50.110, 8.682, 'DE', 'frankfurt'],
+    ['Stuttgart', 48.776, 9.183, 'DE', ''], ['Munich', 48.137, 11.575, 'DE', 'munchen muenchen'], ['Berlin', 52.520, 13.405, 'DE', ''],
+    ['Hambourg', 53.551, 9.994, 'DE', 'hamburg'], ['Aix-la-Chapelle', 50.776, 6.084, 'DE', 'aachen'], ['Bonn', 50.737, 7.098, 'DE', ''],
+    ['Essen', 51.456, 7.012, 'DE', ''], ['Dortmund', 51.514, 7.468, 'DE', ''], ['Mannheim', 49.488, 8.466, 'DE', ''], ['Karlsruhe', 49.007, 8.404, 'DE', ''],
+    ['Sarrebruck', 49.240, 6.997, 'DE', 'saarbrucken saarbruecken'], ['Nuremberg', 49.452, 11.077, 'DE', 'nurnberg nuernberg'], ['Hanovre', 52.375, 9.732, 'DE', 'hannover'],
+    ['Brême', 53.079, 8.802, 'DE', 'bremen'], ['Leipzig', 51.340, 12.375, 'DE', ''], ['Fribourg-en-Brisgau', 47.999, 7.842, 'DE', 'freiburg'],
+    ['Wiesbaden', 50.083, 8.240, 'DE', ''], ['Mayence', 49.993, 8.247, 'DE', 'mainz'],
+  ].map(([n, la, lo, pays, alias]) => ({ n, la, lo, pays, d: '', cles: [norm(n), ...alias.split(' ').filter(Boolean)] }));
+
+  // Communes françaises qui portent le nom d'une grande ville étrangère : on
+  // demande toujours laquelle, jamais de prix au hasard (« Cologne » est aussi
+  // une commune du Gers). Valence et Vienne, grandes villes françaises de la
+  // liste, gardent leur prix immédiat ; leur département s'affiche à côté.
+  const HOMONYMES = {
+    cologne: ['Cologne, Allemagne', 'Cologne (32430)'],
+    bruges: ['Bruges (33520)', 'Bruges, Belgique'],
+    mons: ['Mons, Belgique', 'Mons (31280)', 'Mons (30340)', 'Mons (83440)', 'Mons (34390)', 'Mons (63310)', 'Mons (17160)', 'Mons (16140)'],
+    fribourg: ['Fribourg-en-Brisgau, Allemagne', 'Fribourg, Suisse', 'Fribourg (57810)'],
+    treves: ['Trèves, Allemagne', 'Trèves (69420)', 'Trèves (30750)'],
+    berne: ['Berne, Suisse', 'Berné (56240)'],
+    sion: ['Sion, Suisse', 'Sion (32110)'],
+    montreux: ['Montreux, Suisse', 'Montreux (54450)'],
+    martigny: ['Martigny, Suisse', 'Martigny (76880)', 'Martigny (02500)'],
+    grenade: ['Grenade (31330)', 'Grenade, Espagne'],
+    leon: ['Léon (40550)', 'León, Espagne'],
+    cadix: ['Cadix (81340)', 'Cadix, Espagne'],
+    'saint sebastien': ['Saint-Sébastien, Espagne', 'Saint-Sébastien (23160)'],
+    venise: ['Venise, Italie', 'Venise (25870)'],
+    modene: ['Modène (84330)', 'Modène, Italie'],
+    'la haye': ['La Haye, Pays-Bas', 'La Haye (50250)', 'La Haye (76780)', 'La Haye (88240)'],
+    douvres: ['Douvres, Royaume-Uni', 'Douvres (01500)']
+  };
+  const VILLES_DOUBLES = ['valence', 'vienne'];
+
+  // Pays écrit à la fin : « Cologne, Allemagne », « Köln (Deutschland) ».
+  const PAYS_ECRITS = [
+    ['DE', 'allemagne|deutschland|germany'], ['BE', 'belgique|belgie|belgium'],
+    ['', 'suisse|schweiz|switzerland|italie|italia|italy|espagne|espana|spain|portugal|autriche|austria|pays bas|nederland|netherlands|luxembourg|royaume uni|angleterre|united kingdom|pologne|poland|republique tcheque|slovaquie|hongrie|roumanie|danemark|suede']
+  ].map(([code, noms]) => [code, new RegExp('^(.+?) (?:' + noms + ')$')]);
+  // Ville étrangère du barème, false si le lieu est hors de France sans barème,
+  // null si rien n'indique l'étranger. Un code postal français l'emporte.
+  function etranger(q) {
+    const txt = String(q || '');
+    if (/\b\d{5}\b/.test(txt)) return null;
+    const separe = /[,(]/.test(txt), k = norm(txt.replace(/[()]/g, ' '));
+    for (const [code, motif] of PAYS_ECRITS) {
+      const m = k.match(motif);
+      if (!m) continue;
+      const v = code && ETRANGER.find(e => e.pays === code && e.cles.includes(m[1]));
+      if (v) return v;
+      if (separe) return false; // « Milan, Italie » : pas de recherche en France
+    }
+    return ETRANGER.find(e => e.cles.includes(k)) || null;
+  }
+
   // Toutes les communes, adresses et codes postaux de France : Base Adresse
   // Nationale (service public gratuit, sans clé). Nouvelle adresse officielle
   // d'abord, l'ancienne en secours.
@@ -107,7 +169,10 @@
     return out;
   }
   async function resolvePlace(q) {
-    const local = findLocal(q);
+    const local = findLocal(q), choix = !/\d/.test(q) && !PRE.lieux.includes(local) && HOMONYMES[norm(String(q).replace(/[()]/g, ' '))];
+    if (choix) return { ambigu: choix };
+    const e = PRE.lieux.includes(local) ? null : etranger(q);
+    if (e !== null) return e || null;
     if (local) return local;
     const g = await geocode(q);
     if (g === 'panne') return findCity(q) || 'panne'; // service muet : la liste locale dépanne
@@ -136,8 +201,8 @@
   // Le convoyage suppose un véhicule qui roule et qui se conduit (voiture ou utilitaire).
   function convoyagePossible(cat, rolling) { return rolling && (CLASSE[cat] === 'voiture' || cat === 'utilitaire'); }
 
-  // Exposé pour les tests uniquement.
-  window.__secotoSim = { findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, count: CITIES.length, cities: CITIES };
+  // Exposé pour le simulateur pro (pro.js) et les tests.
+  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, count: CITIES.length, cities: CITIES };
 
   const $ = id => document.getElementById(id);
   const form = $('sim'); if (!form) return;
@@ -165,7 +230,7 @@
         if (seq !== suggestSeq) return;
         const ban = feats.map(f => f.properties.city + (f.properties.postcode ? ' (' + f.properties.postcode + ')' : ''));
         const k = norm(q);
-        const local = k.length >= 2 ? CITIES.filter(c => norm(c.n).startsWith(k)).slice(0, 4).map(c => c.n) : [];
+        const local = k.length >= 2 ? [...CITIES.filter(c => norm(c.n).startsWith(k)).slice(0, 4).map(c => c.n), ...ETRANGER.filter(e => e.cles.some(c => c.startsWith(k))).slice(0, 3).map(nomLieu)] : [];
         if (ban.length || local.length) fillList([...ban, ...local]);
       } catch (e) { /* la liste locale reste en place */ }
     }, 250);
@@ -175,6 +240,23 @@
     $(input.id + '-err').textContent = msg || '';
     if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
   }
+
+  // Plusieurs lieux du même nom : un bouton par lieu, un seul geste.
+  function proposer(champ, choix) {
+    setErr(champ, 'Plusieurs lieux portent ce nom. Le vôtre :');
+    const boutons = document.createElement('span');
+    boutons.className = 'sim-choix';
+    choix.forEach(x => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = x;
+      b.addEventListener('click', () => { champ.value = x; setErr(champ, ''); compute(true); });
+      boutons.append(b);
+    });
+    $(champ.id + '-err').append(boutons);
+  }
+  // Nom affiché et transmis : le pays lève toute ambiguïté, pour le client comme pour le transporteur.
+  const nomLieu = l => l.pays ? l.n + ', ' + PAYS[l.pays] : l.n;
+  const nomVu = l => l.pays ? l.n + ' (' + PAYS[l.pays] + ')' : VILLES_DOUBLES.includes(norm(l.n)) && l.d ? l.n + ' (' + l.d + ')' : l.n;
 
   let shown = false;
 
@@ -269,10 +351,12 @@
     envoiErr.textContent = '';
     const faux = [fModele, fJour, fTel, fEmail].find(f => f.getAttribute('aria-invalid'));
     if (faux) { faux.focus(); return; }
-    const lieu = (champ, ville) => (champ.value.replace(/[<>\r\n]/g, ' ').trim() || ville.n).slice(0, 100);
+    const lieu = (champ, ville) => (ville.pays ? nomLieu(ville) : champ.value.replace(/[<>\r\n]/g, ' ').trim() || ville.n).slice(0, 100);
     const demande = {
       depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
       roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, express, tel, email, contact: email,
+      // Hors de France, l'app ne sait pas vérifier le lieu : la demande part sans estimation jointe.
+      ...(trajetVu.de.pays || trajetVu.vers.pays ? { estimer: false } : {}),
       // Position des villes : départage seulement les communes du même nom.
       geo: { de: [trajetVu.de.la, trajetVu.de.lo], vers: [trajetVu.vers.la, trajetVu.vers.lo] }
     };
@@ -330,7 +414,7 @@
     if (ambigu) {
       const [champ, x] = ambigu;
       fillList(x.ambigu);
-      setErr(champ, 'Plusieurs communes portent ce nom : choisissez la vôtre, par exemple « ' + x.ambigu[0] + ' ».');
+      proposer(champ, x.ambigu);
       res.hidden = true; go.hidden = false; shown = false; publish(null);
       if (fromSubmit) champ.focus();
       return;
@@ -366,7 +450,7 @@
 
     $('sim-price').textContent = eur(price);
     $('sim-price-label').textContent = 'Estimation';
-    const trajet = km === 0 ? a.n + ' (trajet local)' : a.n + ' → ' + b.n + ' · env. ' + km.toLocaleString('fr-FR') + ' km';
+    const trajet = km === 0 ? nomVu(a) + ' (trajet local)' : nomVu(a) + ' → ' + nomVu(b) + ' · env. ' + km.toLocaleString('fr-FR') + ' km';
     const grand = cat === 'caravane' || cat === 'camping_car';
     $('sim-detail').textContent = trajet + ' · ' + (plateau
       ? 'Transport sur plateau' + (rolling ? '' : ', véhicule non roulant inclus') + ', péages inclus'
@@ -392,7 +476,7 @@
     } else alt.hidden = true;
 
     // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
-    const url = lienApp({ service: mode, from: a.n, to: b.n, gabarit: cat, roulant: rolling ? '1' : '0' });
+    const url = lienApp({ service: mode, from: nomLieu(a), to: nomLieu(b), gabarit: cat, roulant: rolling ? '1' : '0' });
     // La demande part d'ici, sans quitter le site. « url » reste le secours.
     trajetVu = { de: a, vers: b, cat, rolling, mode, url };
     resetEnvoi();

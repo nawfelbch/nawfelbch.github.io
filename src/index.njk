@@ -12,7 +12,7 @@ simulateur: true
   <div class="hero-inner">
     <div class="hero-left">
       <div class="audience" role="group" aria-label="Vous êtes">
-        <span class="audience-opt is-on" aria-current="true">Particulier</span>
+        <span class="audience-opt is-on" aria-current="true"><span aria-hidden="true">✓</span> Particulier</span>
         <a class="audience-opt audience-pro" href="/professionnels/">Professionnel <span class="audience-tag">Tarif dédié</span><span aria-hidden="true"> →</span></a>
       </div>
       <div class="hero-pill" aria-hidden="true">
@@ -43,41 +43,53 @@ simulateur: true
   </div>
   <div class="services-grid">
     <article class="tilt-card reveal">
-      <div class="card-ico" aria-hidden="true">🚘</div>
+      <img class="card-img" src="/assets/img/vehicule-voiture.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
       <h3>Convoyage par chauffeur</h3>
+      <details class="plie">
+        <summary>Voir le détail<span class="vh"> : Convoyage par chauffeur</span></summary>
       <p>Un convoyeur professionnel prend le volant et conduit votre véhicule jusqu’à destination. La solution la plus économique pour un véhicule roulant, assuré et en état de circuler. Carburant et péages inclus dans le prix.</p>
       <div class="chip-row" aria-label="Points forts">
         <span class="chip">Convoyeur vérifié</span><span class="chip">Carburant &amp; péages inclus</span>
         <span class="chip">État des lieux photo</span><span class="chip">Partout en France</span>
       </div>
+      </details>
     </article>
     <article class="tilt-card reveal">
-      <div class="card-ico" aria-hidden="true">🏍️</div>
+      <img class="card-img" src="/assets/img/vehicule-moto.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
       <h3>Transport de moto et de scooter</h3>
+      <details class="plie">
+        <summary>Voir le détail<span class="vh"> : Transport de moto et de scooter</span></summary>
       <p>Motos, scooters, maxi-scooters et quads voyagent sur plateau, chargés et sanglés par le transporteur. Le deux-roues ne parcourt aucun kilomètre par lui-même, ce qui convient aussi aux machines sans assurance ou en panne.</p>
       <div class="chip-row" aria-label="Points forts">
         <span class="chip">Sanglage professionnel</span><span class="chip">Toutes cylindrées</span>
         <span class="chip">Plusieurs machines</span><span class="chip">Péages inclus</span>
       </div>
+      </details>
     </article>
     <article class="tilt-card reveal">
-      <div class="card-ico" aria-hidden="true">🛻</div>
+      <img class="card-img" src="/assets/img/vehicule-camion-plateau.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
       <h3>Non roulants et prestige</h3>
+      <details class="plie">
+        <summary>Voir le détail<span class="vh"> : Non roulants et prestige</span></summary>
       <p>Voiture en panne, accidentée, sans contrôle technique, non assurée, sortie de grange ou véhicule de collection : le plateau est la solution adaptée. Enlèvement au domicile, au garage ou au parking.</p>
       <div class="chip-row" aria-label="Points forts">
         <span class="chip">En panne / accidenté</span><span class="chip">Non assuré</span>
         <span class="chip">Collection &amp; prestige</span><span class="chip">Enlèvement sur place</span>
       </div>
+      </details>
     </article>
     <article class="tilt-card reveal">
-      <div class="card-ico" aria-hidden="true">🏢</div>
+      <div class="card-ico"><svg class="trait" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5.5L13 3v18M13 9h7v12M2.5 21h19"/><path d="M7 8.5h3M7 12h3M7 15.5h3M16 12.5h1.5M16 16h1.5"/></svg></div>
       <h3>Professionnels et flottes</h3>
+      <details class="plie">
+        <summary>Voir le détail<span class="vh"> : Professionnels et flottes</span></summary>
       <p>Garages, concessions, marchands, loueurs et sociétés de VTC : Navette Pro avec un prix repère par voiture, porte à porte, plusieurs véhicules par demande et compte entreprise.</p>
       <p><a class="lien-pro" href="/professionnels/">Découvrir la Navette Pro →</a></p>
       <div class="chip-row" aria-label="Points forts">
         <span class="chip">Compte entreprise</span><span class="chip">Plusieurs véhicules</span>
         <span class="chip">Facture automatique</span><span class="chip">Devis en un clic</span>
       </div>
+      </details>
     </article>
   </div>
   <div class="sec-cta"><a href="#simulateur" class="btn js-main-cta">Voir mon prix en 30 secondes</a></div>
@@ -106,10 +118,12 @@ simulateur: true
   </div>
   <div class="tarifs-grid">
     <div class="tarif-card reveal">
-      <span class="tarif-ico" aria-hidden="true">🚗</span>
+      <img class="tarif-img" src="/assets/img/vehicule-voiture.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
       <h3>Convoyage par chauffeur</h3>
       <div class="tarif-price">{{ L.convoyageKm | replace(",00 €", "€") }}<small>/km</small></div>
       <div class="tarif-unit">+ {{ L.convoyagePriseEnCharge }} de prise en charge — à partir de {{ L.convoyageMin }}</div>
+      <details class="plie">
+        <summary>Ce qui est compris</summary>
       <ul class="tarif-feats">
         <li>Convoyeur professionnel vérifié</li>
         <li>Prise en charge sur place</li>
@@ -117,13 +131,16 @@ simulateur: true
         <li>Carburant et péages inclus</li>
         <li>Bon de livraison signé</li>
       </ul>
+      </details>
     </div>
     <div class="tarif-card feat reveal">
       <div class="feat-badge">LE PLUS DEMANDÉ</div>
-      <span class="tarif-ico" aria-hidden="true">🏍️</span>
+      <img class="tarif-img" src="/assets/img/vehicule-camion-plateau.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
       <h3>Transport sur plateau</h3>
       <div class="tarif-price"><small>dès </small>{{ L.plateauMin | replace(" €", "€") }}</div>
       <div class="tarif-unit">Voiture, moto, utilitaire, caravane, camping-car — roulant ou non</div>
+      <details class="plie">
+        <summary>Prix par véhicule et options</summary>
       <ul class="tarif-feats">
         <li>Citadine : dès {{ L.citadineMin }}</li>
         <li>Berline, SUV compact : dès {{ L.berlineMin }}</li>
@@ -133,20 +150,24 @@ simulateur: true
         <li>Non roulant : supplément inclus dans l’estimation</li>
         <li>Chargement, sanglage et péages inclus</li>
       </ul>
+      </details>
       <p class="tarif-note">Estimation selon la distance et le trajet · affichée immédiatement</p>
     </div>
     <div class="tarif-card tarif-pro reveal">
       <div class="feat-badge">PROFESSIONNELS</div>
-      <span class="tarif-ico" aria-hidden="true">🏢</span>
+      <svg class="trait tarif-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5.5L13 3v18M13 9h7v12M2.5 21h19"/><path d="M7 8.5h3M7 12h3M7 15.5h3M16 12.5h1.5M16 16h1.5"/></svg>
       <h3>{{ navette.libelle }}</h3>
       <div class="tarif-price tarif-price-texte">Tarif dédié</div>
       <div class="tarif-unit">garages, concessions, marchands, loueurs, VTC</div>
+      <details class="plie">
+        <summary>Les avantages pro</summary>
       <ul class="tarif-feats">
         <li>Prix repère par voiture sur nos axes</li>
         <li>Porte à porte, plusieurs véhicules</li>
         <li>Compte pro immédiat</li>
         <li>Toutes vos demandes au même endroit</li>
       </ul>
+      </details>
       <a class="btn" href="/professionnels/">Voir l’offre pro</a>
     </div>
   </div>
@@ -156,7 +177,7 @@ simulateur: true
   </div>
   <div class="tarifs-grid offres-grid">
     <div class="tarif-card reveal">
-      <span class="tarif-ico" aria-hidden="true">📅</span>
+      <svg class="trait tarif-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h2M14 13.5h2M8 17h2"/></svg>
       <h3>Votre date</h3>
       <div class="tarif-price tarif-price-texte">Souple ou urgente</div>
       <div class="tarif-unit">départ sous {{ L.expressDelai }} : estimation majorée de {{ L.expressPct }}</div>
@@ -166,7 +187,7 @@ simulateur: true
       </ul>
     </div>
     <div class="tarif-card feat reveal">
-      <span class="tarif-ico" aria-hidden="true">🗺️</span>
+      <svg class="trait tarif-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.5" r="2.5"/><path d="M18 12.5s4-3.7 4-6.5a4 4 0 0 0-8 0c0 2.800 4 6.500 4 6.500z"/><path d="M8.500 18.500H16a3 3 0 0 0 0-6h-4.500a3 3 0 0 1 0-6H12"/></svg>
       <h3>Votre trajet</h3>
       <div class="tarif-price tarif-price-texte">Distance et axe</div>
       <div class="tarif-unit">le prix au kilomètre baisse sur les longs trajets</div>
@@ -176,7 +197,7 @@ simulateur: true
       </ul>
     </div>
     <div class="tarif-card reveal">
-      <span class="tarif-ico" aria-hidden="true">🚙</span>
+      <img class="tarif-img" src="/assets/img/vehicule-utilitaire.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
       <h3>Votre véhicule</h3>
       <div class="tarif-price tarif-price-texte">Taille et état</div>
       <div class="tarif-unit">une citadine coûte moins cher qu’un grand SUV</div>
@@ -186,7 +207,10 @@ simulateur: true
       </ul>
     </div>
   </div>
-  <p class="tarif-note offres-note">Caravane et camping-car : précisez le poids et la longueur dans votre demande, + {{ L.caravanePoidsPct }} au-delà de {{ L.caravanePoids }}, + {{ L.caravaneLongueurPct }} au-delà de {{ L.caravaneLongueur }}, sur devis au-delà de {{ L.caravanePoidsMax }}. Bus, camion et poids lourd : sur devis.</p>
+  <details class="plie offres-note">
+    <summary>Caravane, camping-car, poids lourd</summary>
+    <p class="tarif-note">Caravane et camping-car : précisez le poids et la longueur dans votre demande, + {{ L.caravanePoidsPct }} au-delà de {{ L.caravanePoids }}, + {{ L.caravaneLongueurPct }} au-delà de {{ L.caravaneLongueur }}, sur devis au-delà de {{ L.caravanePoidsMax }}. Bus, camion et poids lourd : sur devis.</p>
+  </details>
   <div class="sec-cta"><a href="#simulateur" class="btn js-main-cta">Voir mon prix en 30 secondes</a></div>
 </section>
 
@@ -237,3 +261,6 @@ simulateur: true
 </section>
 
 {% include "accueil-contact.njk" %}
+
+{#- Téléphone : détails repliés. Au-delà de 640 px, ils s'ouvrent avant le premier affichage. #}
+<script>(function(){var m=matchMedia('(min-width:641px)');function f(){document.querySelectorAll('details.plie').forEach(function(d){d.open=m.matches;});}f();if(m.addEventListener)m.addEventListener('change',f);})();</script>

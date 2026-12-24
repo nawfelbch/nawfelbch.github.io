@@ -27,6 +27,8 @@
           <div class="cinfo-val">7j/7</div>
         </div>
       </div>
+      <details class="plie rappel-plie">
+        <summary>Rappel tarifs</summary>
       <div class="rappel-tarifs">
         <div class="rappel-titre">Rappel tarifs</div>
         <div class="rappel-ligne"><span>Convoyage par chauffeur</span><strong>{{ L.convoyagePriseEnCharge }} + {{ L.convoyageKm }}/km</strong></div>
@@ -38,6 +40,7 @@
         <div class="rappel-ligne"><span>Éco, de ville à ville</span><strong>dès {{ L.ecoCourt }}</strong></div>
         <div class="rappel-ligne"><span>Express sous {{ L.expressDelai }}</span><strong>+ {{ L.expressPct }}</strong></div>
       </div>
+      </details>
     </div>
 
     <form id="contact-form" class="reveal" name="contact" method="POST" data-contact-email="{{ site.email }}" aria-label="Formulaire de contact du SAV" aria-describedby="contact-aide">

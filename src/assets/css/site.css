@@ -626,11 +626,13 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .nav-pro{color:#f5620f !important;font-weight:600;display:inline-flex;align-items:center;gap:.4rem;}
 .nav-pro-tag{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(245,98,15,.14);border:1px solid rgba(245,98,15,.4);border-radius:999px;padding:.1rem .45rem;}
 .audience{display:inline-flex;gap:.3rem;padding:.3rem;border-radius:999px;border:1px solid var(--border2);background:var(--surface);margin-bottom:1.2rem;flex-wrap:wrap;}
-.audience-opt{display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:.35rem 1rem;border-radius:999px;font-size:.9rem;font-weight:600;color:var(--txt2);text-decoration:none;}
-.audience-opt.is-on{background:var(--surface2);color:var(--txt);}
-.audience-pro{color:#fff !important;background:var(--orange-g);box-shadow:0 4px 16px rgba(245,98,15,.35);transition:transform .15s,box-shadow .2s;}
-.audience-pro:hover,.audience-pro:focus-visible{transform:translateY(-1px);box-shadow:0 8px 24px rgba(245,98,15,.5);}
-.audience-tag{white-space:nowrap;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.22);border-radius:999px;padding:.12rem .5rem;}
+.audience-opt{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.35rem 1rem;border-radius:999px;font-size:.9rem;font-weight:600;color:var(--txt2);text-decoration:none;}
+/* Choix actif : plein et contrasté. L'orange reste réservé au bouton du simulateur. */
+.audience-opt.is-on{background:var(--txt);color:var(--bg);}
+.audience-pro{color:var(--txt);transition:background .2s;}
+.audience-pro:hover,.audience-pro:focus-visible{background:var(--surface2);}
+.audience-tag{white-space:nowrap;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff8a4a;border:1px solid currentColor;border-radius:999px;padding:.12rem .5rem;}
+[data-theme="light"] .audience-tag{color:#b23f00;}
 .lien-pro{color:#f5620f;font-weight:600;text-decoration:none;}
 .lien-pro:hover{text-decoration:underline;}
 .tarif-pro{border-color:rgba(245,98,15,.4) !important;}
@@ -760,3 +762,119 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 /* Fil d'Ariane : il est dans un <nav>, que le menu mobile masquait. */
 nav.fil a:not(.btn-nav){display:inline !important;font-size:.82rem;letter-spacing:0;color:var(--txt2) !important;}
 nav.fil a:not(.btn-nav)::after{display:none;}
+
+/* ── 24/12/2026 : accueil plus court sur téléphone, véhicules en image, choix d'un lieu homonyme ── */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.trait{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.card-img{display:block;width:158px;height:auto;margin:0 0 .75rem -.4rem;}
+.card-ico .trait{width:32px;height:32px;color:#fff;}
+.tarif-img{display:block;width:158px;height:auto;margin:0 auto .6rem;}
+.trait.tarif-ico{width:52px;height:52px;margin:0 auto 1rem;color:#f5620f;}
+.plie > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.4rem;min-height:44px;color:var(--txt);font-size:.88rem;font-weight:600;}
+.plie > summary::-webkit-details-marker{display:none;}
+.plie > summary::after{content:'▾';color:#f5620f;transition:transform .2s;}
+.plie[open] > summary::after{transform:rotate(180deg);}
+.offres-note > summary{justify-content:center;}
+.offres-note > .tarif-note{margin-top:0;}
+@media(min-width:641px){.plie[open] > summary{display:none;}}
+.sim-choix{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem;}
+.sim-choix button{min-height:44px;padding:.4rem .8rem;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--txt);font:600 .84rem var(--font-b);cursor:pointer;}
+.sim-choix button:hover,.sim-choix button:focus-visible{border-color:#f5620f;}
+
+@media(max-width:640px){
+  /* La barre fixe du bas porte déjà ce bouton. */
+  [data-page="accueil"] .sec-cta,[data-page="accueil"] .footer-cta{display:none;}
+  [data-page="accueil"] main > section:not(#hero){padding:42px 5%;}
+  [data-page="accueil"] .audience{flex-wrap:nowrap;margin-bottom:0;}
+  [data-page="accueil"] .audience-opt{padding:.35rem .55rem;gap:.35rem;font-size:.86rem;white-space:nowrap;}
+  [data-page="accueil"] .audience-tag{font-size:.6rem;letter-spacing:.05em;padding:.12rem .4rem;}
+  [data-page="accueil"] main > section .s-head{margin-bottom:1.25rem;}
+  [data-page="accueil"] .stag{margin-bottom:.4rem;}
+  [data-page="accueil"] .s-title{margin-bottom:.6rem;}
+  [data-page="accueil"] .s-desc{font-size:.92rem;line-height:1.6;}
+  [data-page="accueil"] .hero-desc{line-height:1.6;}
+  [data-page="accueil"] .hero-trust{gap:.5rem;}
+  [data-page="accueil"] #hero{padding-bottom:28px;}
+
+  [data-page="accueil"] .services-grid,[data-page="accueil"] .why-grid,[data-page="accueil"] .tarifs-grid{gap:.8rem;}
+  [data-page="accueil"] .tilt-card{display:grid;grid-template-columns:92px 1fr;column-gap:1rem;align-items:center;padding:.9rem 1rem .4rem;}
+  [data-page="accueil"] .tilt-card .card-img{width:92px;margin:0;}
+  [data-page="accueil"] .tilt-card .card-ico{width:52px;height:52px;margin:0 auto;}
+  [data-page="accueil"] .tilt-card h3{margin:0;font-size:1.3rem;line-height:1.1;}
+  [data-page="accueil"] .tilt-card .plie{grid-column:1/-1;}
+  [data-page="accueil"] .tilt-card p{font-size:.9rem;line-height:1.6;margin-bottom:.9rem;}
+  [data-page="accueil"] .tilt-card .chip-row{margin-bottom:.7rem;}
+  /* Carte repliée : toute la carte s'ouvre d'un pouce. */
+  [data-page="accueil"] .tilt-card .plie:not([open]) > summary::before,[data-page="accueil"] .tarif-card .plie:not([open]) > summary::before{content:'';position:absolute;inset:0;}
+
+  [data-page="accueil"] .why-card{display:grid;grid-template-columns:34px 1fr;column-gap:.8rem;align-items:center;padding:1rem;}
+  [data-page="accueil"] .why-ico{font-size:1.5rem;margin:0;}
+  [data-page="accueil"] .why-card h3{margin:0;}
+  [data-page="accueil"] .why-card p{grid-column:1/-1;margin-top:.5rem;line-height:1.55;}
+  [data-page="accueil"] .why-bg-num{font-size:4rem;top:-4px;}
+
+  [data-page="accueil"] .tarif-card{display:grid;grid-template-columns:92px 1fr;column-gap:1rem;align-items:center;text-align:left;padding:1rem 1rem .4rem;}
+  [data-page="accueil"] .tarif-card .tarif-img,[data-page="accueil"] .tarif-card .tarif-ico{grid-row:1/3;width:92px;margin:0;}
+  [data-page="accueil"] .tarif-card .trait.tarif-ico{width:44px;height:44px;margin:0 auto;}
+  [data-page="accueil"] .tarif-card h3{margin:0;align-self:end;line-height:1.1;}
+  [data-page="accueil"] .tarif-card .tarif-price{font-size:2.1rem;align-self:start;}
+  [data-page="accueil"] .tarif-card .tarif-price-texte{font-size:1.6rem;}
+  [data-page="accueil"] .tarif-card .tarif-unit{grid-column:1/-1;margin:.5rem 0 0;}
+  [data-page="accueil"] .tarif-card .plie,[data-page="accueil"] .tarif-card .tarif-feats,[data-page="accueil"] .tarif-card .tarif-note,[data-page="accueil"] .tarif-card .btn{grid-column:1/-1;}
+  [data-page="accueil"] .tarif-card .tarif-feats{margin:.2rem 0 .6rem;}
+  [data-page="accueil"] .tarif-card .tarif-note{margin:0 0 .6rem;text-align:left;}
+  [data-page="accueil"] .tarif-card .btn{justify-content:center;margin:.2rem 0 .8rem;position:relative;z-index:1;}
+  [data-page="accueil"] .tarif-card .feat-badge{left:auto;right:0;transform:none;font-size:.66rem;padding:.2rem .7rem;border-radius:0 0 0 8px;}
+  [data-page="accueil"] .tarif-card:has(.feat-badge){padding-top:1.7rem;}
+  [data-page="accueil"] .offres-head{margin-top:2rem;}
+  [data-page="accueil"] .offres-grid .tarif-feats{margin-top:.4rem;}
+  [data-page="accueil"] .offres-grid .tarif-feats li{padding:.4rem 0;}
+  [data-page="accueil"] .offres-grid .tarif-feats li:last-child{border-bottom:0 !important;}
+  [data-page="accueil"] .offres-note{margin-top:.6rem;}
+
+  [data-page="accueil"] .devis-details > summary{margin-bottom:0;}
+  [data-page="accueil"] .devis-details[open] > summary{margin-bottom:1rem;}
+
+  [data-page="accueil"] .steps-grid{margin-top:1.2rem;gap:.7rem;}
+  [data-page="accueil"] .step-card{display:grid;grid-template-columns:44px 1fr;column-gap:.9rem;row-gap:.2rem;text-align:left;padding:.9rem 1rem;}
+  [data-page="accueil"] .step-num{width:44px;height:44px;grid-row:1/3;align-self:start;}
+  [data-page="accueil"] .step-icon{display:none;}
+  [data-page="accueil"] .step-desc{line-height:1.5;}
+
+  [data-page="accueil"] .faq-wrap{margin-top:1.2rem;}
+  [data-page="accueil"] .faq-q{padding:.75rem 0;font-size:.93rem;}
+
+  [data-page="accueil"] .contact-wrap{gap:1.5rem;}
+  [data-page="accueil"] .contact-info p{font-size:.92rem;line-height:1.6;margin-bottom:1.1rem;}
+  [data-page="accueil"] .cinfo-item{margin-bottom:.7rem;}
+  [data-page="accueil"] .cinfo-ico{width:40px;height:40px;}
+  [data-page="accueil"] .rappel-plie .rappel-titre{display:none;}
+  [data-page="accueil"] .rappel-plie .rappel-tarifs{margin-top:.2rem;padding:.6rem 1rem;}
+  [data-page="accueil"] #contact-form .form-grid{grid-template-columns:1fr 1fr;gap:.9rem;}
+  [data-page="accueil"] #contact-form .form-grid .full{grid-column:1/-1;}
+  [data-page="accueil"] #contact-form textarea{min-height:96px;height:96px;}
+
+  footer{padding:40px 5% 24px;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:1.6rem 1.2rem;padding-bottom:1.6rem;}
+  .footer-brand{grid-column:1/-1;}
+  .footer-brand p{line-height:1.55;margin:.7rem 0;}
+  .footer-titre{margin-bottom:.4rem;}
+  .footer-col ul li{margin:0;}
+  .footer-col ul li a{display:flex;align-items:center;min-height:38px;line-height:1.25;}
+  .footer-col:nth-child(3){grid-column:2;grid-row:2/4;}
+  .footer-bottom{margin-top:1.2rem;gap:.5rem;}
+}
+@media(max-width:350px){
+  .audience-opt{padding:.35rem .3rem;font-size:.78rem;gap:.25rem;}
+  .audience-tag{font-size:.54rem;letter-spacing:0;}
+}
+
+/* Thème clair : les sections gardaient leur fond nuit, donc des titres et une FAQ illisibles. */
+[data-theme="light"] #hero,[data-theme="light"] #tarifs,[data-theme="light"] #why,[data-theme="light"] #comment,[data-theme="light"] #contact{background:var(--bg) !important;}
+[data-theme="light"] #services,[data-theme="light"] #devis,[data-theme="light"] #faq,[data-theme="light"] footer{background:var(--bg2) !important;}
+[data-theme="light"] .faq-item,[data-theme="light"] .footer-grid,[data-theme="light"] footer{border-color:var(--border2);}
+[data-theme="light"] .tarif-feats li{border-bottom-color:var(--border) !important;}
+[data-theme="light"] .tarif-card.feat{background:linear-gradient(160deg,rgba(245,98,15,.12),rgba(245,98,15,.02)),var(--neo-card) !important;}
+[data-theme="light"] .tarif-feats a{color:#b23f00;}
+[data-theme="light"] .hero-desc,[data-theme="light"] .trust-item{color:var(--txt2) !important;}
+[data-theme="light"] .hero-title .line-3{color:rgba(10,22,40,.5) !important;-webkit-text-fill-color:rgba(10,22,40,.5) !important;}

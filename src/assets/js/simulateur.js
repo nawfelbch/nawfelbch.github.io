@@ -19,6 +19,15 @@
     const url = APP_URL + '?' + q.toString();
     return window.secotoProvenance ? window.secotoProvenance(url) : url;
   };
+  // Provenance jointe à une demande envoyée d'ici : les mêmes utm que sur les
+  // liens vers l'app. Les identifiants de clic (gclid…) ne sont pas transmis :
+  // un clic publicitaire est seulement noté « google / cpc ».
+  const origine = () => {
+    const q = new URLSearchParams(lienApp({}).split('?')[1]), o = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(k => { const v = q.get(k); if (v) o[k] = v.slice(0, 120); });
+    if (o.utm_source === 'site' && ['gclid', 'gbraid', 'wbraid'].some(k => q.get(k))) { o.utm_source = 'google'; o.utm_medium = 'cpc'; }
+    return o;
+  };
 
   // Villes de France métropolitaine (≥ 15 000 hab.) + stations de la Côte d'Azur et des Alpes : nom|lat|lon|département, par population décroissante.
   // Source : GeoNames (CC BY 4.0).
@@ -208,7 +217,7 @@
     const v = CLASSE[cat] === 'autre' ? '' : CLASSE[cat] || '';
     return 'vehicule-' + (mode === 'plateau' ? (v ? 'plateau-' + v : 'camion-plateau') : v || 'camion-plateau') + '.webp';
   };
-  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, visuel, count: CITIES.length, cities: CITIES };
+  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, visuel, origine, count: CITIES.length, cities: CITIES };
 
   const $ = id => document.getElementById(id);
   const form = $('sim'); if (!form) return;
@@ -407,7 +416,7 @@
     try {
       if (!cle) throw new Error('navigateur ancien');
       const r = await fetch(APP_URL + '.netlify/functions/devis-vitrine', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle, ...demande })
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle, ...demande, origine: origine() })
       });
       if (r.status === 429) { envoiErr.textContent = 'Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.'; return; }
       if (!r.ok) throw new Error('HTTP ' + r.status);

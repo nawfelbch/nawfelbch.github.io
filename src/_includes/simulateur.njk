@@ -7,8 +7,17 @@
 <!-- ══ SIMULATEUR DE PRIX — sans compte, calcul 100 % navigateur ══ -->
 <div class="hero-right" id="simulateur">
   <form class="sim" id="sim" data-campagne="{{ slugPage }}"{% if pre.prix %} data-auto="1" data-km="{{ pre.km }}"{% endif %}{% if pre.lieux %} data-lieux="{{ pre.lieux | attrJson }}"{% endif %} novalidate autocomplete="off" aria-labelledby="sim-title">
+    {#- Image du véhicule choisi : seul en convoyage, chargé sur le camion en plateau (simulateur.js la fait suivre). -#}
+    {%- set visuels = { citadine: "voiture", berline: "voiture", grand: "voiture", utilitaire: "utilitaire", moto: "moto" } -%}
+    {%- set preVisuel = visuels[preCat] -%}
+    {%- set prePlateau = preMode == "plateau" or pre.nonRoulant or preCat == "moto" or not preVisuel -%}
     <div class="sim-head">
-      <h2 class="sim-title" id="sim-title">Votre prix en 30 secondes</h2>
+      <div class="sim-titre">
+        <h2 class="sim-title" id="sim-title">Votre prix en 30 secondes</h2>
+        <div class="sim-visuel" id="sim-visuel" aria-hidden="true">
+          <img id="sim-visuel-img" src="/assets/img/vehicule-{% if not preVisuel %}camion-plateau{% elif prePlateau %}plateau-{{ preVisuel }}{% else %}{{ preVisuel }}{% endif %}.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
+        </div>
+      </div>
       <p class="sim-sub">Sans inscription · estimation affichée tout de suite</p>
     </div>
 

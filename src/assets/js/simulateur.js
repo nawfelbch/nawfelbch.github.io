@@ -202,7 +202,13 @@
   function convoyagePossible(cat, rolling) { return rolling && (CLASSE[cat] === 'voiture' || cat === 'utilitaire'); }
 
   // Exposé pour le simulateur pro (pro.js) et les tests.
-  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, count: CITIES.length, cities: CITIES };
+  // Image du véhicule choisi : seul en convoyage, chargé sur le camion en plateau.
+  // Caravane et camping-car n'ont pas d'image : le camion plateau seul.
+  const visuel = (cat, mode) => {
+    const v = CLASSE[cat] === 'autre' ? '' : CLASSE[cat] || '';
+    return 'vehicule-' + (mode === 'plateau' ? (v ? 'plateau-' + v : 'camion-plateau') : v || 'camion-plateau') + '.webp';
+  };
+  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, visuel, count: CITIES.length, cities: CITIES };
 
   const $ = id => document.getElementById(id);
   const form = $('sim'); if (!form) return;
@@ -278,8 +284,28 @@
       hint.textContent = '';
     }
     const checked = Array.prototype.find.call(radios, r => r.checked);
-    return checked ? checked.value : 'plateau';
+    const mode = checked ? checked.value : 'plateau';
+    majVisuel(cat, mode);
+    return mode;
   }
+
+  /* ── Le véhicule choisi, en image (aucun moteur 3D : quatre à sept petites images) ── */
+  const vImg = $('sim-visuel-img');
+  const vBase = vImg ? vImg.getAttribute('src').replace(/vehicule-[a-z-]+\.webp$/, '') : '';
+  if (vImg) vImg.addEventListener('load', () => vImg.classList.add('arrive'));
+  function majVisuel(cat, mode) {
+    if (!vImg) return;
+    const src = vBase + visuel(cat, mode);
+    if (vImg.getAttribute('src') === src) return;
+    vImg.classList.remove('arrive');
+    vImg.src = src;
+  }
+  // Retour arrière du navigateur : le formulaire revient rempli, l'image suit sans rien changer aux choix.
+  window.addEventListener('pageshow', () => {
+    const cat = $('sim-cat').value || 'berline';
+    const rolling = ((form.querySelector('input[name="sim-roll"]:checked') || {}).value || '1') === '1';
+    majVisuel(cat, convoyagePossible(cat, rolling) ? (form.querySelector('input[name="sim-mode"]:checked') || {}).value || 'convoyage' : 'plateau');
+  });
 
   const fb = $('sim-fallback'), fbTxt = $('sim-fallback-txt'), fbLink = $('sim-fallback-link');
   const GO_LABEL = go.textContent;
@@ -300,6 +326,18 @@
   /* ── Envoi aux transporteurs vérifiés, sans quitter le site ── */
   const fModele = $('sim-modele'), fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email');
   const envoyer = $('sim-book'), envoiErr = $('sim-envoi-err'), merci = $('sim-merci');
+  // À l'envoi, le véhicule quitte l'écran (sur le camion en plateau). Image déjà en cache : c'est celle du haut.
+  const depart = document.createElement('span'), departImg = new Image(432, 240);
+  depart.className = 'sim-depart'; depart.setAttribute('aria-hidden', 'true');
+  departImg.alt = ''; departImg.decoding = 'async'; depart.append(departImg);
+  function annoncerEnvoi(texte) {
+    const t = document.createElement('span'); t.textContent = texte;
+    merci.textContent = ''; merci.append(t);
+    // Image pas encore chargée : le message s'affiche tout de suite, sans animation.
+    const pret = departImg.complete && departImg.naturalWidth > 0;
+    merci.classList.toggle('sim-merci-part', pret);
+    if (pret) merci.append(depart);
+  }
   let trajetVu = null, cle = null, cleDe = '';
   const jourLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   fJour.min = jourLocal();
@@ -365,6 +403,7 @@
     if (empreinte !== cleDe) { cle = window.crypto && crypto.randomUUID ? crypto.randomUUID() : null; cleDe = empreinte; }
     const libelle = envoyer.textContent;
     envoyer.disabled = true; envoyer.textContent = 'Envoi en cours…';
+    if (vImg) departImg.src = vBase + visuel(trajetVu.cat, express ? 'plateau' : trajetVu.mode);
     try {
       if (!cle) throw new Error('navigateur ancien');
       const r = await fetch(APP_URL + '.netlify/functions/devis-vitrine', {
@@ -372,9 +411,9 @@
       });
       if (r.status === 429) { envoiErr.textContent = 'Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.'; return; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      merci.textContent = express
+      annoncerEnvoi(express
         ? '✓ Demande Express envoyée aux transporteurs vérifiés, signalée urgente. Vous recevez leurs devis par SMS et par e-mail dès qu’ils répondent (pensez aux indésirables).'
-        : '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).';
+        : '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).');
       $('sim-envoi').hidden = true; merci.hidden = false;
       merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (e) {

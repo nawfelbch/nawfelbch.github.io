@@ -19,3 +19,11 @@ Provenance des visiteurs (`src/assets/js/site.js`, 07/12/2026) : Google sans pub
 - **Page `/professionnels/` (Navette Pro)** : prix client pro lus dans `bareme.json` → `v3.navette_pro` (migration 146 de l'app), exemples calculés au build par `src/_data/navette.js` (affichés seulement si la Navette est moins chère que le Standard). Sans ce bloc, la page reste valide, sans prix.
 - **Simulateur pro** `src/assets/js/pro.js` : SIREN = 9 chiffres (espaces, points, tirets acceptés), aucun autre contrôle, ni envoyé ni enregistré ; France + grandes villes de Belgique et d'Allemagne ; même règle d'axe que l'app (`tarif.js` : `axeNavette`, `prixNavette`). Bouton → app `?compte=pro` (inscription pro directe).
 - **Accueil** : sélecteur « Particulier | Professionnel · Tarif dédié » en tête du hero, lien « Professionnels » dans le menu, carte tarifs « Navette Pro ». **Aucun prix pro sur l'accueil** (anti-friction : les particuliers gardent le parcours classique).
+
+## Mise à jour du 24/12/2026
+
+- **Accueil sur téléphone** (≤ 640 px) : 8 418 px au lieu de 16 461 en 390 × 844. Les détails des services et des tarifs sont dans des `<details class="plie">`, repliés sur téléphone, ouverts au-delà (petit script en fin de `src/index.njk`). Le bouton « Voir mon prix » n'y est plus répété : la barre fixe du bas suffit. Règles limitées à `[data-page="accueil"]`, sauf le pied de page.
+- **Images des véhicules** `assets/img/vehicule-*.webp` : images fixes des modèles 3D de l'app (`Secoto-app/src/3d/vehicules.js`), même angle, même lumière, fond transparent. Pas de 3D animée sur le site.
+- **Lieux étrangers** (`simulateur.js`) : grandes villes de Belgique et d'Allemagne au même barème plateau et convoyage que l'app, liste partagée avec `pro.js`. Une commune française qui porte le nom d'une grande ville étrangère (Cologne, Bruges, Mons, Fribourg…) n'affiche jamais de prix sans choix du client (`HOMONYMES`). Autres pays : aucun prix, suite dans l'app. Une demande hors de France part sans estimation jointe (`estimer: false`).
+- **Thème clair** : fonds des sections, de la FAQ et du pied de page corrigés (textes illisibles auparavant).
+- **Tests** : `npm test` (lancé aussi par `npm run check`, donc avant chaque mise en ligne).

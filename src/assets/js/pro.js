@@ -13,20 +13,8 @@
   const $ = id => document.getElementById(id);
   const eur = n => Math.round(n).toLocaleString('fr-FR') + ' €';
 
-  // Belgique et Allemagne : grandes villes (le simulateur français ne couvre que la France).
-  const ETRANGER = [
-    ['Bruxelles', 50.847, 4.357, 'BE', 'brussel brussels'], ['Anvers', 51.220, 4.402, 'BE', 'antwerpen antwerp'], ['Gand', 51.054, 3.717, 'BE', 'gent ghent'],
-    ['Liège', 50.633, 5.567, 'BE', 'luik'], ['Charleroi', 50.411, 4.444, 'BE', ''], ['Namur', 50.467, 4.867, 'BE', ''], ['Bruges', 51.209, 3.224, 'BE', 'brugge'],
-    ['Mons', 50.454, 3.952, 'BE', 'bergen'], ['Louvain', 50.879, 4.701, 'BE', 'leuven'],
-    ['Cologne', 50.938, 6.960, 'DE', 'koln koeln'], ['Düsseldorf', 51.227, 6.774, 'DE', 'dusseldorf duesseldorf'], ['Francfort', 50.110, 8.682, 'DE', 'frankfurt'],
-    ['Stuttgart', 48.776, 9.183, 'DE', ''], ['Munich', 48.137, 11.575, 'DE', 'munchen muenchen'], ['Berlin', 52.520, 13.405, 'DE', ''],
-    ['Hambourg', 53.551, 9.994, 'DE', 'hamburg'], ['Aix-la-Chapelle', 50.776, 6.084, 'DE', 'aachen'], ['Bonn', 50.737, 7.098, 'DE', ''],
-    ['Essen', 51.456, 7.012, 'DE', ''], ['Dortmund', 51.514, 7.468, 'DE', ''], ['Mannheim', 49.488, 8.466, 'DE', ''], ['Karlsruhe', 49.007, 8.404, 'DE', ''],
-    ['Sarrebruck', 49.240, 6.997, 'DE', 'saarbrucken saarbruecken'], ['Nuremberg', 49.452, 11.077, 'DE', 'nurnberg nuernberg'], ['Hanovre', 52.375, 9.732, 'DE', 'hannover'],
-    ['Brême', 53.079, 8.802, 'DE', 'bremen'], ['Leipzig', 51.340, 12.375, 'DE', ''], ['Fribourg-en-Brisgau', 47.999, 7.842, 'DE', 'freiburg'],
-    ['Wiesbaden', 50.083, 8.240, 'DE', ''], ['Mayence', 49.993, 8.247, 'DE', 'mainz'],
-  ].map(([n, la, lo, pays, alias]) => ({ n, la, lo, pays, cles: [S.norm(n), ...alias.split(' ').filter(Boolean)] }));
-  const etranger = q => { const k = S.norm(q); return k ? ETRANGER.find(v => v.cles.includes(k)) || null : null; };
+  // Belgique et Allemagne : liste commune avec le simulateur de l'accueil (simulateur.js).
+  const ETRANGER = S.etrangeres, etranger = S.etranger;
 
   // Suggestions : villes françaises du simulateur + Belgique / Allemagne.
   requestAnimationFrame(() => {

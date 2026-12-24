@@ -8,7 +8,8 @@
     "build": "node scripts/bareme.mjs && eleventy",
     "build:preview": "PREVIEW=1 eleventy",
     "serve": "eleventy --serve",
-    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm test && node scripts/check.mjs",
     "seo:villes": "node scripts/seo/villes.mjs",
     "seo:routes": "NODE_USE_ENV_PROXY=1 node scripts/seo/routes.mjs",
     "seo:qualite": "node scripts/seo/qualite.mjs"

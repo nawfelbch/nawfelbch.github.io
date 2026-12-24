@@ -73,7 +73,7 @@ test("l'animation ne touche ni au prix ni à la demande envoyée", () => {
   assert.match(demande, /depart: lieu\(fFrom, trajetVu\.de\), arrivee: lieu\(fTo, trajetVu\.vers\), modele, cat: trajetVu\.cat,/);
   assert.match(demande, /roulant: trajetVu\.rolling, jour: fJour\.value, mode: trajetVu\.mode, express, tel, email, contact: email,/);
   assert.doesNotMatch(demande, /visuel|image/);
-  assert.match(js, /body: JSON\.stringify\(\{ cle, \.\.\.demande \}\)/);
+  assert.match(js, /body: JSON\.stringify\(\{ cle, \.\.\.demande, origine: origine\(\) \}\)/);
   // Une course Express part sur plateau : c'est le camion qui s'en va.
   assert.match(js, /departImg\.src = vBase \+ visuel\(trajetVu\.cat, express \? 'plateau' : trajetVu\.mode\);/);
   // Image pas encore chargée : le message s'affiche sans attendre.

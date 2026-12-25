@@ -385,49 +385,42 @@
   });
   function resetEnvoi() {
     $('sim-envoi').hidden = false; merci.hidden = true; envoiErr.textContent = '';
-    suivi = null; defi.hidden = true;
+    suivi = null; defi.hidden = suivre.hidden = true;
   }
 
-  /* ── Défi chargement : le client joue en attendant sa première offre (règles, parties et remise : l'app) ── */
-  const defi = $('sim-defi'), jouer = $('sim-defi-jouer');
-  let suivi = null, etatDefi = null;
-  const suivre = () => { location.href = APP_URL + '#devis=' + suivi; };
+  /* ── Demande envoyée : la suite est dans l'app, par le lien personnel, sans mot de passe.
+        Le défi s'y joue aussi : gagné ou perdu, le client est déjà là où ses offres arrivent. ── */
+  const defi = $('sim-defi'), jouer = $('sim-defi-jouer'), suivre = $('sim-suivre');
+  let suivi = null;
+  const lienSuivi = but => APP_URL + '?suivi=' + but + '#devis=' + suivi;
   function montrerDefi(e) {
-    etatDefi = e;
     const taux = String(e.taux).replace('.', ',') + ' %', gagne = e.etat === 'gagne';
-    // Offre arrivée, parties épuisées ou défi coupé : rien à proposer.
-    if (!gagne && e.etat !== 'a_jouer') { defi.hidden = true; return; }
-    $('sim-defi-titre').textContent = gagne ? 'Défi gagné : ' + taux + ' de remise' : e.commence ? 'Votre défi vous attend' : 'Relevez le défi : ' + taux + ' de remise';
+    // Offre arrivée, parties épuisées ou défi coupé : « Suivre ma demande » suffit.
+    defi.hidden = !gagne && e.etat !== 'a_jouer';
+    if (defi.hidden) return;
+    $('sim-defi-titre').textContent = gagne ? 'Défi gagné : ' + taux + ' de remise' : e.commence ? 'Votre défi vous attend' : 'Relevez le défi : ' + taux + ' de remise';
     $('sim-defi-texte').textContent = gagne ? 'Chaque offre s’affichera remise déduite. SECOTO paie la différence, jusqu’à ' + eur(e.plafond / 100) + '.'
       : e.commence ? 'Il vous reste ' + e.restantes + ' partie' + (e.restantes > 1 ? 's' : '') + '.'
-      : 'Finissez le jeu avant la première offre : SECOTO paie ' + taux + ' de votre transport, jusqu’à ' + eur(e.plafond / 100) + '.';
-    jouer.textContent = gagne ? 'Suivre ma demande' : e.commence ? 'Reprendre le défi' : 'Jouer maintenant';
-    defi.hidden = false;
+      : 'Finissez le jeu avant la première offre : SECOTO paie ' + taux + ' de votre transport, jusqu’à ' + eur(e.plafond / 100) + '.';
+    jouer.hidden = gagne;
+    jouer.textContent = e.commence ? 'Reprendre le défi' : 'Jouer maintenant';
   }
-  async function proposerDefi(lien) {
-    suivi = lien;
+  async function lireDefi() {
+    const lien = suivi;
     try {
       const r = await fetch(APP_URL + '.netlify/functions/defi', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'etat', suivi: lien })
       });
       if (r.ok && suivi === lien) montrerDefi(await r.json());
-    } catch (e) { /* pas de défi : la demande est déjà partie */ }
+    } catch (e) { /* pas de défi : la demande est déjà partie */ }
   }
-  jouer.addEventListener('click', async () => {
-    if (etatDefi.etat === 'gagne') { suivre(); return; }
-    const libelle = jouer.textContent;
-    jouer.disabled = true; jouer.textContent = 'Chargement…'; $('sim-defi-err').textContent = '';
-    try {
-      // Le jeu vient de l'app, au clic seulement : la page reste aussi légère, et les règles sont celles du serveur.
-      const { ouvrirDefi, serveurDefi } = await import(APP_URL + 'defi/defi.js');
-      ouvrirDefi({ appel: serveurDefi(APP_URL + '.netlify/functions/defi', { suivi }), etat: etatDefi, voirOffres: suivre, surFermeture: montrerDefi });
-    } catch (e) {
-      $('sim-defi-err').textContent = 'Le jeu n’a pas pu se charger. ';
-      const l = document.createElement('a'); l.href = APP_URL + '#devis=' + suivi; l.textContent = 'Jouer dans l’application'; $('sim-defi-err').append(l);
-      jouer.textContent = libelle;
-    }
-    jouer.disabled = false;
-  });
+  function ouvrirSuite(lien) {
+    suivi = lien;
+    jouer.href = lienSuivi('jouer'); suivre.href = lienSuivi('voir'); suivre.hidden = false;
+    lireDefi();
+  }
+  // Retour depuis l'app avec la flèche du navigateur : la page est restée en mémoire, le défi a pu changer.
+  window.addEventListener('pageshow', e => { if (e.persisted && suivi) lireDefi(); });
   const emailOk = v => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v);
   const telOk = v => /^(0[1-9]\d{8}|0033[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(v.replace(/[\s.\-()/]/g, ''));
   async function envoyerDemande() {
@@ -468,7 +461,7 @@
         : '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).');
       $('sim-envoi').hidden = true; merci.hidden = false;
       merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (recu.suivi) proposerDefi(recu.suivi);
+      if (recu.suivi) ouvrirSuite(recu.suivi);
     } catch (e) {
       envoiErr.textContent = 'L’envoi n’a pas abouti. Réessayez, ou ';
       const l = document.createElement('a'); l.href = trajetVu.url; l.textContent = 'continuez dans l’application'; envoiErr.append(l, '.');

@@ -261,8 +261,7 @@ export function pageAvis({ MISSIONS, texteMission }) {
     ],
     sections: [
       { h2: "Lire les avis sur Google", p: ["Les avis sont déposés sur Google par les clients eux-mêmes. SECOTO ne peut ni les modifier, ni les supprimer."], liensListe: [
-        { url: site.avisGoogle, nom: "Voir la fiche Google de SECOTO" },
-        { url: `${site.avisGoogle}/review`, nom: "Laisser un avis" },
+        { url: site.avisGoogle, nom: "Lire ou laisser un avis sur Google" },
       ] },
       ...(AVIS.length ? [{ h2: "Quelques avis reçus", p: [...AVIS.map((a) => `« ${a.texte} » — ${a.auteur}, ${a.note}/5, ${a.date}`), "Avis recopiés depuis Google, sans modification."] }] : []),
       { h2: "Vérifier l’entreprise", p: [`SECOTO est une entreprise française installée à ${site.adresse.ville} (92), sous le numéro SIRET ${site.siret}. Ce numéro se contrôle gratuitement sur l’annuaire officiel des entreprises.`], liensListe: [

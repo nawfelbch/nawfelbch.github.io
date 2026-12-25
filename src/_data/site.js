@@ -17,7 +17,7 @@ export default {
   email: "contact.secoto@gmail.com",
   adresse: { rue: "39 avenue Léon Gambetta", codePostal: "92120", ville: "Montrouge", pays: "FR" },
   // Fiche Google de SECOTO (page « Avis »).
-  avisGoogle: "https://g.page/r/Cfniz85kFWKNECE",
+  avisGoogle: "https://share.google/VuTvBKVo2uwd5LOxo",
   // Profils officiels (sameAs) : à compléter avec les vraies adresses.
   profils: [],
   verification: {

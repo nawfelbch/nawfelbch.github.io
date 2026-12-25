@@ -1,7 +1,10 @@
 // Pages « service » et « À propos » (SEO vague 1). Textes écrits à la main ;
 // tous les prix d'exemple sont calculés avec le barème réel sur de vraies
 // distances (routes.json). Aucun avis, aucune statistique inventée.
+import { readFileSync } from "node:fs";
 import site from "../site.js";
+
+const AVIS = JSON.parse(readFileSync(new URL("./avis.json", import.meta.url), "utf8")).avis;
 
 const exemples = (ctx, paires, fn) => paires.map(([x, y]) => {
   const r = ctx.route(x, y);
@@ -238,9 +241,51 @@ export function pageAPropos({ MISSIONS, texteMission }) {
       { h2: "Nous contacter", p: [`E-mail : ${site.email}. Adresse : ${site.adresse.rue}, ${site.adresse.codePostal} ${site.adresse.ville}.`], liensListe: [{ url: "/#contact", nom: "Contacter le SAV" }] },
     ],
     faq: [],
-    liens: { Navigation: [{ url: "/services/", nom: "Nos services" }, { url: "/villes/", nom: "Villes" }, { url: "/trajets/", nom: "Trajets" }, { url: "/mentions-legales/", nom: "Mentions légales" }] },
+    liens: { Navigation: [{ url: "/services/", nom: "Nos services" }, { url: "/villes/", nom: "Villes" }, { url: "/trajets/", nom: "Trajets" }, { url: "/avis/", nom: "Avis SECOTO" }, { url: "/mentions-legales/", nom: "Mentions légales" }] },
     fil: [{ nom: "À propos", url: "/a-propos/" }],
     cta: { texte: "Calculer mon prix", slug: "a-propos" },
     renovation: true,
+  };
+}
+
+// Répond à la recherche « secoto avis ». Aucune note ni aucun avis inventé, et
+// aucune donnée structurée d'avis : Google l'interdit à une entreprise sur elle-même.
+export function pageAvis({ MISSIONS, texteMission }) {
+  return {
+    famille: "services", lot: 1, cle: "avis", url: "/avis/",
+    title: "Avis SECOTO : où les lire, comment vérifier | SECOTO",
+    description: "Un avis sur SECOTO avant de confier votre véhicule ? Avis Google, numéro SIRET, contrôle des transporteurs et paiement : tout ce que vous pouvez vérifier.",
+    h1: "Avis sur SECOTO",
+    intro: [
+      "Vous cherchez un avis sur SECOTO avant de confier votre véhicule ? C’est un bon réflexe. Les avis de nos clients se lisent sur Google, et cette page vous donne de quoi vérifier le reste par vous-même.",
+    ],
+    sections: [
+      { h2: "Lire les avis sur Google", p: ["Les avis sont déposés sur Google par les clients eux-mêmes. SECOTO ne peut ni les modifier, ni les supprimer."], liensListe: [
+        { url: site.avisGoogle, nom: "Lire ou laisser un avis sur Google" },
+      ] },
+      ...(AVIS.length ? [{ h2: "Quelques avis reçus", p: [...AVIS.map((a) => `« ${a.texte} » — ${a.auteur}, ${a.note}/5, ${a.date}`), "Avis recopiés depuis Google, sans modification."] }] : []),
+      { h2: "Vérifier l’entreprise", p: [`SECOTO est une entreprise française installée à ${site.adresse.ville} (92), sous le numéro SIRET ${site.siret}. Ce numéro se contrôle gratuitement sur l’annuaire officiel des entreprises.`], liensListe: [
+        { url: `https://annuaire-entreprises.data.gouv.fr/entreprise/${site.siret.replace(/\s/g, "").slice(0, 9)}`, nom: "Annuaire officiel des entreprises" },
+        { url: "/mentions-legales/", nom: "Mentions légales" },
+        { url: "/a-propos/", nom: "À propos de SECOTO" },
+      ] },
+      { h2: "Ce que SECOTO contrôle chez les transporteurs", p: ["SECOTO met en relation : le transport est exécuté par un professionnel indépendant, que vous choisissez. Avant de pouvoir accepter une mission, il fournit :"], ul: [
+        "son immatriculation (Kbis ou avis de situation) ;",
+        "son inscription au registre des transporteurs ;",
+        "son attestation d’assurance responsabilité civile et marchandises transportées.",
+      ] },
+      { h2: "Regarder aussi les avis du transporteur", p: ["Quand la fiche Google du transporteur est connue, sa note et son nombre d’avis s’affichent dans son offre, avec un lien pour les lire. Vous comparez ainsi les prix et les avis avant de choisir."] },
+      { h2: "Des transports réellement livrés", p: ["Quelques trajets trouvés via SECOTO (ville de départ, ville d’arrivée, type de véhicule) :"], ul: MISSIONS.slice(8).map(texteMission) },
+    ],
+    faq: [
+      { q: "SECOTO est-il un transporteur ?", r: "Non. SECOTO est un intermédiaire de mise en relation : il envoie votre demande à des transporteurs professionnels indépendants et vérifiés, qui vous proposent leur prix. Vous choisissez librement celui qui exécute le transport." },
+      { q: "Est-ce que je paie SECOTO ?", r: "Non. Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre. La commission de SECOTO est facturée au transporteur." },
+      { q: "Que faire en cas de dommage ?", r: "Faites l’état des lieux avec le transporteur au départ et à l’arrivée, photos à l’appui : il sert de référence. Le transporteur dispose de sa propre assurance professionnelle. Signalez aussi le problème au SAV de SECOTO." },
+      { q: "Comment laisser un avis sur SECOTO ?", r: "Ouvrez la fiche Google de SECOTO après votre transport et donnez votre avis, bon ou mauvais. Pour un problème en cours, écrivez aussi au SAV : nous pourrons vous répondre directement." },
+    ],
+    liens: { Navigation: [{ url: "/services/", nom: "Nos services" }, { url: "/trajets/", nom: "Trajets et prix" }, { url: "/guides/", nom: "Guides et prix" }] },
+    fil: [{ nom: "Avis SECOTO", url: "/avis/" }],
+    cta: { texte: "Calculer mon prix", slug: "avis" },
+    renovation: false,
   };
 }

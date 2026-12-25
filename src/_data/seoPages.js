@@ -889,7 +889,7 @@ for (const p of pagesTrajets) {
 }
 
 // ================================================================ SERVICES, RÉGIONS, HUBS
-import { pagesServices, pageAPropos } from "./seo/services.js";
+import { pagesServices, pageAPropos, pageAvis } from "./seo/services.js";
 import { pagesGuides } from "./seo/guides.js";
 import { pagesGuidesPlus } from "./seo/guidesPlus.js";
 import { pagesPros } from "./seo/pros.js";
@@ -960,6 +960,7 @@ const pagesRegions = regions.map(pageRegion);
 
 const services = pagesServices({ euros, nf, duree, route, ville, tarif, convoyage, L, V, C, SERVICES, urlTrajet, urlVille, TRAJETS_INDEX });
 const aPropos = pageAPropos({ MISSIONS, texteMission, L });
+const avis = pageAvis({ MISSIONS, texteMission });
 
 const pubTrajets = pagesTrajets.filter(publiees);
 const hubTrajets = {
@@ -1030,14 +1031,14 @@ for (const p of [...services, ...guides]) p.sim = { cat: p.cle === "guide-prix-m
 for (const p of services) p.liens.Guides = [GUIDES[0], GUIDES[1], GUIDES[3]];
 const pros = pagesPros({ euros, L, V });
 hubServices.liens.Navigation.push({ url: "/guides/", nom: "Guides et prix" }, { url: "/professionnels/", nom: "Professionnels" });
-const toutes = [...toutesPages, ...services, ...pagesRegions, hubTrajets, hubVilles, hubServices, aPropos, ...guides, ...pros]
+const toutes = [...toutesPages, ...services, ...pagesRegions, hubTrajets, hubVilles, hubServices, aPropos, avis, ...guides, ...pros]
   .map((p) => ({ ...p, lastmod: LASTMOD, liens: p.liens || {} }));
 
 const pagesPubliees = toutes.filter(publiees);
 // Liens vers des pages non publiées (lot suivant ou rejet) : retirés.
 const URLS = new Set(pagesPubliees.map((p) => p.url).concat(["/", "/professionnels/", "/mentions-legales/", "/black-friday-noel/"]));
 for (const p of pagesPubliees) {
-  const filtreLien = (x) => URLS.has(x.url) && x.url !== p.url;
+  const filtreLien = (x) => x.url.startsWith("https://") || (URLS.has(x.url) && x.url !== p.url);
   for (const k of Object.keys(p.liens || {})) { p.liens[k] = p.liens[k].filter(filtreLien); if (!p.liens[k].length) delete p.liens[k]; }
   for (const s of p.sections || []) {
     if (s.liensListe) s.liensListe = s.liensListe.filter(filtreLien);

@@ -53,7 +53,7 @@
     {%- endif %}
     {%- if sec.ul %}<ul>{% for x in sec.ul %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
     {%- if sec.ol %}<ol>{% for x in sec.ol %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
-    {%- if sec.liensListe and sec.liensListe.length %}<ul class="seo-liens">{% for x in sec.liensListe %}<li><a href="{{ x.url }}">{{ x.nom }}</a></li>{% endfor %}</ul>{% endif %}
+    {%- if sec.liensListe and sec.liensListe.length %}<ul class="seo-liens">{% for x in sec.liensListe %}<li><a href="{{ x.url }}"{% if x.url.startsWith("https://") %} target="_blank" rel="noopener"{% endif %}>{{ x.nom }}</a></li>{% endfor %}</ul>{% endif %}
   </section>
   {%- endfor %}
 

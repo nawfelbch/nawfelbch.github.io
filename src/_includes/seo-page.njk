@@ -45,6 +45,13 @@
       <tbody>{% for l in sec.tableauVehicule %}<tr><th scope="row">{% if l.url %}<a href="{{ l.url }}">{{ l.nom }}</a>{% else %}{{ l.nom }}{% endif %}</th><td>{{ l.km }}</td><td>{{ l.duree }}</td><td>{{ l.standard }}</td><td>{{ l.express }}</td></tr>{% endfor %}</tbody>
     </table></div>
     {%- endif %}
+    {%- if sec.tableauPrix %}
+    <div class="seo-table"><table>
+      <caption>{{ sec.tableauPrix.titre }}</caption>
+      <thead><tr>{% for c in sec.tableauPrix.entetes %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for l in sec.tableauPrix.lignes %}<tr>{% for c in l %}{% if loop.first %}<th scope="row">{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+    {%- endif %}
     {%- if sec.tableauExemples %}
     <div class="seo-table"><table>
       <thead><tr><th scope="col">Trajet</th><th scope="col">Distance</th>{% for c in sec.colonnes %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>

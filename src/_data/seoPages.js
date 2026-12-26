@@ -177,11 +177,13 @@ const GUIDES = [
 const GUIDE_MOTO = { url: "/guides/prix-transport-moto/", nom: "Prix du transport de moto" };
 const urlVehiculeVille = (cle, v) => `/${VEHICULES[cle].slug}/${v.slug}/`;
 const SERVICES = {
-  plateau: { url: "/services/transport-plateau/", nom: "Transport sur plateau" },
+  plateau: { url: "/services/transport-plateau/", nom: "Transport sur plateau", ancre: "Prix du transport de voiture sur plateau" },
   porteVoitures: { url: "/services/porte-voitures/", nom: "Transport en porte-voitures" },
-  convoyage: { url: "/services/convoyage/", nom: "Convoyage par chauffeur" },
-  accidente: { url: "/services/vehicule-accidente/", nom: "Véhicule en panne ou accidenté" },
+  convoyage: { url: "/services/convoyage/", nom: "Convoyage par chauffeur", ancre: "Tarif du convoyage de voiture" },
+  accidente: { url: "/services/vehicule-accidente/", nom: "Véhicule en panne ou accidenté", ancre: "Transport de voiture en panne ou non roulante" },
 };
+// Lien vers une page service, avec les mots que les gens tapent (Search Console, 26/12/2026).
+const lienService = (cle) => ({ url: SERVICES[cle].url, nom: SERVICES[cle].ancre || SERVICES[cle].nom });
 
 // ---------------------------------------------------------------- missions
 function missionsProches(deps) {
@@ -359,8 +361,9 @@ function pageTrajet(a, b, r, lot) {
     "Pour aller plus loin": [
       { url: urlVille(a), nom: `Transport de véhicule ${aVille(a.nom)}` },
       { url: urlVille(b), nom: `Transport de véhicule ${aVille(b.nom)}` },
-      { url: SERVICES.plateau.url, nom: SERVICES.plateau.nom },
-      { url: SERVICES.convoyage.url, nom: SERVICES.convoyage.nom },
+      lienService("plateau"),
+      lienService("convoyage"),
+      lienService("accidente"),
       { url: urlModeVille("plateau", a), nom: `Transport sur plateau ${aVille(a.nom)}` },
       { url: urlModeVille("convoyage", b), nom: `Convoyage de voiture ${aVille(b.nom)}` },
       { url: urlRegion(b.regionSlug), nom: `Transport de véhicule ${enRegion(b.region)}` },
@@ -502,7 +505,7 @@ function pageVille(v, lot) {
   ];
   const liens = {
     [`Trajets au départ ${deVille(v.nom)}`]: lignes.slice(0, 8).map((l) => ({ url: l.url, nom: `${v.nom} → ${l.nom}` })),
-    "Services": Object.values(SERVICES).map((s) => ({ url: s.url, nom: s.nom })),
+    "Services": Object.keys(SERVICES).map(lienService),
     Guides: [GUIDES[0], GUIDES[1]],
     "Autour": [{ url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` }, { url: "/villes/", nom: "Toutes les villes" }],
   };
@@ -668,7 +671,7 @@ function pageVehiculeVille(cle, v, lot) {
     liens: {
       [`Autres véhicules ${aVille(v.nom)}`]: autresVeh,
       Guides: [cle === "moto" ? GUIDE_MOTO : GUIDES[0], cle === "nonRoulant" || cle === "collection" ? GUIDES[3] : GUIDES[2]],
-      "Pour aller plus loin": [{ url: urlVille(v), nom: `Transport de véhicule ${aVille(v.nom)}` }, { url: cle === "nonRoulant" ? SERVICES.accidente.url : SERVICES.plateau.url, nom: cle === "nonRoulant" ? SERVICES.accidente.nom : SERVICES.plateau.nom }, { url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` }],
+      "Pour aller plus loin": [{ url: urlVille(v), nom: `Transport de véhicule ${aVille(v.nom)}` }, lienService(cle === "nonRoulant" ? "accidente" : "plateau"), { url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` }],
     },
     fil: [{ nom: "Villes", url: "/villes/" }, { nom: v.nom, url: urlVille(v) }, { nom: veh.titre, url: urlVehiculeVille(cle, v) }],
     cta: { texte: `Calculer le prix pour ${veh.mon}`, slug: `${veh.slug}-${v.slug}` },
@@ -833,7 +836,7 @@ function pageModeVille(mode, v, lot = 1) {
       "Pour aller plus loin": [
         { url: urlVille(v), nom: `Transport de véhicule ${Av}` },
         { url: urlModeVille(autre, v), nom: conv ? `Transport sur plateau ${Av}` : `Convoyage de voiture ${Av}` },
-        { url: conv ? SERVICES.convoyage.url : SERVICES.plateau.url, nom: conv ? SERVICES.convoyage.nom : SERVICES.plateau.nom },
+        lienService(conv ? "convoyage" : "plateau"),
         { url: urlRegion(v.regionSlug), nom: `Transport de véhicule ${enRegion(v.region)}` },
       ],
       Guides: [GUIDES[1], GUIDES[0]],
@@ -958,7 +961,7 @@ function pageRegion(reg) {
 }
 const pagesRegions = regions.map(pageRegion);
 
-const services = pagesServices({ euros, nf, duree, route, ville, tarif, convoyage, L, V, C, SERVICES, urlTrajet, urlVille, TRAJETS_INDEX });
+const services = pagesServices({ euros, nf, duree, route, ville, tarif, convoyage, L, V, T, C, SERVICES, urlTrajet, urlVille, TRAJETS_INDEX });
 const aPropos = pageAPropos({ MISSIONS, texteMission, L });
 const avis = pageAvis({ MISSIONS, texteMission });
 

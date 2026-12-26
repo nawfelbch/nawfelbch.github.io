@@ -80,6 +80,8 @@
       </fieldset>
       <p class="sim-detail" id="sim-eco" hidden></p>
       <div class="sim-alt" id="sim-alt"{% if not pre.alt %} hidden{% endif %}>{{ pre.alt }}</div>
+      {#- L'autre formule, à un geste : simulateur.js tient le texte et le prix à jour. -#}
+      <button type="button" class="sim-autre" id="sim-autre" data-mode="{{ pre.autre.mode if pre.autre }}"{% if not pre.autre %} hidden{% endif %}>{{ pre.autre.texte if pre.autre }}</button>
       <div class="sim-envoi" id="sim-envoi">
         <div class="sim-field">
           <label for="sim-modele">Marque et modèle</label>

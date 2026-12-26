@@ -191,6 +191,9 @@ nav a:not(.btn-nav):hover::after{right:0;}
 .offres-titre .acc{color:#f5620f;}
 .offres-note{max-width:60rem;margin:1.2rem auto 0;text-align:center;}
 .sim-alt{color:var(--txt3);font-size:.8rem;line-height:1.45;}
+.sim .sim-autre{display:block;width:100%;min-height:44px;margin-top:.5rem;padding:.5rem .8rem;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--txt);font:600 .84rem/1.35 var(--font-b);cursor:pointer;}
+.sim .sim-autre:hover,.sim .sim-autre:focus-visible{border-color:#f5620f;}
+.sim .sim-autre[hidden]{display:none;}
 .sim-envoi{display:flex;flex-direction:column;gap:.7rem;text-align:left;margin-top:.4rem;}
 .sim-envoi .sim-book{width:100%;border:none;cursor:pointer;}
 .sim-envoi .sim-book:disabled{opacity:.75;cursor:progress;}

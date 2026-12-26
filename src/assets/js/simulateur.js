@@ -210,6 +210,13 @@
   // Le convoyage suppose un véhicule qui roule et qui se conduit (voiture ou utilitaire).
   function convoyagePossible(cat, rolling) { return rolling && (CLASSE[cat] === 'voiture' || cat === 'utilitaire'); }
 
+  // Bouton « autre formule » : prix arrondi et économie éventuelle par rapport au prix affiché.
+  function autreFormule(mode, prixVu, prixAutre) {
+    const vers = mode === 'convoyage' ? 'plateau' : 'convoyage', p = Math.round(prixAutre);
+    return { mode: vers, ecart: Math.round(prixVu) - p,
+      texte: (vers === 'plateau' ? 'Sur plateau, sans rouler : ' : 'En convoyage : ') + p.toLocaleString('fr-FR') + ' €' };
+  }
+
   // Exposé pour le simulateur pro (pro.js) et les tests.
   // Image du véhicule choisi : seul en convoyage, chargé sur le camion en plateau.
   // Caravane et camping-car n'ont pas d'image : le camion plateau seul.
@@ -217,7 +224,7 @@
     const v = CLASSE[cat] === 'autre' ? '' : CLASSE[cat] || '';
     return 'vehicule-' + (mode === 'plateau' ? (v ? 'plateau-' + v : 'camion-plateau') : v || 'camion-plateau') + '.webp';
   };
-  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, visuel, origine, count: CITIES.length, cities: CITIES };
+  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, autreFormule, convoyagePossible, norm, visuel, origine, count: CITIES.length, cities: CITIES };
 
   const $ = id => document.getElementById(id);
   const form = $('sim'); if (!form) return;
@@ -358,6 +365,22 @@
   const EXPRESS_JOURS = Math.round(V3.express.delai_h / 24);
   // Aujourd'hui ou demain : moins de 48 h, l'Express s'impose.
   const departProche = () => fJour.value >= jourDans(0) && fJour.value < jourDans(EXPRESS_JOURS);
+  // L'autre formule (convoyage ou plateau), à un geste, avec son prix. L'écart n'est
+  // annoncé qu'en faveur du client et face au prix Standard, jamais face à l'Express.
+  const autre = $('sim-autre');
+  let autreVu = null;
+  function majAutre() {
+    autre.hidden = !autreVu;
+    if (!autreVu) return;
+    autre.dataset.mode = autreVu.mode;
+    autre.textContent = autreVu.texte + (autreVu.ecart > 0 && !express ? ', ' + eur(autreVu.ecart) + ' de moins' : '');
+  }
+  autre.addEventListener('click', () => {
+    const r = form.querySelector('input[name="sim-mode"][value="' + autre.dataset.mode + '"]');
+    if (!r || r.disabled) return;
+    r.checked = true;
+    compute(false);
+  });
   function majDelai(urgent) {
     express = Boolean(urgent && prixVus);
     delais.forEach(r => { r.checked = (r.value === 'express') === express; });
@@ -366,6 +389,7 @@
     $('sim-jour-hint').textContent = !express ? '' : departProche()
       ? 'Départ aujourd’hui ou demain : comptez jusqu’à 20 % de plus que l’estimation Express.'
       : 'Express : votre demande est signalée urgente aux transporteurs.';
+    majAutre();
     if (!prixVus) return;
     const p = express ? prixVus.express : prixVus.standard;
     $('sim-price').textContent = eur(p);
@@ -385,6 +409,7 @@
   });
   function resetEnvoi() {
     $('sim-envoi').hidden = false; merci.hidden = true; envoiErr.textContent = '';
+    majAutre();
     suivi = null; defi.hidden = suivre.hidden = true;
   }
 
@@ -459,7 +484,7 @@
       annoncerEnvoi(express
         ? '✓ Demande Express envoyée aux transporteurs vérifiés, signalée urgente. Vous recevez leurs devis par SMS et par e-mail dès qu’ils répondent (pensez aux indésirables).'
         : '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).');
-      $('sim-envoi').hidden = true; merci.hidden = false;
+      $('sim-envoi').hidden = true; merci.hidden = false; autre.hidden = true;
       merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (recu.suivi) ouvrirSuite(recu.suivi);
     } catch (e) {
@@ -555,10 +580,11 @@
     const alt = $('sim-alt');
     if (convoyable) {
       alt.textContent = mode === 'convoyage'
-        ? 'Convoyage : un chauffeur conduit votre véhicule, assuré et en état de circuler. Sur plateau (Standard) : ' + eur(priceFor('plateau', cat, km, true, a, b)) + '.'
-        : 'Plateau : votre véhicule est chargé, aucun kilomètre ajouté au compteur. En convoyage : ' + eur(priceFor('convoyage', cat, km, true, a, b)) + '.';
+        ? 'Convoyage : un chauffeur conduit votre véhicule, assuré et en état de circuler.'
+        : 'Plateau : votre véhicule est chargé, aucun kilomètre ajouté au compteur.';
       alt.hidden = false;
     } else alt.hidden = true;
+    autreVu = convoyable ? autreFormule(mode, price, priceFor(plateau ? 'convoyage' : 'plateau', cat, km, true, a, b)) : null;
 
     // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
     const url = lienApp({ service: mode, from: nomLieu(a), to: nomLieu(b), gabarit: cat, roulant: rolling ? '1' : '0' });

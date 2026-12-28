@@ -14,7 +14,11 @@ const rep = (etat) => ({ ok: true, json: async () => ({ etat }) });
 test("panne, réseau coupé ou service absent : la demande part quand même", async () => {
   for (const r of [null, { ok: false }, rep("passe"), rep("deja")]) assert.equal((await verifier(r)).ok, true);
 });
-test("numéro fixe ou trop de codes : rien n'est envoyé, le visiteur sait pourquoi", async () => {
+test("numéro fixe : annoncé au service, texte pour l'e-mail", () => {
+  const js = lire("src/assets/js/verif-tel.js");
+  assert.match(js, /trajet, fixe: true/); assert.match(js, /canal === 'email'/); assert.match(js, /Confirmez votre e-mail/);
+});
+test("e-mail invalide avec un fixe, ou trop de codes : rien n'est envoyé, le visiteur sait pourquoi", async () => {
   for (const e of ["fixe", "trop"]) { const v = await verifier(rep(e)); assert.equal(v.ok, false); assert.ok(v.message.length > 20); }
 });
 test("les deux formulaires du site passent par le code, avant l'envoi", () => {

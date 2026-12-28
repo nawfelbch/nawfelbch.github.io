@@ -1,6 +1,7 @@
 /* Code SMS avant l'envoi d'une demande : le client confirme son mobile sans quitter la page.
    window.secotoVerifTel({ tel, email, trajet, zone, bouton }) → { ok, message? }
-   Service absent, SMS en panne ou réseau coupé : ok, la demande part quand même. */
+   Numéro fixe : le code part par e-mail (réponse canal « email »).
+   Service absent, envoi en panne ou réseau coupé : ok, la demande part quand même. */
 (() => {
   'use strict';
   const URL_VERIF = 'https://app.secoto-transport.fr/.netlify/functions/verif-telephone';
@@ -15,20 +16,23 @@
   const creer = (nom, props, ...enfants) => { const e = Object.assign(document.createElement(nom), props); e.append(...enfants); return e; };
 
   window.secotoVerifTel = async ({ tel, email, trajet, zone, bouton }) => {
-    const demande = { action: 'envoyer', tel, email, trajet };
+    const demande = { action: 'envoyer', tel, email, trajet, fixe: true };
     const r = await appeler(demande);
-    if (r.etat === 'fixe') return { ok: false, message: 'Indiquez un numéro de mobile (06 ou 07) : vos offres arrivent par SMS.' };
+    if (r.etat === 'fixe') return { ok: false, message: 'Vérifiez votre e-mail : le code y est envoyé pour un numéro fixe.' };
     if (r.etat === 'trop') return { ok: false, message: TROP };
     if (r.etat !== 'code') return { ok: true };
+    const mail = r.canal === 'email';
     let id = r.id, occupe = false, minuteur;
     return new Promise(finir => {
       const champ = creer('input', { type: 'text', id: 'verif-code', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 4, placeholder: '0000' });
       const msg = creer('p', { className: 'sim-err' }); msg.setAttribute('role', 'alert');
       const renvoi = creer('button', { type: 'button', className: 'verif-lien' });
-      const corriger = creer('button', { type: 'button', className: 'verif-lien', textContent: 'Corriger mon numéro' });
+      const corriger = creer('button', { type: 'button', className: 'verif-lien', textContent: mail ? 'Corriger mes coordonnées' : 'Corriger mon numéro' });
       const boite = creer('div', { className: 'verif-tel sim-field' },
-        creer('strong', { textContent: 'Confirmez votre mobile' }),
-        creer('p', { textContent: 'Code à 4 chiffres envoyé par SMS au ' + tel + '. Votre demande part juste après.' }),
+        creer('strong', { textContent: mail ? 'Confirmez votre e-mail' : 'Confirmez votre mobile' }),
+        creer('p', { textContent: mail
+          ? 'Code à 4 chiffres envoyé à ' + email + '. Votre demande part juste après. Regardez aussi vos indésirables.'
+          : 'Code à 4 chiffres envoyé par SMS au ' + tel + '. Votre demande part juste après.' }),
         creer('label', { htmlFor: 'verif-code', textContent: 'Votre code' }), champ, msg, renvoi, corriger);
       const fermer = resultat => { clearInterval(minuteur); boite.remove(); if (bouton) bouton.hidden = false; finir(resultat); };
       const compter = () => {
@@ -43,7 +47,7 @@
         const { etat } = await appeler({ action: 'confirmer', id, code });
         if (etat === 'ok' || etat === 'passe') return fermer({ ok: true });
         occupe = champ.disabled = false; champ.value = '';
-        msg.textContent = etat === 'faux' ? 'Code incorrect. Vérifiez le SMS.' : 'Ce code n’est plus valable. Demandez-en un nouveau.';
+        msg.textContent = etat === 'faux' ? 'Code incorrect. Vérifiez ' + (mail ? 'l’e-mail.' : 'le SMS.') : 'Ce code n’est plus valable. Demandez-en un nouveau.';
         champ.focus();
       });
       // Entrée ne doit pas envoyer une deuxième fois le formulaire autour.

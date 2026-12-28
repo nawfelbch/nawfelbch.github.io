@@ -475,6 +475,10 @@
     if (vImg) departImg.src = vBase + visuel(trajetVu.cat, express ? 'plateau' : trajetVu.mode);
     try {
       if (!cle) throw new Error('navigateur ancien');
+      if (window.secotoVerifTel) {
+        const v = await window.secotoVerifTel({ tel, email, trajet: demande.depart + ' → ' + demande.arrivee, zone: $('sim-envoi'), bouton: envoyer });
+        if (!v.ok) { envoiErr.textContent = v.message; fTel.focus(); return; }
+      }
       const r = await fetch(APP_URL + '.netlify/functions/devis-vitrine', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle, ...demande, origine: origine() })
       });

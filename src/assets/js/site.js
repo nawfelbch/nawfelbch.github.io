@@ -355,11 +355,17 @@
       // Plusieurs véhicules : pas d'estimation automatique, les transporteurs chiffrent.
       estimer: !(plateau && g('f-nb-motos') && g('f-nb-motos') !== '1')
     };
-    const pont = (cle && demande.depart.length >= 2 && demande.arrivee.length >= 2)
-      ? fetch('https://app.secoto-transport.fr/.netlify/functions/devis-vitrine', {
+    const complet = cle && demande.depart.length >= 2 && demande.arrivee.length >= 2;
+    // Mobile confirmé par un code SMS, dans la page. Refus : le visiteur corrige son numéro, rien n'est envoyé.
+    const verif = complet && window.secotoVerifTel
+      ? window.secotoVerifTel({ tel, email, trajet: demande.depart + ' → ' + demande.arrivee, zone: msg.parentNode, bouton: btn }) : Promise.resolve({ ok: true });
+    const pont = verif.then(v => {
+      if (!v.ok) throw Object.assign(new Error('mobile'), { refus: v });
+      if (!complet) throw new Error('incomplet');
+      return fetch('https://app.secoto-transport.fr/.netlify/functions/devis-vitrine', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(demande)
-        })
-      : Promise.reject(new Error('incomplet'));
+        });
+    });
     pont.then(async r => {
       if (r.status === 429) {
         dire('Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.', true);
@@ -370,10 +376,11 @@
       const { estimation } = await r.json().catch(() => ({}));
       reussi('✓ Demande envoyée aux transporteurs vérifiés : vous recevez leurs devis par SMS et par e-mail sous 48 h.'
         + (estimation > 0 ? ' Estimation indicative : ' + Math.round(estimation / 100).toLocaleString('fr-FR') + ' €. Le prix final est celui du transporteur que vous choisissez.' : ''));
-    }).catch(() => ancien().catch(() => {
-      dire('L’envoi n’a pas abouti. Réessayez ou écrivez au SAV via la rubrique SAV.', true);
-      if (btn) { btn.disabled = false; btn.textContent = libelle; }
-    }));
+    }).catch(e => {
+      const rendre = () => { if (btn) { btn.disabled = false; btn.textContent = libelle; } };
+      if (e.refus) { dire(e.refus.message, true); rendre(); return; }
+      return ancien().catch(() => { dire('L’envoi n’a pas abouti. Réessayez ou écrivez au SAV via la rubrique SAV.', true); rendre(); });
+    });
   });
 
   /* ── Contact : ouvre la messagerie avec le message prêt ── */

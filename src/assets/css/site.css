@@ -906,3 +906,8 @@ nav.fil a:not(.btn-nav)::after{display:none;}
 [data-theme="light"] .tarif-feats a{color:#b23f00;}
 [data-theme="light"] .hero-desc,[data-theme="light"] .trust-item{color:var(--txt2) !important;}
 [data-theme="light"] .hero-title .line-3{color:rgba(10,22,40,.5) !important;-webkit-text-fill-color:rgba(10,22,40,.5) !important;}
+.verif-tel{display:grid;gap:.6rem;margin:.8rem 0;padding:1rem;border:1px solid var(--orange);border-radius:12px;text-align:left;color:var(--txt);}
+.verif-tel p{margin:0;font-size:.92rem;line-height:1.45;}
+.verif-tel input{width:100%;box-sizing:border-box;min-height:58px;font-size:1.7rem;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums;}
+.verif-lien{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;}
+.verif-lien:disabled{opacity:.65;text-decoration:none;cursor:default;}

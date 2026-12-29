@@ -16,13 +16,6 @@
   // Belgique et Allemagne : liste commune avec le simulateur de l'accueil (simulateur.js).
   const ETRANGER = S.etrangeres, etranger = S.etranger;
 
-  // Suggestions : villes françaises du simulateur + Belgique / Allemagne.
-  requestAnimationFrame(() => {
-    const dl = $('simpro-villes'), frag = document.createDocumentFragment();
-    [...S.cities.map(c => c.n), ...ETRANGER.map(v => v.n)].forEach(n => { const o = document.createElement('option'); o.value = n; frag.appendChild(o); });
-    dl.replaceChildren(frag);
-  });
-
   // SIREN : 9 chiffres (espaces, points ou tirets acceptés). Aucun autre
   // contrôle : l'inscription pro donne un accès immédiat.
   function sirenValide(v) {

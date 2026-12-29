@@ -145,7 +145,7 @@
   // Jamais de prix sur un lieu deviné : un nom de commune doit correspondre exactement
   // (« Berlin » ne devient pas « Berling ») ; sinon l'internaute choisit dans la liste
   // ou passe par l'application.
-  const versLieu = f => ({ n: f.properties.city || f.properties.name, la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], d: T.departement({ cp: f.properties.postcode }) });
+  const versLieu = f => ({ n: f.properties.city || f.properties.name, la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], cp: f.properties.postcode, d: T.departement({ cp: f.properties.postcode }) });
   const outreMer = f => /^9[78]/.test(String(f.properties.postcode || f.properties.citycode || ''));
   async function geocode(q) {
     const txt = String(q).trim().slice(0, 200);
@@ -224,39 +224,21 @@
     const v = CLASSE[cat] === 'autre' ? '' : CLASSE[cat] || '';
     return 'vehicule-' + (mode === 'plateau' ? (v ? 'plateau-' + v : 'camion-plateau') : v || 'camion-plateau') + '.webp';
   };
-  window.__secotoSim = { etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, autreFormule, convoyagePossible, norm, visuel, origine, count: CITIES.length, cities: CITIES };
+  // Menu des villes (villes.js) : grandes villes du site puis Belgique et Allemagne, dès deux lettres.
+  // Un nom porté par plusieurs lieux attend la liste des communes, avec leur code postal.
+  function locales(q) {
+    const k = norm(q);
+    if (k.length < 2) return [];
+    return [...CITIES.filter(c => norm(c.n).startsWith(k) && !HOMONYMES[norm(c.n)]).slice(0, 4).map(c => ({ v: c.n, la: c.la, lo: c.lo, detail: c.d === 'MC' ? '' : c.d })),
+      ...ETRANGER.filter(e => e.cles.some(c => c.startsWith(k))).slice(0, 2).map(e => ({ v: e.n + ', ' + PAYS[e.pays], pays: e.pays }))];
+  }
+  window.__secotoSim = { locales, etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, autreFormule, convoyagePossible, norm, visuel, origine, count: CITIES.length, cities: CITIES };
 
   const $ = id => document.getElementById(id);
   const form = $('sim'); if (!form) return;
   const fFrom = $('sim-from'), fTo = $('sim-to');
   const go = $('sim-go'), res = $('sim-result');
   const eur = n => Math.round(n).toLocaleString('fr-FR') + ' €';
-
-  // Liste de suggestions (datalist) remplie après le premier affichage.
-  const dl = $('sim-cities');
-  function fillList(names) {
-    const frag = document.createDocumentFragment(), seen = new Set();
-    names.forEach(n => { if (!n || seen.has(n)) return; seen.add(n); const o = document.createElement('option'); o.value = n; frag.appendChild(o); });
-    dl.replaceChildren(frag);
-  }
-  requestAnimationFrame(() => fillList(CITIES.map(c => c.n)));
-  let suggestTimer = null, suggestSeq = 0;
-  function suggest(input) {
-    clearTimeout(suggestTimer);
-    const q = input.value.trim();
-    if (q.replace(/\s/g, '').length < 3 || findLocal(q)) return;
-    suggestTimer = setTimeout(async () => {
-      const seq = ++suggestSeq;
-      try {
-        const feats = await geoFetch({ q, limit: '6', autocomplete: '1', type: 'municipality' });
-        if (seq !== suggestSeq) return;
-        const ban = feats.map(f => f.properties.city + (f.properties.postcode ? ' (' + f.properties.postcode + ')' : ''));
-        const k = norm(q);
-        const local = k.length >= 2 ? [...CITIES.filter(c => norm(c.n).startsWith(k)).slice(0, 4).map(c => c.n), ...ETRANGER.filter(e => e.cles.some(c => c.startsWith(k))).slice(0, 3).map(nomLieu)] : [];
-        if (ban.length || local.length) fillList([...ban, ...local]);
-      } catch (e) { /* la liste locale reste en place */ }
-    }, 250);
-  }
 
   function setErr(input, msg) {
     $(input.id + '-err').textContent = msg || '';
@@ -280,7 +262,7 @@
   const nomLieu = l => l.pays ? l.n + ', ' + PAYS[l.pays] : l.n;
   const nomVu = l => l.pays ? l.n + ' (' + PAYS[l.pays] + ')' : VILLES_DOUBLES.includes(norm(l.n)) && l.d ? l.n + ' (' + l.d + ')' : l.n;
 
-  let shown = false;
+  let shown = false, dejaVu = false;
 
   // Le client choisit sa prestation ; le plateau s'impose quand le convoyage est impossible.
   function syncMode(convoyable, cat, rolling) {
@@ -464,7 +446,12 @@
     envoiErr.textContent = '';
     const faux = [fModele, fJour, fTel, fEmail, fIdeal].find(f => f.getAttribute('aria-invalid'));
     if (faux) { faux.focus(); return; }
-    const lieu = (champ, ville) => (ville.pays ? nomLieu(ville) : champ.value.replace(/[<>\r\n]/g, ' ').trim() || ville.n).slice(0, 100);
+    // Une adresse complète (« 10 rue de Rivoli Paris ») part sous le nom de sa commune : la rue ne regarde que le transporteur choisi.
+    const lieu = (champ, ville) => {
+      const texte = champ.value.replace(/[<>\r\n]/g, ' ').trim();
+      if (ville.pays) return nomLieu(ville).slice(0, 100);
+      return (/\d/.test(texte.replace(/\b\d{5}\b/, '')) ? ville.n + (ville.cp ? ' (' + ville.cp + ')' : '') : texte || ville.n).slice(0, 100);
+    };
     const demande = {
       depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
       roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, express, tel, email, contact: email, ...(ideal ? { prix_espere: ideal } : {}),
@@ -535,7 +522,6 @@
     const ambigu = [[fFrom, a], [fTo, b]].find(([, x]) => x && x.ambigu);
     if (ambigu) {
       const [champ, x] = ambigu;
-      fillList(x.ambigu);
       proposer(champ, x.ambigu);
       res.hidden = true; go.hidden = false; shown = false; publish(null);
       if (fromSubmit) champ.focus();
@@ -612,7 +598,7 @@
       const r = res.getBoundingClientRect();
       if (r.bottom > window.innerHeight - 8 || r.top < 70) res.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    shown = true;
+    shown = dejaVu = true;
   }
 
   // Informe le reste de la page (CTA répétés, barre mobile) du prix affiché.
@@ -632,11 +618,15 @@
     syncMode(convoyagePossible(cat, rolling), cat, rolling);
     if (shown) compute(false);
   });
+  // Ville prise dans le menu : l'erreur s'efface, et un prix déjà demandé se met à jour sans nouveau clic.
+  [fFrom, fTo].forEach(f => f.addEventListener('secoto:ville', () => {
+    setErr(f, '');
+    if (dejaVu && fFrom.value.trim() && fTo.value.trim()) compute(true);
+  }));
   // Pendant la frappe : pas de message d'erreur, on attend deux villes reconnues.
   [fFrom, fTo].forEach(f => f.addEventListener('input', () => {
     if (f.getAttribute('aria-invalid')) setErr(f, '');
     if (!fb.hidden) { fb.hidden = true; go.hidden = false; }
-    suggest(f);
     if (!shown) return;
     if (findLocal(fFrom.value) && findLocal(fTo.value)) compute(false);
     else { seq++; res.hidden = true; go.hidden = false; shown = false; publish(null); }

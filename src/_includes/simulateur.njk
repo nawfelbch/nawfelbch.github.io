@@ -101,8 +101,14 @@
         </div>
         <div class="sim-field">
           <label for="sim-email">Votre e-mail</label>
-          <input type="email" id="sim-email" maxlength="120" placeholder="nom@exemple.fr" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="sim-email-err" />
+          <input type="email" id="sim-email" maxlength="120" placeholder="nom@exemple.fr" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-describedby="sim-email-err" />
           <p class="sim-err" id="sim-email-err" role="alert"></p>
+        </div>
+        <div class="sim-field">
+          <label for="sim-ideal">Votre prix idéal, en euros (facultatif)</label>
+          <input type="text" id="sim-ideal" maxlength="12" placeholder="Ex. 450" inputmode="decimal" autocomplete="off" enterkeyhint="send" aria-describedby="sim-ideal-hint sim-ideal-err" />
+          <p class="sim-hint" id="sim-ideal-hint">Les transporteurs le voient et restent libres de leur prix.</p>
+          <p class="sim-err" id="sim-ideal-err" role="alert"></p>
         </div>
         <button type="button" class="btn sim-book" id="sim-book">Recevoir mes devis</button>
         <p class="sim-err" id="sim-envoi-err" role="alert"></p>

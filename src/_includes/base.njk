@@ -73,6 +73,7 @@
   {%- else %}
   <script id="secoto-bareme" type="application/json">{{ prix.bareme | json | safe }}</script>
   {%- endif %}
+  <script src="/assets/js/villes.js?v={{ build.version }}" defer></script>
   <script src="/assets/js/tarif.js?v={{ build.version }}" defer></script>
   <script src="/assets/js/simulateur.js?v={{ build.version }}" defer></script>
   {%- if simulateurPro %}

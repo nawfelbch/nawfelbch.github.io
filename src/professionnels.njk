@@ -49,16 +49,15 @@ fil:
         <div class="sim-row">
           <div class="sim-field">
             <label for="simpro-from">Enlèvement</label>
-            <input type="text" id="simpro-from" list="simpro-villes" placeholder="Ville ou code postal" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="simpro-from-err" />
+            <input type="text" id="simpro-from" data-ville="simpro-to" placeholder="Ville ou code postal" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="simpro-from-err" />
             <p class="sim-err" id="simpro-from-err" role="alert"></p>
           </div>
           <div class="sim-field">
             <label for="simpro-to">Livraison</label>
-            <input type="text" id="simpro-to" list="simpro-villes" placeholder="Ville ou code postal" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="simpro-to-err" />
+            <input type="text" id="simpro-to" data-ville placeholder="Ville ou code postal" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="simpro-to-err" />
             <p class="sim-err" id="simpro-to-err" role="alert"></p>
           </div>
         </div>
-        <datalist id="simpro-villes"></datalist>
         <div class="sim-row">
           <div class="sim-field">
             <label for="simpro-cat">Véhicule</label>

@@ -24,16 +24,15 @@
     <div class="sim-row">
       <div class="sim-field">
         <label for="sim-from">Départ</label>
-        <input type="text" id="sim-from"{% if pre.depart %} value="{{ pre.depart }}"{% endif %} list="sim-cities" placeholder="Ville, code postal ou adresse" inputmode="text" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="sim-from-err" />
+        <input type="text" id="sim-from"{% if pre.depart %} value="{{ pre.depart }}"{% endif %} data-ville="sim-to" autocomplete="off" placeholder="Ville, code postal ou adresse" inputmode="text" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="sim-from-err" />
         <p class="sim-err" id="sim-from-err" role="alert"></p>
       </div>
       <div class="sim-field">
         <label for="sim-to">Arrivée</label>
-        <input type="text" id="sim-to"{% if pre.arrivee %} value="{{ pre.arrivee }}"{% endif %} list="sim-cities" placeholder="Ville, code postal ou adresse" inputmode="text" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="sim-to-err" />
+        <input type="text" id="sim-to"{% if pre.arrivee %} value="{{ pre.arrivee }}"{% endif %} data-ville autocomplete="off" placeholder="Ville, code postal ou adresse" inputmode="text" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="sim-to-err" />
         <p class="sim-err" id="sim-to-err" role="alert"></p>
       </div>
     </div>
-    <datalist id="sim-cities"></datalist>
 
     <fieldset class="sim-seg">
       <legend>Prestation</legend>

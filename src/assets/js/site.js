@@ -105,6 +105,55 @@
     if (r) { prov = { type: 'referent', ...r }; ecrireProv(prov); }
   })();
 
+  /* ── Nombre de visites, anonyme (247) ──
+     Un numéro tiré au hasard vit dans l'onglet et s'efface à sa fermeture. Sont envoyés :
+     l'étape (visite, simulateur, estimation, demande…), la provenance, la page d'arrivée et
+     téléphone ou ordinateur. Jamais le contenu saisi, aucun cookie. Chaque étape compte une
+     fois par visite. Refus possible dans les mentions légales. Un échec est ignoré. */
+  const SUPA_URL = 'https://znnigxmzacukpfueqfrh.supabase.co';
+  const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpubmlneG16YWN1a3BmdWVxZnJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyODQ2NzgsImV4cCI6MjA5MTg2MDY3OH0.YNnKgsxm5AoorOsk-FVRWBgP2AVFI6rZKSmlbUSsfXo';
+  const SANS_MESURE = 'secoto_sans_mesure';
+  const refuse = () => { try { return localStorage.getItem(SANS_MESURE) === '1'; } catch (e) { return false; } };
+  const robot = navigator.webdriver === true || /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit/i.test(navigator.userAgent || '');
+  window.secotoMesure = function (etape) {
+    if (robot || refuse() || navigator.globalPrivacyControl === true || !(window.crypto && crypto.randomUUID)) return;
+    try {
+      const v = JSON.parse(sessionStorage.getItem('secoto_visite') || 'null') || { id: crypto.randomUUID(), page: location.pathname, faites: [] };
+      if (v.faites.includes(etape)) return;
+      v.faites.push(etape);
+      sessionStorage.setItem('secoto_visite', JSON.stringify(v));
+      const p = (prov && prov.type === 'campagne' && prov.params) || {};
+      fetch(SUPA_URL + '/rest/v1/rpc/secoto_etape_site', {
+        method: 'POST', keepalive: true, headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          p_visite: v.id, p_etape: etape, p_page: v.page, p_mobile: matchMedia('(max-width: 720px)').matches,
+          p_source: !prov ? null : prov.type === 'campagne' ? p.utm_source || null : prov.source || prov.type, p_medium: !prov ? null : p.utm_medium || prov.medium || null,
+          p_paye: Boolean(p.gclid || p.gbraid || p.wbraid), p_campagne: p.utm_campaign || null, p_contenu: p.utm_content || null
+        })
+      }).catch(() => { /* jamais bloquant */ });
+    } catch (e) { /* stockage bloqué : visite non comptée */ }
+  };
+  const mesurer = window.secotoMesure;
+  // Page ouverte en arrière-plan : comptée seulement quand le visiteur la regarde.
+  const voir = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', voir); mesurer('visite'); } };
+  document.addEventListener('visibilitychange', voir); voir();
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => mesurer('interaction'), { once: true, passive: true }));
+  window.addEventListener('scroll', function suivre() { if (window.scrollY > 200) { window.removeEventListener('scroll', suivre); mesurer('interaction'); } }, { passive: true });
+  window.addEventListener('secoto:price', () => mesurer('prix'));
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="' + APP + '"]')) mesurer('application'); }, true);
+  const boutonMesure = document.getElementById('refus-mesure');
+  if (boutonMesure) {
+    const dire = () => {
+      boutonMesure.textContent = refuse() ? 'Compter à nouveau mes visites' : 'Ne plus compter mes visites';
+      document.getElementById('refus-mesure-etat').textContent = refuse() ? 'Vos visites ne sont plus comptées sur cet appareil.' : '';
+    };
+    boutonMesure.hidden = false; dire();
+    boutonMesure.addEventListener('click', () => {
+      try { if (refuse()) localStorage.removeItem(SANS_MESURE); else localStorage.setItem(SANS_MESURE, '1'); } catch (e) { /* stockage bloqué : rien n'est compté */ }
+      dire();
+    });
+  }
+
   // Complète un lien vers l'app avec la provenance de la visite.
   window.secotoProvenance = function (href) {
     if (!prov || typeof href !== 'string' || href.indexOf(APP) !== 0) return href;
@@ -252,8 +301,6 @@
   }));
 
   /* ── Demande sur mesure → Supabase (table mission_requests, clé publique) ── */
-  const SUPA_URL = 'https://znnigxmzacukpfueqfrh.supabase.co';
-  const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpubmlneG16YWN1a3BmdWVxZnJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyODQ2NzgsImV4cCI6MjA5MTg2MDY3OH0.YNnKgsxm5AoorOsk-FVRWBgP2AVFI6rZKSmlbUSsfXo';
   let service = 'auto';
   document.querySelectorAll('[data-service]').forEach(btn => btn.addEventListener('click', () => {
     service = btn.dataset.service;
@@ -356,6 +403,7 @@
       estimer: !(plateau && g('f-nb-motos') && g('f-nb-motos') !== '1')
     };
     const complet = cle && demande.depart.length >= 2 && demande.arrivee.length >= 2;
+    if (complet) mesurer('contact');
     // Mobile confirmé par un code SMS, dans la page. Refus : le visiteur corrige son numéro, rien n'est envoyé.
     const verif = complet && window.secotoVerifTel
       ? window.secotoVerifTel({ tel, email, trajet: demande.depart + ' → ' + demande.arrivee, zone: msg.parentNode, bouton: btn }) : Promise.resolve({ ok: true });
@@ -374,6 +422,7 @@
       }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const { estimation } = await r.json().catch(() => ({}));
+      mesurer('demande');
       reussi('✓ Demande envoyée aux transporteurs vérifiés : vous recevez leurs devis par SMS et par e-mail sous 48 h.'
         + (estimation > 0 ? ' Estimation indicative : ' + Math.round(estimation / 100).toLocaleString('fr-FR') + ' €. Le prix final est celui du transporteur que vous choisissez.' : ''));
     }).catch(e => {

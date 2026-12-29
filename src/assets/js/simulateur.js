@@ -407,6 +407,9 @@
     if (!prixVus || !fJour.value) return;
     if (departProche()) majDelai(true); else if (fJour.value > jourDans(EXPRESS_JOURS)) majDelai(false);
   });
+  /** Comptage anonyme des étapes (site.js). */
+  const mesurer = etape => { if (window.secotoMesure) window.secotoMesure(etape); };
+  ['input', 'change'].forEach(ev => form.addEventListener(ev, e => { if (e.isTrusted) mesurer('simulateur'); }));
   function resetEnvoi() {
     $('sim-envoi').hidden = false; merci.hidden = true; envoiErr.textContent = '';
     majAutre();
@@ -470,6 +473,7 @@
     // Même demande renvoyée (réseau coupé) : même clé, donc jamais de doublon.
     const empreinte = JSON.stringify(demande);
     if (empreinte !== cleDe) { cle = window.crypto && crypto.randomUUID ? crypto.randomUUID() : null; cleDe = empreinte; }
+    mesurer('contact');
     const libelle = envoyer.textContent;
     envoyer.disabled = true; envoyer.textContent = 'Envoi en cours…';
     if (vImg) departImg.src = vBase + visuel(trajetVu.cat, express ? 'plateau' : trajetVu.mode);
@@ -484,6 +488,7 @@
       });
       if (r.status === 429) { envoiErr.textContent = 'Vous avez déjà envoyé plusieurs demandes : patientez un peu avant de réessayer.'; return; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
+      mesurer('demande');
       const recu = await r.json().catch(() => ({}));
       annoncerEnvoi(express
         ? '✓ Demande Express envoyée aux transporteurs vérifiés, signalée urgente. Vous recevez leurs devis par SMS et par e-mail dès qu’ils répondent (pensez aux indésirables).'

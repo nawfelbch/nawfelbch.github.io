@@ -21,6 +21,7 @@
     if (r.etat === 'fixe') return { ok: false, message: 'Vérifiez votre e-mail : le code y est envoyé pour un numéro fixe.' };
     if (r.etat === 'trop') return { ok: false, message: TROP };
     if (r.etat !== 'code') return { ok: true };
+    if (window.secotoMesure) window.secotoMesure('code');
     const mail = r.canal === 'email';
     let id = r.id, occupe = false, minuteur;
     return new Promise(finir => {

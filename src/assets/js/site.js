@@ -105,6 +105,14 @@
     if (r) { prov = { type: 'referent', ...r }; ecrireProv(prov); }
   })();
 
+  /* ── Prix idéal du client (facultatif) : « 1 200,50 € » → centimes. null : champ vide. undefined : à corriger. ── */
+  window.secotoPrixIdeal = function (saisie) {
+    const t = String(saisie || '').replace(/\s|€/g, '').replace(',', '.');
+    if (!t) return null;
+    const cents = /^\d{1,6}(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : 0;
+    return cents >= 1000 && cents <= 10000000 ? cents : undefined;
+  };
+
   /* ── Nombre de visites, anonyme (247) ──
      Un numéro tiré au hasard vit dans l'onglet et s'efface à sa fermeture. Sont envoyés :
      l'étape (visite, simulateur, estimation, demande…), la provenance, la page d'arrivée et
@@ -331,6 +339,12 @@
       document.getElementById('f-email').focus();
       return;
     }
+    const ideal = window.secotoPrixIdeal(g('f-ideal'));
+    if (ideal === undefined) {
+      dire('Écrivez votre prix idéal en chiffres, 10 € au minimum, ou laissez la case vide.', true);
+      document.getElementById('f-ideal').focus();
+      return;
+    }
     const nom = [g('f-prenom'), g('f-nom')].filter(Boolean).join(' ') || 'Client web';
     let vehicule = '', notes = '';
     if (service === 'auto') {
@@ -356,7 +370,7 @@
       client_contact: g('f-email') || null,
       client_phone: tel,
       price_mode: 'fixed',
-      notes: notes || null,
+      notes: [notes, ideal && 'Prix idéal du client : ' + ideal / 100 + ' €'].filter(Boolean).join(' · ') || null,
       created_by_role: 'guest',
       requester_id: null,
       requester_name: nom
@@ -398,7 +412,7 @@
       roulant: tp !== 'auto-non-roulante',
       jour,
       mode: plateau ? 'plateau' : 'convoyage',
-      tel, email, contact: email,
+      tel, email, contact: email, ...(ideal ? { prix_espere: ideal } : {}),
       // Plusieurs véhicules : pas d'estimation automatique, les transporteurs chiffrent.
       estimer: !(plateau && g('f-nb-motos') && g('f-nb-motos') !== '1')
     };

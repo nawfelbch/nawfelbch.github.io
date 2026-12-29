@@ -340,7 +340,7 @@
   }
 
   /* ── Envoi aux transporteurs vérifiés, sans quitter le site ── */
-  const fModele = $('sim-modele'), fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email');
+  const fModele = $('sim-modele'), fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email'), fIdeal = $('sim-ideal');
   const envoyer = $('sim-book'), envoiErr = $('sim-envoi-err'), merci = $('sim-merci');
   // À l'envoi, le véhicule quitte l'écran (sur le camion en plateau). Image déjà en cache : c'est celle du haut.
   const depart = document.createElement('span'), departImg = new Image(432, 240);
@@ -458,13 +458,16 @@
     setErr(fJour, !fJour.value ? 'Choisissez une date.' : fJour.value < jourLocal() ? 'Cette date est passée.' : '');
     setErr(fTel, telOk(tel) ? '' : 'Vérifiez le numéro (exemple : 06 12 34 56 78).');
     setErr(fEmail, emailOk(email) ? '' : 'Vérifiez l’adresse e-mail.');
+    // Prix idéal du client : facultatif, transmis en centimes. L'estimation affichée ne change pas.
+    const ideal = window.secotoPrixIdeal ? window.secotoPrixIdeal(fIdeal.value) : null;
+    setErr(fIdeal, ideal === undefined ? 'Écrivez le prix en chiffres, 10 € au minimum, ou laissez la case vide.' : '');
     envoiErr.textContent = '';
-    const faux = [fModele, fJour, fTel, fEmail].find(f => f.getAttribute('aria-invalid'));
+    const faux = [fModele, fJour, fTel, fEmail, fIdeal].find(f => f.getAttribute('aria-invalid'));
     if (faux) { faux.focus(); return; }
     const lieu = (champ, ville) => (ville.pays ? nomLieu(ville) : champ.value.replace(/[<>\r\n]/g, ' ').trim() || ville.n).slice(0, 100);
     const demande = {
       depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
-      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, express, tel, email, contact: email,
+      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, express, tel, email, contact: email, ...(ideal ? { prix_espere: ideal } : {}),
       // Hors de France, l'app ne sait pas vérifier le lieu : la demande part sans estimation jointe.
       ...(trajetVu.de.pays || trajetVu.vers.pays ? { estimer: false } : {}),
       // Position des villes : départage seulement les communes du même nom.
@@ -502,7 +505,7 @@
     } finally { envoyer.disabled = false; envoyer.textContent = libelle; }
   }
   envoyer.addEventListener('click', envoyerDemande);
-  [[fModele, () => fJour.focus()], [fJour, () => fTel.focus()], [fTel, () => fEmail.focus()], [fEmail, envoyerDemande]].forEach(([f, suite]) => {
+  [[fModele, () => fJour.focus()], [fJour, () => fTel.focus()], [fTel, () => fEmail.focus()], [fEmail, () => fIdeal.focus()], [fIdeal, envoyerDemande]].forEach(([f, suite]) => {
     f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); suite(); } });
     f.addEventListener('input', () => setErr(f, ''));
   });

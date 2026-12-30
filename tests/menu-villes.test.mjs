@@ -1,4 +1,4 @@
-// Menu des villes : mêmes règles sur les trois formulaires, sans liste native du navigateur.
+// Menu des villes : mêmes règles sur les deux formulaires de prix, sans liste native du navigateur.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,9 +28,9 @@ test("premier service en panne : le second répond ; les deux en panne : liste v
   assert.deepEqual(appels, ["data.geopf.fr", "api-adresse.data.gouv.fr"]);
   assert.equal((await charger(async () => { throw new Error("réseau"); }).communes("lyon")).length, 0);
 });
-test("les six champs utilisent le menu, plus aucune liste native", () => {
-  const sim = lire("src/_includes/simulateur.njk"), pro = lire("src/professionnels.njk"), long = lire("src/_includes/accueil-devis.njk");
-  for (const [page, a, b] of [[sim, "sim-from", "sim-to"], [pro, "simpro-from", "simpro-to"], [long, "f-depart", "f-arrivee"]]) {
+test("les quatre champs utilisent le menu, plus aucune liste native", () => {
+  const sim = lire("src/_includes/simulateur.njk"), pro = lire("src/professionnels.njk");
+  for (const [page, a, b] of [[sim, "sim-from", "sim-to"], [pro, "simpro-from", "simpro-to"]]) {
     assert.match(page, new RegExp(`id="${a}"[^\\n]* data-ville="${b}"`));
     assert.match(page, new RegExp(`id="${b}"[^\\n]* data-ville[ /]`));
     assert.ok(!page.includes("<datalist"));

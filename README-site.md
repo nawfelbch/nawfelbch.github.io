@@ -31,3 +31,9 @@ Provenance des visiteurs (`src/assets/js/site.js`, 07/12/2026) : Google sans pub
 - **Défi chargement** (`simulateur.njk`, `simulateur.js`) : une fois la demande envoyée, le visiteur peut jouer en attendant sa première offre (5 % de remise, 50 € maximum, payés par SECOTO). La carte n'apparaît que si l'app confirme le défi. « Jouer maintenant » ouvre sa demande dans l'app web et y lance le jeu (`?suivi=jouer#devis=…`) : gagné ou perdu, il est déjà là où ses offres arrivent. « Suivre ma demande » (`?suivi=voir#devis=…`) s'affiche toujours. Le lien est personnel, sans mot de passe. Aucun code de jeu sur le site. Règles, parties et remise : dépôt de l'app, `src/defi/README.md`.
 - **Origine des demandes** : une demande envoyée du simulateur transmet la provenance de la visite (`origine` : `utm_*` seulement, jamais d'identifiant de clic). L'app la range avec le devis, donc dans son tableau Acquisition.
 - **Tests** : `npm test` (lancé aussi par `npm run check`, donc avant chaque mise en ligne).
+
+## Mise à jour du 30/12/2026
+
+- **Demande sur mesure** (`accueil-devis.njk`, `assets/js/demande-pro.js`) : le long formulaire de trajet est remplacé par SIRET, entreprise, nom, prénom, e-mail, téléphone et un texte libre (décision du dirigeant). Case « Je n'ai pas de SIRET » pour un particulier ou une société étrangère.
+  La demande part vers l'app (`netlify/functions/demande-pro.js`, migration 255) : SECOTO est prévenu, **aucun transporteur ne la reçoit**. Le prix idéal et le menu des villes restent dans le simulateur.
+- `mission_requests` n'est plus utilisée par le site : la base refuse les écritures publiques.

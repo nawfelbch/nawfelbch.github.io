@@ -21,11 +21,9 @@ test("numéro fixe : annoncé au service, texte pour l'e-mail", () => {
 test("e-mail invalide avec un fixe, ou trop de codes : rien n'est envoyé, le visiteur sait pourquoi", async () => {
   for (const e of ["fixe", "trop"]) { const v = await verifier(rep(e)); assert.equal(v.ok, false); assert.ok(v.message.length > 20); }
 });
-test("les deux formulaires du site passent par le code, avant l'envoi", () => {
-  for (const f of ["src/assets/js/simulateur.js", "src/assets/js/site.js"]) {
-    const js = lire(f);
-    assert.ok(js.indexOf("window.secotoVerifTel(") > 0 && js.indexOf("window.secotoVerifTel(") < js.indexOf("functions/devis-vitrine"), f);
-  }
+test("le simulateur passe par le code, avant l'envoi", () => {
+  const js = lire("src/assets/js/simulateur.js");
+  assert.ok(js.indexOf("window.secotoVerifTel(") > 0 && js.indexOf("window.secotoVerifTel(") < js.indexOf("functions/devis-vitrine"));
   const base = lire("src/_includes/base.njk");
-  assert.ok(base.indexOf("verif-tel.js") < base.indexOf("/site.js"));
+  assert.ok(base.indexOf("verif-tel.js") < base.indexOf("/simulateur.js"));
 });

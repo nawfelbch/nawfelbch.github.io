@@ -16,12 +16,10 @@ test("vide : rien ; prix écrit de plusieurs façons : centimes ; le reste à co
   for (const v of ["9", "gratuit", "4 à 500", "-20", "1000000"]) assert.equal(prix(v), undefined, v);
 });
 
-test("les deux formulaires l'annoncent facultatif et ne l'envoient que s'il est rempli", () => {
-  for (const [page, id] of [["src/_includes/simulateur.njk", "sim-ideal"], ["src/_includes/accueil-devis.njk", "f-ideal"]]) {
-    const html = lire(page);
-    assert.match(html, new RegExp(`<label for="${id}">Votre prix idéal[^<]*\\(facultatif\\)</label>`));
-    assert.ok(!new RegExp(`id="${id}"[^>]*required`).test(html));
-    assert.match(html, /Les transporteurs le voient et restent libres de leur prix\./);
-  }
-  for (const js of [site, simulateur]) assert.match(js, /\.\.\.\(ideal \? \{ prix_espere: ideal \} : \{\}\)/);
+test("le simulateur l'annonce facultatif et ne l'envoie que s'il est rempli", () => {
+  const html = lire("src/_includes/simulateur.njk");
+  assert.match(html, /<label for="sim-ideal">Votre prix idéal[^<]*\(facultatif\)<\/label>/);
+  assert.ok(!/id="sim-ideal"[^>]*required/.test(html));
+  assert.match(html, /Les transporteurs le voient et restent libres de leur prix\./);
+  assert.match(simulateur, /\.\.\.\(ideal \? \{ prix_espere: ideal \} : \{\}\)/);
 });

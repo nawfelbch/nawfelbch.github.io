@@ -67,6 +67,9 @@
 
   <script src="/assets/js/verif-tel.js?v={{ build.version }}" defer></script>
   <script src="/assets/js/site.js?v={{ build.version }}" defer></script>
+  {%- if page.url == "/" %}
+  <script src="/assets/js/demande-pro.js?v={{ build.version }}" defer></script>
+  {%- endif %}
   {%- if simulateur %}
   {%- if baremeExterne %}
   <script src="/assets/js/bareme.js?v={{ build.version }}" defer></script>

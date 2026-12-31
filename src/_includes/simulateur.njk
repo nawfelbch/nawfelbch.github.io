@@ -92,6 +92,18 @@
       <p class="sim-hint" id="sim-jour-hint" role="status"></p>
       <button type="button" class="sim-autre" id="sim-plus-tard" hidden></button>
       <div class="sim-envoi" id="sim-envoi">
+        {#- 258 : une demande « Date à confirmer » est gardée par SECOTO et part aux transporteurs quand le client a sa date. -#}
+        <fieldset class="sim-formules sim-date-choix" id="sim-date-choix" aria-describedby="sim-date-err">
+          <legend class="vh">Votre date</legend>
+          <label><input type="radio" name="sim-date" value="fixee" /><span>J’ai ma date</span></label>
+          <label><input type="radio" name="sim-date" value="a_confirmer" /><span>Date à confirmer</span></label>
+        </fieldset>
+        <p class="sim-err" id="sim-date-err" role="alert"></p>
+        <div class="sim-field" id="sim-reponse-champ" hidden>
+          <p class="sim-hint">Vous attendez un vendeur, un garage ou un diagnostic ? Nous gardons votre demande et l’envoyons aux transporteurs dès que vous avez votre date : leurs prix seront valables.</p>
+          <label for="sim-reponse">Réponse attendue le (facultatif)</label>
+          <input type="date" id="sim-reponse" />
+        </div>
         <div class="sim-field">
           <label for="sim-tel">Votre téléphone</label>
           <input type="tel" id="sim-tel" maxlength="20" placeholder="06 12 34 56 78" inputmode="tel" autocomplete="tel" enterkeyhint="next" aria-describedby="sim-tel-err" />

@@ -499,6 +499,9 @@
   $('sim-nouvelle').addEventListener('click', () => {
     form.classList.remove('envoyee'); $('sim-nouvelle').hidden = true;
     fModele.value = fJour.value = ''; marquerJour();
+    // 258 : nouvelle demande, nouveau choix de date.
+    document.querySelectorAll('input[name="sim-date"]').forEach(r => { r.checked = false; });
+    fReponse.value = ''; $('sim-reponse-champ').hidden = true; envoyer.textContent = LIBELLE_ENVOI;
     fCat.value = catPage; typeChoisi = false; catChamp.hidden = true; majType();
     masquer(); fModele.focus();
   });

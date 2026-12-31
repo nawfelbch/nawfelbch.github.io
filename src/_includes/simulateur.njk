@@ -99,10 +99,12 @@
           <label><input type="radio" name="sim-date" value="a_confirmer" /><span>Date à confirmer</span></label>
         </fieldset>
         <p class="sim-err" id="sim-date-err" role="alert"></p>
-        <div class="sim-field" id="sim-reponse-champ" hidden>
+        <div id="sim-reponse-champ" hidden>
           <p class="sim-hint">Vous attendez un vendeur, un garage ou un diagnostic ? Nous gardons votre demande et l’envoyons aux transporteurs dès que vous avez votre date : leurs prix seront valables.</p>
-          <label for="sim-reponse">Réponse attendue le (facultatif)</label>
-          <input type="date" id="sim-reponse" />
+          <div class="sim-field">
+            <label for="sim-reponse">Réponse attendue le (facultatif)</label>
+            <input type="date" id="sim-reponse" />
+          </div>
         </div>
         <div class="sim-field">
           <label for="sim-tel">Votre téléphone</label>

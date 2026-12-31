@@ -337,6 +337,15 @@
   /* ── Envoi aux transporteurs vérifiés, sans quitter le site ── */
   const fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email'), fIdeal = $('sim-ideal');
   const envoyer = $('sim-book'), envoiErr = $('sim-envoi-err'), merci = $('sim-merci');
+  // 258 : « J’ai ma date » ou « Date à confirmer » (vendeur, garage, diagnostic). À confirmer : rien ne part aux transporteurs.
+  const fReponse = $('sim-reponse'), choixDate = () => (document.querySelector('input[name="sim-date"]:checked') || {}).value || '';
+  const LIBELLE_ENVOI = envoyer.textContent;
+  document.querySelectorAll('input[name="sim-date"]').forEach(r => r.addEventListener('change', () => {
+    const attente = choixDate() === 'a_confirmer';
+    $('sim-reponse-champ').hidden = !attente; if (!attente) fReponse.value = '';
+    $('sim-date-err').textContent = '';
+    envoyer.textContent = attente ? 'Enregistrer ma demande' : LIBELLE_ENVOI;
+  }));
   // À l'envoi, le véhicule quitte l'écran (sur le camion en plateau). Image déjà en cache : c'est celle du haut.
   const depart = document.createElement('span'), departImg = new Image(432, 240);
   depart.className = 'sim-depart'; depart.setAttribute('aria-hidden', 'true');
@@ -351,7 +360,7 @@
   }
   let trajetVu = null, cle = null, cleDe = '';
   const jourLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  fJour.min = jourLocal();
+  fJour.min = jourLocal(); fReponse.min = jourLocal();
 
   // Case vide : « Choisir » (sur iPhone, une date vide n'affiche rien).
   function marquerJour() { fJour.classList.toggle('vide', !fJour.value); }
@@ -428,6 +437,9 @@
     envoiErr.textContent = '';
     const faux = [fModele, fJour, fTel, fEmail, fIdeal].find(f => f.getAttribute('aria-invalid'));
     if (faux) { faux.focus(); return; }
+    const attente = choixDate() === 'a_confirmer';
+    if (!choixDate()) { $('sim-date-err').textContent = 'Choisissez « J’ai ma date » ou « Date à confirmer ».'; $('sim-date-choix').querySelector('input').focus(); return; }
+    const reponse = attente && /^\d{4}-\d{2}-\d{2}$/.test(fReponse.value) && fReponse.value >= jourLocal() ? fReponse.value : '';
     // Une adresse complète (« 10 rue de Rivoli Paris ») part sous le nom de sa commune : la rue ne regarde que le transporteur choisi.
     const lieu = (champ, ville) => {
       const texte = champ.value.replace(/[<>\r\n]/g, ' ').trim();
@@ -436,7 +448,8 @@
     };
     const demande = {
       depart: lieu(fFrom, trajetVu.de), arrivee: lieu(fTo, trajetVu.vers), modele, cat: trajetVu.cat,
-      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, express, tel, email, contact: email, ...(ideal ? { prix_espere: ideal } : {}),
+      roulant: trajetVu.rolling, jour: fJour.value, mode: trajetVu.mode, express: express && !attente, tel, email, contact: email, ...(ideal ? { prix_espere: ideal } : {}),
+      ...(attente ? { date_fixee: false, ...(reponse ? { date_reponse: reponse } : {}) } : {}),
       // Hors de France, l'app ne sait pas vérifier le lieu : la demande part sans estimation jointe.
       ...(trajetVu.de.pays || trajetVu.vers.pays ? { estimer: false } : {}),
       // Position des villes : départage seulement les communes du même nom.
@@ -457,7 +470,9 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       mesurer('demande');
       const recu = await r.json().catch(() => ({}));
-      annoncerEnvoi(express
+      annoncerEnvoi(attente
+        ? '✓ Demande enregistrée. Elle n’est pas encore envoyée aux transporteurs : dès que vous avez votre date, touchez « J’ai ma date » dans l’e-mail reçu, et elle part aussitôt.'
+        : express
         ? '✓ Demande Express envoyée aux transporteurs vérifiés, signalée urgente. Vous recevez leurs devis par SMS et par e-mail dès qu’ils répondent (pensez aux indésirables).'
         : '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).');
       $('sim-envoi').hidden = true; merci.hidden = false;
@@ -465,7 +480,9 @@
       formules.hidden = plusTard.hidden = true; $('sim-price').hidden = false;
       form.classList.add('envoyee'); $('sim-nouvelle').hidden = false;
       merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (recu.suivi) ouvrirSuite(recu.suivi);
+      // 258 : demande gardée, pas de défi (il se joue avant la première offre) ; le lien de suivi reste.
+      if (recu.suivi && attente) { suivi = recu.suivi; suivre.href = lienSuivi('date'); suivre.hidden = false; }
+      else if (recu.suivi) ouvrirSuite(recu.suivi);
     } catch (e) {
       envoiErr.textContent = 'L’envoi n’a pas abouti. Réessayez, ou ';
       const l = document.createElement('a'); l.href = trajetVu.url; l.textContent = 'continuez dans l’application'; envoiErr.append(l, '.');

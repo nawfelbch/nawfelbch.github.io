@@ -72,7 +72,7 @@ test("l'animation ne touche ni au prix ni à la demande envoyée", () => {
   // La demande part avec les mêmes champs qu'avant : l'image n'en fait pas partie.
   const demande = js.slice(js.indexOf("const demande = {"), js.indexOf("const empreinte = JSON.stringify(demande);"));
   assert.match(demande, /depart: lieu\(fFrom, trajetVu\.de\), arrivee: lieu\(fTo, trajetVu\.vers\), modele, cat: trajetVu\.cat,/);
-  assert.match(demande, /roulant: trajetVu\.rolling, jour: fJour\.value, mode: trajetVu\.mode, express, tel, email, contact: email,/);
+  assert.match(demande, /roulant: trajetVu\.rolling, jour: fJour\.value, mode: trajetVu\.mode, express: express && !attente, tel, email, contact: email,/); // 258
   assert.doesNotMatch(demande, /visuel|image/);
   assert.match(js, /body: JSON\.stringify\(\{ cle, \.\.\.demande, origine: origine\(\) \}\)/);
   // Une course Express part sur plateau : c'est le camion qui s'en va.

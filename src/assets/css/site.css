@@ -924,6 +924,8 @@ nav.fil a:not(.btn-nav)::after{display:none;}
 .sim-formules strong{font-family:var(--font-h);font-weight:400;font-size:2.1rem;line-height:1;color:var(--txt);white-space:nowrap;}
 .sim-formules small{font-size:.72rem;line-height:1.3;color:var(--txt3);}
 .sim-formules label:has(input:checked){border-color:#f5620f;background:rgba(245,98,15,.12);}
+.sim-date-choix label{min-height:52px;align-items:center;text-align:center;}
+.sim-date-choix span{font-size:.92rem;color:var(--txt);}
 .sim-formules label:has(input:checked) span{color:var(--txt);}
 .sim-formules label:has(input:checked) strong{color:#f5620f;}
 .sim-formules label:focus-within{box-shadow:0 0 0 3px rgba(245,98,15,.35);}

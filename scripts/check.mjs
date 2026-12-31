@@ -65,12 +65,13 @@ for (const [f, $] of docs) {
   for (const r of INTERDITS) if (r.test(texte)) err(page, `formulation interdite ${r}`);
 
   // Le téléphone reste disponible dans la page légale, pas dans le parcours commercial.
+  // 31/12/2026, décision du dirigeant : il figure aussi dans la FAQ de l'accueil (« Qui appeler pour transporter une voiture ? »).
   const appels = $('a[href^="tel:"]');
   if (page === "/mentions-legales/") {
     if (!appels.toArray().some((el) => $(el).attr("href") === `tel:${site.telephoneIntl}`)) {
       err(page, "numéro obligatoire absent de la page légale");
     }
-  } else if (appels.length || texte.includes(site.telephone) || texte.includes(site.telephoneIntl)) {
+  } else if (page !== "/" && (appels.length || texte.includes(site.telephone) || texte.includes(site.telephoneIntl))) {
     err(page, "numéro direct exposé en dehors des mentions légales");
   }
   if (page === "/" && !$("#contact #contact-form").length) err(page, "formulaire SAV absent");

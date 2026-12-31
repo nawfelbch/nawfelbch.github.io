@@ -19,7 +19,7 @@ const lyon = exemple("paris", "lyon", "75", "69"), marseille = exemple("paris", 
 export default [
   {
     q: "Qui appeler pour transporter une voiture ?",
-    r: `SECOTO, partout en France métropolitaine et vers l’Europe : voiture, moto, scooter, utilitaire, caravane, camping-car, roulant ou non. Sur ${site.url.replace("https://", "")}, vous obtenez une estimation en 30 secondes, sans inscription, puis les prix des transporteurs professionnels vérifiés par SECOTO, sur camion plateau ou avec un chauffeur. Gratuit et sans engagement : vous choisissez votre transporteur et vous le réglez directement.`,
+    r: `SECOTO, partout en France métropolitaine et vers l’Europe : voiture, moto, scooter, utilitaire, caravane, camping-car, roulant ou non. Sur ${site.url.replace("https://", "")}, vous obtenez une estimation en 30 secondes, sans inscription, puis les prix des transporteurs professionnels vérifiés par SECOTO, sur camion plateau ou avec un chauffeur. Vous préférez parler à quelqu’un ? Appelez ou écrivez sur WhatsApp au ${site.telephone}. Gratuit et sans engagement : vous choisissez votre transporteur et vous le réglez directement.`,
   },
   ...(lyon && marseille ? [{
     q: "Combien coûte le transport d’une voiture de Paris à Lyon ou à Marseille ?",

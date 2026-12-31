@@ -205,8 +205,7 @@
     const sim = document.getElementById('simulateur');
     if (!a || reservation || !sim) return;
     e.preventDefault();
-    const de = document.getElementById('sim-from'), vers = document.getElementById('sim-to');
-    const cible = !de.value.trim() ? de : (!vers.value.trim() ? vers : document.getElementById('sim-go'));
+    const cible = ['sim-from', 'sim-to', 'sim-modele'].map(id => document.getElementById(id)).find(c => c && !c.value.trim()) || document.getElementById('sim-go');
     sim.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => cible.focus({ preventScroll: true }), 450);
   });

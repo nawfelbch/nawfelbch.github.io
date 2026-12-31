@@ -20,6 +20,8 @@ test("le simulateur l'annonce facultatif et ne l'envoie que s'il est rempli", ()
   const html = lire("src/_includes/simulateur.njk");
   assert.match(html, /<label for="sim-ideal">Votre prix idéal[^<]*\(facultatif\)<\/label>/);
   assert.ok(!/id="sim-ideal"[^>]*required/.test(html));
+  // Replié derrière un lien : deux cases seulement sous le prix.
+  assert.match(html, /id="sim-budget" aria-expanded="false" aria-controls="sim-ideal-champ">J’ai un budget en tête/);
   assert.match(html, /Les transporteurs le voient et restent libres de leur prix\./);
   assert.match(simulateur, /\.\.\.\(ideal \? \{ prix_espere: ideal \} : \{\}\)/);
 });

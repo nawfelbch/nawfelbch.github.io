@@ -210,13 +210,6 @@
   // Le convoyage suppose un véhicule qui roule et qui se conduit (voiture ou utilitaire).
   function convoyagePossible(cat, rolling) { return rolling && (CLASSE[cat] === 'voiture' || cat === 'utilitaire'); }
 
-  // Bouton « autre formule » : prix arrondi et économie éventuelle par rapport au prix affiché.
-  function autreFormule(mode, prixVu, prixAutre) {
-    const vers = mode === 'convoyage' ? 'plateau' : 'convoyage', p = Math.round(prixAutre);
-    return { mode: vers, ecart: Math.round(prixVu) - p,
-      texte: (vers === 'plateau' ? 'Sur plateau, sans rouler : ' : 'En convoyage : ') + p.toLocaleString('fr-FR') + ' €' };
-  }
-
   // Exposé pour le simulateur pro (pro.js) et les tests.
   // Image du véhicule choisi : seul en convoyage, chargé sur le camion en plateau.
   // Caravane et camping-car n'ont pas d'image : le camion plateau seul.
@@ -232,7 +225,7 @@
     return [...CITIES.filter(c => norm(c.n).startsWith(k) && !HOMONYMES[norm(c.n)]).slice(0, 4).map(c => ({ v: c.n, la: c.la, lo: c.lo, detail: c.d === 'MC' ? '' : c.d })),
       ...ETRANGER.filter(e => e.cles.some(c => c.startsWith(k))).slice(0, 2).map(e => ({ v: e.n + ', ' + PAYS[e.pays], pays: e.pays }))];
   }
-  window.__secotoSim = { locales, etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, autreFormule, convoyagePossible, norm, visuel, origine, count: CITIES.length, cities: CITIES };
+  window.__secotoSim = { locales, etranger, etrangeres: ETRANGER, findCity, findLocal, resolvePlace, roadKm, priceFor, convoyagePossible, norm, visuel, origine, count: CITIES.length, cities: CITIES };
 
   const $ = id => document.getElementById(id);
   const form = $('sim'); if (!form) return;
@@ -253,7 +246,7 @@
     choix.forEach(x => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = x;
-      b.addEventListener('click', () => { champ.value = x; setErr(champ, ''); compute(true); });
+      b.addEventListener('click', () => { champ.value = x; setErr(champ, ''); compute(true, !dejaVu); });
       boutons.append(b);
     });
     $(champ.id + '-err').append(boutons);
@@ -264,27 +257,47 @@
 
   let shown = false, dejaVu = false;
 
-  // Le client choisit sa prestation ; le plateau s'impose quand le convoyage est impossible.
-  function syncMode(convoyable, cat, rolling) {
-    const radios = form.querySelectorAll('input[name="sim-mode"]');
-    const conv = form.querySelector('input[name="sim-mode"][value="convoyage"]');
-    const plat = form.querySelector('input[name="sim-mode"][value="plateau"]');
+  // Le client choisit sa formule en voyant les deux prix. Avant ce geste, la page peut en
+  // imposer une (page convoyage), sinon c'est la moins chère. Le plateau s'impose quand le convoyage est impossible.
+  let modeVoulu = form.dataset.mode || '';
+  function syncMode(convoyable, cat, rolling, moinsCher) {
+    const mode = !convoyable ? 'plateau' : modeVoulu || moinsCher || 'convoyage';
+    form.querySelectorAll('input[name="sim-mode"]').forEach(r => { r.checked = r.value === mode; });
     const hint = $('sim-mode-hint');
-    conv.disabled = !convoyable;
-    if (!convoyable) {
-      plat.checked = true;
-      hint.textContent = !rolling
-        ? 'Véhicule non roulant : seul le plateau est possible.'
-        : (cat === 'moto' ? 'Une moto voyage toujours sur plateau.' : cat === 'camping_car' ? 'Un camping-car voyage sur plateau.' : 'Une caravane voyage toujours sur plateau.');
-      hint.hidden = false;
-    } else {
-      hint.hidden = true;
-      hint.textContent = '';
-    }
-    const checked = Array.prototype.find.call(radios, r => r.checked);
-    const mode = checked ? checked.value : 'plateau';
+    hint.hidden = convoyable;
+    hint.textContent = convoyable ? '' : !rolling
+      ? 'Véhicule non roulant : seul le plateau est possible.'
+      : (cat === 'moto' ? 'Une moto voyage toujours sur plateau.' : cat === 'camping_car' ? 'Un camping-car voyage sur plateau.' : 'Une caravane voyage toujours sur plateau.');
     majVisuel(cat, mode);
     return mode;
+  }
+  const roule = () => ((form.querySelector('input[name="sim-roll"]:checked') || {}).value || '1') === '1';
+
+  /* ── Type de véhicule : reconnu d'après le modèle (modeles.js). La liste ne s'ouvre que dans le doute. ── */
+  const M = window.secotoModele || { type: () => '', incomplet: x => x.trim().length < 2 };
+  const fModele = $('sim-modele'), fCat = $('sim-cat'), typeLigne = $('sim-type'), catChamp = $('sim-cat-champ');
+  const catPage = form.dataset.cat || ''; // page moto, utilitaire… : type déjà certain
+  let typeChoisi = false; // choisi à la main : gardé tant qu'aucun autre type n'est reconnu
+  let modeleLu = '';
+  function majType() {
+    const o = fCat.options[fCat.selectedIndex];
+    typeLigne.hidden = !fCat.value || !catChamp.hidden;
+    $('sim-type-nom').textContent = fCat.value ? o.textContent.replace(/\s*\(.*/, '') : '';
+  }
+  function ouvrirType() { catChamp.hidden = false; majType(); }
+  // Renvoie vrai si le type a changé. « ouvrir » : modèle fini d'écrire, on demande le type s'il reste inconnu.
+  function lireModele(ouvrir) {
+    const texte = fModele.value.trim(), avant = fCat.value;
+    if (texte !== modeleLu || !typeChoisi) {
+      const vu = M.type(texte);
+      if (vu) { fCat.value = vu; typeChoisi = false; catChamp.hidden = true; setErr(fCat, ''); }
+      // Modèle inconnu : le type du modèle d'avant (ou de l'exemple de la page) ne vaut plus, sinon le prix serait faux.
+      else if (ouvrir && texte && !typeChoisi && !M.incomplet(texte)) { fCat.value = catPage; catChamp.hidden = Boolean(catPage); }
+    }
+    modeleLu = texte;
+    majType();
+    if (fCat.value !== avant) majVisuel(fCat.value, convoyagePossible(fCat.value, roule()) ? modeVoulu || 'convoyage' : 'plateau');
+    return fCat.value !== avant;
   }
 
   /* ── Le véhicule choisi, en image (aucun moteur 3D : quatre à sept petites images) ── */
@@ -298,11 +311,11 @@
     vImg.classList.remove('arrive');
     vImg.src = src;
   }
-  // Retour arrière du navigateur : le formulaire revient rempli, l'image suit sans rien changer aux choix.
+  // Retour arrière du navigateur : le formulaire revient rempli, le type et l'image suivent.
   window.addEventListener('pageshow', () => {
-    const cat = $('sim-cat').value || 'berline';
-    const rolling = ((form.querySelector('input[name="sim-roll"]:checked') || {}).value || '1') === '1';
-    majVisuel(cat, convoyagePossible(cat, rolling) ? (form.querySelector('input[name="sim-mode"]:checked') || {}).value || 'convoyage' : 'plateau');
+    lireModele(false); marquerJour();
+    const cat = fCat.value || 'berline';
+    majVisuel(cat, convoyagePossible(cat, roule()) ? (form.querySelector('input[name="sim-mode"]:checked') || {}).value || 'convoyage' : 'plateau');
   });
 
   const fb = $('sim-fallback'), fbTxt = $('sim-fallback-txt'), fbLink = $('sim-fallback-link');
@@ -315,14 +328,14 @@
   // Un lieu reste introuvable (étranger, faute de frappe) : pas d'impasse,
   // la demande continue dans l'app, trajet déjà rempli.
   function showFallback(msg) {
-    const mode = (form.querySelector('input[name="sim-mode"]:checked') || {}).value || 'convoyage';
+    const cat = fCat.value || 'berline', mode = convoyagePossible(cat, roule()) ? modeVoulu || 'convoyage' : 'plateau';
     fbTxt.textContent = msg;
-    fbLink.href = lienApp({ service: mode, from: fFrom.value.trim(), to: fTo.value.trim(), gabarit: ($('sim-cat') || {}).value || 'berline' });
+    fbLink.href = lienApp({ service: mode, from: fFrom.value.trim(), to: fTo.value.trim(), gabarit: cat });
     fb.hidden = false;
   }
 
   /* ── Envoi aux transporteurs vérifiés, sans quitter le site ── */
-  const fModele = $('sim-modele'), fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email'), fIdeal = $('sim-ideal');
+  const fJour = $('sim-jour'), fTel = $('sim-tel'), fEmail = $('sim-email'), fIdeal = $('sim-ideal');
   const envoyer = $('sim-book'), envoiErr = $('sim-envoi-err'), merci = $('sim-merci');
   // À l'envoi, le véhicule quitte l'écran (sur le camion en plateau). Image déjà en cache : c'est celle du haut.
   const depart = document.createElement('span'), departImg = new Image(432, 240);
@@ -340,61 +353,27 @@
   const jourLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   fJour.min = jourLocal();
 
-  /* ── Standard ou Express (course urgente, sur plateau, départ sous 48 h) ── */
-  let express = false, prixVus = null;
-  const delais = [...form.querySelectorAll('input[name="sim-delai"]')];
+  // Case vide : « Choisir » (sur iPhone, une date vide n'affiche rien).
+  function marquerJour() { fJour.classList.toggle('vide', !fJour.value); }
+
+  /* ── La date décide : aujourd'hui ou demain, moins de 48 h, l'Express s'impose sur plateau. ── */
+  let express = false;
   const jourDans = n => { const d = new Date(), p = v => String(v).padStart(2, '0'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   const EXPRESS_JOURS = Math.round(V3.express.delai_h / 24);
-  // Aujourd'hui ou demain : moins de 48 h, l'Express s'impose.
   const departProche = () => fJour.value >= jourDans(0) && fJour.value < jourDans(EXPRESS_JOURS);
-  // L'autre formule (convoyage ou plateau), à un geste, avec son prix. L'écart n'est
-  // annoncé qu'en faveur du client et face au prix Standard, jamais face à l'Express.
-  const autre = $('sim-autre');
-  let autreVu = null;
-  function majAutre() {
-    autre.hidden = !autreVu;
-    if (!autreVu) return;
-    autre.dataset.mode = autreVu.mode;
-    autre.textContent = autreVu.texte + (autreVu.ecart > 0 && !express ? ', ' + eur(autreVu.ecart) + ' de moins' : '');
-  }
-  autre.addEventListener('click', () => {
-    const r = form.querySelector('input[name="sim-mode"][value="' + autre.dataset.mode + '"]');
-    if (!r || r.disabled) return;
-    r.checked = true;
-    compute(false);
-  });
-  function majDelai(urgent) {
-    express = Boolean(urgent && prixVus);
-    delais.forEach(r => { r.checked = (r.value === 'express') === express; });
-    if (express) fJour.max = jourDans(EXPRESS_JOURS); else fJour.removeAttribute('max');
-    // Le barème de l'app ajoute un supplément « délai court » pour un départ à moins de 24 h.
-    $('sim-jour-hint').textContent = !express ? '' : departProche()
-      ? 'Départ aujourd’hui ou demain : comptez jusqu’à 20 % de plus que l’estimation Express.'
-      : 'Express : votre demande est signalée urgente aux transporteurs.';
-    majAutre();
-    if (!prixVus) return;
-    const p = express ? prixVus.express : prixVus.standard;
-    $('sim-price').textContent = eur(p);
-    $('sim-price-label').textContent = express ? 'Express · sous ' + V3.express.delai_h + ' h' + (departProche() ? ' · à partir de' : '') : 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours';
-    annoncer(p);
-  }
-  delais.forEach(r => r.addEventListener('change', () => {
-    if (r.value === 'express') {
-      if (!(fJour.value >= jourDans(0) && fJour.value <= jourDans(EXPRESS_JOURS))) fJour.value = jourDans(EXPRESS_JOURS);
-    } else if (departProche()) fJour.value = '';
-    setErr(fJour, '');
-    majDelai(r.value === 'express');
-  }));
-  fJour.addEventListener('change', () => {
-    if (!prixVus || !fJour.value) return;
-    if (departProche()) majDelai(true); else if (fJour.value > jourDans(EXPRESS_JOURS)) majDelai(false);
-  });
+  const jourLisible = j => {
+    const [a, m, d] = j.split('-').map(Number);
+    return (d === 1 ? '1er' : d) + ' ' + new Date(a, m - 1, d).toLocaleDateString('fr-FR', { month: 'long' });
+  };
+  const quand = () => fJour.value === jourDans(0) ? 'départ aujourd’hui' : fJour.value === jourDans(1) ? 'départ demain' : 'départ le ' + jourLisible(fJour.value);
+  const formules = $('sim-formules'), plusTard = $('sim-plus-tard');
+  plusTard.addEventListener('click', () => { fJour.value = jourDans(EXPRESS_JOURS); setErr(fJour, ''); marquerJour(); compute(); });
   /** Comptage anonyme des étapes (site.js). */
   const mesurer = etape => { if (window.secotoMesure) window.secotoMesure(etape); };
   ['input', 'change'].forEach(ev => form.addEventListener(ev, e => { if (e.isTrusted) mesurer('simulateur'); }));
   function resetEnvoi() {
     $('sim-envoi').hidden = false; merci.hidden = true; envoiErr.textContent = '';
-    majAutre();
+    form.classList.remove('envoyee'); $('sim-nouvelle').hidden = true;
     suivi = null; defi.hidden = suivre.hidden = true;
   }
 
@@ -433,11 +412,14 @@
   window.addEventListener('pageshow', e => { if (e.persisted && suivi) lireDefi(); });
   const emailOk = v => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v);
   const telOk = v => /^(0[1-9]\d{8}|0033[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(v.replace(/[\s.\-()/]/g, ''));
+  // Marque et modèle, date : exigés avant le prix, revérifiés à l'envoi (pages dont le prix s'affiche tout seul).
+  const modeleErr = () => !fModele.value.trim() ? 'Indiquez la marque et le modèle.' : M.incomplet(fModele.value) ? 'Précisez aussi le modèle.' : '';
+  const jourErr = () => !fJour.value ? 'Choisissez une date.' : fJour.value < jourLocal() ? 'Cette date est passée.' : '';
   async function envoyerDemande() {
     if (!trajetVu || envoyer.disabled) return;
     const modele = fModele.value.replace(/[<>\r\n]/g, ' ').trim(), tel = fTel.value.trim(), email = fEmail.value.trim();
-    setErr(fModele, modele.length < 2 ? 'Indiquez la marque et le modèle.' : '');
-    setErr(fJour, !fJour.value ? 'Choisissez une date.' : fJour.value < jourLocal() ? 'Cette date est passée.' : '');
+    setErr(fModele, modeleErr());
+    setErr(fJour, jourErr());
     setErr(fTel, telOk(tel) ? '' : 'Vérifiez le numéro (exemple : 06 12 34 56 78).');
     setErr(fEmail, emailOk(email) ? '' : 'Vérifiez l’adresse e-mail.');
     // Prix idéal du client : facultatif, transmis en centimes. L'estimation affichée ne change pas.
@@ -463,16 +445,11 @@
     // Même demande renvoyée (réseau coupé) : même clé, donc jamais de doublon.
     const empreinte = JSON.stringify(demande);
     if (empreinte !== cleDe) { cle = window.crypto && crypto.randomUUID ? crypto.randomUUID() : null; cleDe = empreinte; }
-    mesurer('contact');
     const libelle = envoyer.textContent;
     envoyer.disabled = true; envoyer.textContent = 'Envoi en cours…';
     if (vImg) departImg.src = vBase + visuel(trajetVu.cat, express ? 'plateau' : trajetVu.mode);
     try {
       if (!cle) throw new Error('navigateur ancien');
-      if (window.secotoVerifTel) {
-        const v = await window.secotoVerifTel({ tel, email, trajet: demande.depart + ' → ' + demande.arrivee, zone: $('sim-envoi'), bouton: envoyer });
-        if (!v.ok) { envoiErr.textContent = v.message; fTel.focus(); return; }
-      }
       const r = await fetch(APP_URL + '.netlify/functions/devis-vitrine', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle, ...demande, origine: origine() })
       });
@@ -483,7 +460,10 @@
       annoncerEnvoi(express
         ? '✓ Demande Express envoyée aux transporteurs vérifiés, signalée urgente. Vous recevez leurs devis par SMS et par e-mail dès qu’ils répondent (pensez aux indésirables).'
         : '✓ Demande envoyée aux transporteurs vérifiés. Vous recevez leurs devis par SMS et par e-mail sous 48 h (pensez aux indésirables).');
-      $('sim-envoi').hidden = true; merci.hidden = false; autre.hidden = true;
+      $('sim-envoi').hidden = true; merci.hidden = false;
+      // Demande partie : le menu se replie, pour ne pas en renvoyer une seconde en corrigeant une case.
+      formules.hidden = plusTard.hidden = true; $('sim-price').hidden = false;
+      form.classList.add('envoyee'); $('sim-nouvelle').hidden = false;
       merci.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (recu.suivi) ouvrirSuite(recu.suivi);
     } catch (e) {
@@ -492,23 +472,43 @@
     } finally { envoyer.disabled = false; envoyer.textContent = libelle; }
   }
   envoyer.addEventListener('click', envoyerDemande);
-  [[fModele, () => fJour.focus()], [fJour, () => fTel.focus()], [fTel, () => fEmail.focus()], [fEmail, () => fIdeal.focus()], [fIdeal, envoyerDemande]].forEach(([f, suite]) => {
+  // Numéro valide saisi : étape « coordonnées », même si la demande n'est pas envoyée ensuite.
+  fTel.addEventListener('change', () => { if (telOk(fTel.value.trim())) mesurer('contact'); });
+  $('sim-budget').addEventListener('click', e => {
+    const champ = $('sim-ideal-champ');
+    champ.hidden = !champ.hidden; e.currentTarget.setAttribute('aria-expanded', String(!champ.hidden));
+    if (!champ.hidden) fIdeal.focus(); else { fIdeal.value = ''; setErr(fIdeal, ''); }
+  });
+  $('sim-nouvelle').addEventListener('click', () => {
+    form.classList.remove('envoyee'); $('sim-nouvelle').hidden = true;
+    fModele.value = fJour.value = ''; marquerJour();
+    fCat.value = catPage; typeChoisi = false; catChamp.hidden = true; majType();
+    masquer(); fModele.focus();
+  });
+  [[fModele, () => fJour.focus()], [fTel, () => fEmail.focus()], [fEmail, envoyerDemande], [fIdeal, envoyerDemande]].forEach(([f, suite]) => {
     f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); suite(); } });
     f.addEventListener('input', () => setErr(f, ''));
   });
 
   let seq = 0;
-  async function compute(fromSubmit) {
+  function masquer() { res.hidden = true; go.hidden = false; shown = false; publish(null); }
+  // montrer : amène le prix en haut de l'écran. strict : le client a demandé son prix, toutes les cases sont exigées.
+  async function compute(montrer, strict) {
     const mySeq = ++seq;
-    const cat = $('sim-cat').value || 'berline';
-    const rolling = ((form.querySelector('input[name="sim-roll"]:checked') || {}).value || '1') === '1';
+    const rolling = roule();
     fb.hidden = true;
-    let bad = null;
-    if (!fFrom.value.trim()) { setErr(fFrom, 'Indiquez le lieu de départ.'); bad = bad || fFrom; }
-    if (!fTo.value.trim()) { setErr(fTo, 'Indiquez le lieu d’arrivée.'); bad = bad || fTo; }
-    if (bad) {
-      res.hidden = true; go.hidden = false; shown = false; publish(null);
-      if (fromSubmit) bad.focus();
+    if (!fFrom.value.trim()) setErr(fFrom, 'Indiquez le lieu de départ.');
+    if (!fTo.value.trim()) setErr(fTo, 'Indiquez le lieu d’arrivée.');
+    if (strict) {
+      setErr(fModele, modeleErr()); setErr(fJour, jourErr());
+      if (!modeleErr()) lireModele(true);
+      if (!modeleErr() && !fCat.value) { ouvrirType(); setErr(fCat, 'Choisissez le type de véhicule.'); }
+    }
+    const cat = fCat.value;
+    const bad = [[fFrom, !fFrom.value.trim()], [fTo, !fTo.value.trim()], ...(strict ? [[fModele, modeleErr()], [fCat, !cat], [fJour, jourErr()]] : [])].find(([, x]) => x);
+    if (bad || !cat) {
+      masquer();
+      if (montrer && bad) bad[0].focus();
       return;
     }
 
@@ -523,8 +523,8 @@
     if (ambigu) {
       const [champ, x] = ambigu;
       proposer(champ, x.ambigu);
-      res.hidden = true; go.hidden = false; shown = false; publish(null);
-      if (fromSubmit) champ.focus();
+      masquer();
+      if (montrer) champ.focus();
       return;
     }
 
@@ -533,7 +533,7 @@
     if (b && b !== 'panne') setErr(fTo, ''); else setErr(fTo, b === 'panne' ? '' : 'Lieu introuvable en France.');
     if (!a || !b || panne) {
       // Une seule action principale à l'écran : le bouton de secours remplace « Voir mon prix ».
-      res.hidden = true; go.hidden = true; shown = false; publish(null);
+      masquer(); go.hidden = true;
       showFallback(panne
         ? 'La recherche d’adresse ne répond pas pour le moment. Continuez votre demande dans l’application, trajet déjà rempli.'
         : 'Trajet hors de France ou lieu non reconnu ? Continuez votre demande dans l’application, trajet déjà rempli.');
@@ -542,8 +542,8 @@
 
     if (isCorse(a) !== isCorse(b)) {
       setErr(fTo, 'Trajet avec traversée maritime : faites votre demande dans l’application ou écrivez au SAV.');
-      res.hidden = true; go.hidden = false; shown = false; publish(null);
-      if (fromSubmit) fTo.focus();
+      masquer();
+      if (montrer) fTo.focus();
       return;
     }
 
@@ -552,37 +552,34 @@
     const km = (a === b || (a.la === b.la && a.lo === b.lo)) ? 0
       : PRE.km && a !== b && PRE.lieux.includes(a) && PRE.lieux.includes(b) ? PRE.km : roadKm(a, b);
     const convoyable = convoyagePossible(cat, rolling);
-    const mode = syncMode(convoyable, cat, rolling);
-    const price = Math.round(priceFor(mode, cat, km, rolling, a, b));
-    const plateau = mode === 'plateau';
+    // Les deux prix, quand les deux formules sont possibles. Départ aujourd'hui ou demain : le plateau passe en Express.
+    const standard = Math.round(priceFor('plateau', cat, km, rolling, a, b));
+    const proche = km > 0 && departProche();
+    const prix = { plateau: proche ? T.prixExpress(V3, standard, cat, km) : standard, convoyage: convoyable ? Math.round(priceFor('convoyage', cat, km, true, a, b)) : null };
+    const mode = syncMode(convoyable, cat, rolling, convoyable && prix.convoyage < prix.plateau ? 'convoyage' : 'plateau');
+    // Une fois affichée, la formule sélectionnée ne change plus que sur un geste du client.
+    if (convoyable) modeVoulu = mode;
+    const price = prix[mode], plateau = mode === 'plateau';
+    express = plateau && proche;
 
+    formules.hidden = !convoyable;
+    $('sim-price').hidden = convoyable;
+    $('sim-prix-plateau').textContent = eur(prix.plateau);
+    $('sim-camion-note').textContent = proche ? 'Tarif Express, départ sous ' + V3.express.delai_h + ' h' : 'Aucun kilomètre au compteur';
+    if (convoyable) $('sim-prix-convoyage').textContent = eur(prix.convoyage);
     $('sim-price').textContent = eur(price);
-    $('sim-price-label').textContent = 'Estimation';
+    $('sim-price-label').textContent = (express ? 'Express · ' : 'Estimation')
+      + (express ? quand() + ' · à partir de' : fJour.value && !jourErr() ? ' · ' + quand() : plateau ? ' · départ sous ' + Math.round(V3.standard.delai_h / 24) + ' jours' : '');
+    // Le barème de l'app ajoute un supplément « délai court » pour un départ à moins de 24 h.
+    $('sim-jour-hint').textContent = express ? 'Départ aujourd’hui ou demain : tarif Express, comptez jusqu’à 20 % de plus que cette estimation.' : '';
+    plusTard.hidden = !express;
+    if (express) plusTard.textContent = 'Départ dès le ' + jourLisible(jourDans(EXPRESS_JOURS)) + ' : ' + eur(standard) + ', ' + eur(price - standard) + ' de moins';
     const trajet = km === 0 ? nomVu(a) + ' (trajet local)' : nomVu(a) + ' → ' + nomVu(b) + ' · env. ' + km.toLocaleString('fr-FR') + ' km';
     const grand = cat === 'caravane' || cat === 'camping_car';
     $('sim-detail').textContent = trajet + ' · ' + (plateau
       ? 'Transport sur plateau' + (rolling ? '' : ', véhicule non roulant inclus') + ', péages inclus'
         + (grand ? '. + ' + V3.caravane.poids_majoration_pct + ' % au-delà de ' + (V3.caravane.poids_majore_kg / 1000).toLocaleString('fr-FR') + ' t, + ' + V3.caravane.longueur_majoration_pct + ' % au-delà de ' + V3.caravane.longueur_majoree_m.toLocaleString('fr-FR') + ' m, sur devis au-delà de ' + (V3.caravane.poids_max_kg / 1000).toLocaleString('fr-FR') + ' t' : '')
       : 'Convoyage par chauffeur, carburant et péages inclus');
-
-    // Plateau : Standard ou Express, au choix du client (mêmes offres que l'app).
-    prixVus = plateau && km > 0 ? { standard: price, express: T.prixExpress(V3, price, cat, km) } : null;
-    $('sim-offres').hidden = !prixVus;
-    if (prixVus) { $('sim-prix-standard').textContent = eur(prixVus.standard); $('sim-prix-express').textContent = eur(prixVus.express); }
-    if (plateau) $('sim-price-label').textContent = 'Standard · sous ' + Math.round(V3.standard.delai_h / 24) + ' jours';
-    // 150 : Éco en groupage seulement — proposée dans l'app, pas au simulateur.
-    const eco = !prixVus || V3.eco.sur_groupage ? null : T.offreEco(V3, cat, km, rolling, a, b, price);
-    $('sim-eco').hidden = !eco;
-    if (eco) $('sim-eco').textContent = 'Éco, de ville à ville : dépôt à ' + eco.depot + ', retrait à ' + eco.retrait + ', sous ' + Math.round(V3.eco.delai_h / 24) + ' jours : ' + eur(eco.prix);
-
-    const alt = $('sim-alt');
-    if (convoyable) {
-      alt.textContent = mode === 'convoyage'
-        ? 'Convoyage : un chauffeur conduit votre véhicule, assuré et en état de circuler.'
-        : 'Plateau : votre véhicule est chargé, aucun kilomètre ajouté au compteur.';
-      alt.hidden = false;
-    } else alt.hidden = true;
-    autreVu = convoyable ? autreFormule(mode, price, priceFor(plateau ? 'convoyage' : 'plateau', cat, km, true, a, b)) : null;
 
     // 02/12/2026 : le type de véhicule suit le client dans l'app (sinon « Berline » par défaut, prix faux).
     const url = lienApp({ service: mode, from: nomLieu(a), to: nomLieu(b), gabarit: cat, roulant: rolling ? '1' : '0' });
@@ -591,44 +588,55 @@
     resetEnvoi();
 
     go.hidden = true; res.hidden = false;
-    if (prixVus) majDelai(express || departProche()); else { majDelai(false); annoncer(price); }
+    annoncer(price);
 
-    if (fromSubmit || !shown) {
+    // Le bloc est plus haut que l'écran : c'est le prix qu'on amène en haut, jamais le milieu du formulaire.
+    if (montrer) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      const r = res.getBoundingClientRect();
-      if (r.bottom > window.innerHeight - 8 || r.top < 70) res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      res.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     shown = dejaVu = true;
   }
 
   // Informe le reste de la page (CTA répétés, barre mobile) du prix affiché.
-  function annoncer(p) { publish({ price: p, url: '#sim-envoi', label: 'Recevoir mes devis (estimation ' + eur(p) + ')' }); }
+  function annoncer(p) { publish({ price: p, url: '#sim-result', label: 'Recevoir mes devis (estimation ' + eur(p) + ')' }); }
   function publish(detail) { window.dispatchEvent(new CustomEvent('secoto:price', { detail })); }
 
-  form.addEventListener('submit', e => { e.preventDefault(); compute(true); });
+  form.addEventListener('submit', e => { e.preventDefault(); compute(true, true); });
   // Pages trajet : départ et arrivée déjà remplis, le prix s'affiche sans clic ni défilement.
-  if (form.dataset.auto === '1' && fFrom.value.trim() && fTo.value.trim()) { shown = true; compute(false); }
-  fFrom.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fTo.focus(); } });
+  if (form.dataset.auto === '1' && fFrom.value.trim() && fTo.value.trim()) { shown = true; compute(); }
+  [[fFrom, fTo], [fTo, fModele]].forEach(([f, suite]) => f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); suite.focus(); } }));
   // Une fois le prix affiché, il suit les modifications sans nouveau clic.
   form.addEventListener('change', e => {
-    if (e.target.name === 'sim-delai' || (e.target.type !== 'radio' && e.target.id !== 'sim-cat')) return;
-    // Les options impossibles se désactivent tout de suite, avant même le premier calcul.
-    const cat = $('sim-cat').value || 'berline';
-    const rolling = ((form.querySelector('input[name="sim-roll"]:checked') || {}).value || '1') === '1';
-    syncMode(convoyagePossible(cat, rolling), cat, rolling);
-    if (shown) compute(false);
+    const c = e.target;
+    if (c.name === 'sim-mode') modeVoulu = c.value;
+    else if (c === fCat) { typeChoisi = Boolean(fCat.value); setErr(fCat, ''); majType(); }
+    else if (c === fJour) { marquerJour(); if (fJour.value) setErr(fJour, jourErr()); }
+    else if (c.name !== 'sim-roll') return;
+    const cat = fCat.value || 'berline';
+    if (shown || (c === fCat && dejaVu)) compute(); else majVisuel(cat, convoyagePossible(cat, roule()) ? modeVoulu || 'convoyage' : 'plateau');
   });
+  // Modèle : le type suit pendant la frappe. La liste attend la fin de la saisie, et un court
+  // instant : ouverte trop tôt, elle déplacerait le bouton sous le doigt.
+  let frappe = null;
+  const suivreModele = ouvrir => { if (lireModele(ouvrir) && shown) compute(); };
+  fModele.addEventListener('input', () => { clearTimeout(frappe); frappe = setTimeout(suivreModele, 400, false); });
+  fModele.addEventListener('change', () => { clearTimeout(frappe); frappe = setTimeout(suivreModele, 200, true); });
+  $('sim-type-changer').addEventListener('click', () => { ouvrirType(); fCat.focus(); });
+  // Sur ordinateur, toute la case ouvre le calendrier, pas seulement la petite icône.
+  fJour.addEventListener('click', () => { try { fJour.showPicker(); } catch (e) { /* navigateur ancien : ouverture habituelle */ } });
+  majType();
   // Ville prise dans le menu : l'erreur s'efface, et un prix déjà demandé se met à jour sans nouveau clic.
   [fFrom, fTo].forEach(f => f.addEventListener('secoto:ville', () => {
     setErr(f, '');
-    if (dejaVu && fFrom.value.trim() && fTo.value.trim()) compute(true);
+    if (dejaVu && fFrom.value.trim() && fTo.value.trim()) compute();
   }));
   // Pendant la frappe : pas de message d'erreur, on attend deux villes reconnues.
   [fFrom, fTo].forEach(f => f.addEventListener('input', () => {
     if (f.getAttribute('aria-invalid')) setErr(f, '');
     if (!fb.hidden) { fb.hidden = true; go.hidden = false; }
     if (!shown) return;
-    if (findLocal(fFrom.value) && findLocal(fTo.value)) compute(false);
-    else { seq++; res.hidden = true; go.hidden = false; shown = false; publish(null); }
+    if (findLocal(fFrom.value) && findLocal(fTo.value)) compute();
+    else { seq++; masquer(); }
   }));
 })();

@@ -37,3 +37,12 @@ Provenance des visiteurs (`src/assets/js/site.js`, 07/12/2026) : Google sans pub
 - **Demande sur mesure** (`accueil-devis.njk`, `assets/js/demande-pro.js`) : le long formulaire de trajet est remplacé par SIRET, entreprise, nom, prénom, e-mail, téléphone et un texte libre (décision du dirigeant). Case « Je n'ai pas de SIRET » pour un particulier ou une société étrangère.
   La demande part vers l'app (`netlify/functions/demande-pro.js`, migration 255) : SECOTO est prévenu, **aucun transporteur ne la reçoit**. Le prix idéal et le menu des villes restent dans le simulateur.
 - `mission_requests` n'est plus utilisée par le site : la base refuse les écritures publiques.
+
+## Mise à jour du 31/12/2026
+
+- **Formulaire court** (`simulateur.njk`, `simulateur.js`, décision du dirigeant) : le premier menu demande trajet, marque et modèle, date et « roule-t-il ». Après le clic, le prix arrive **en haut de l'écran** (`block: 'start'`, avant il passait au-dessus), puis téléphone et e-mail seulement. Prix idéal replié derrière « J'ai un budget en tête ».
+- **Plus de code SMS** : `verif-tel.js` est supprimé, la demande part dès « Recevoir mes devis ». Envoyée, le menu se replie pour éviter une seconde demande ; « Faire une autre demande » le rouvre.
+- **Deux prix côte à côte**, camion ou chauffeur, quand les deux sont possibles. Le moins cher est présélectionné (ou la formule de la page), puis la sélection ne change que sur un geste du client.
+- **La date décide de l'Express** : aujourd'hui ou demain, tarif Express sur camion, avec le prix d'un départ dès le surlendemain en un geste. Plus de choix Standard / Express.
+- **Type de véhicule** (`assets/js/modeles.js`) : reconnu d'après le modèle. Il change l'estimation : un modèle ambigu (Kangoo, Berlingo, Classe V…) n'est jamais deviné, la liste s'ouvre. Pas de `(?<=…)` dans ces expressions : les anciens iPhone s'arrêteraient.
+- **Mesure** : l'étape « contact » compte désormais un numéro valide saisi, même si la demande n'est pas envoyée ; « code » n'existe plus.

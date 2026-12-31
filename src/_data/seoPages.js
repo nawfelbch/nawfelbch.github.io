@@ -508,7 +508,7 @@ function pageVille(v, lot) {
   const faq = [
     { q: un(g + "q1", [`Combien coûte un transport de voiture depuis ${v.nom} ?`, `Quel prix pour faire transporter une voiture ${aVille(v.nom)} ?`]), r: `Cela dépend surtout de la distance : de ${lignes[0].voiture} vers ${lignes[0].nom} à ${lignes[lignes.length - 1].voiture} vers ${lignes[lignes.length - 1].nom} pour une citadine sur plateau en Standard. Ce sont des estimations : les transporteurs vous envoient ensuite leur propre prix, sans engagement.` },
     { q: `Le transporteur vient-il dans tous les quartiers ${deVille(v.nom)} ?`, r: `Oui, l’enlèvement et la livraison se font à l’adresse que vous indiquez (${cps}). Si la rue ne permet pas l’arrêt d’un camion, convenez d’un point de rendez-vous proche.` },
-    { q: "Qui réalise le transport ?", r: "Un transporteur professionnel indépendant, dont SECOTO a vérifié l’immatriculation, l’inscription au registre des transporteurs et l’assurance responsabilité civile et marchandises transportées. SECOTO organise la mise en relation." },
+    { q: "Qui réalise le transport ?", r: "Un transporteur professionnel indépendant, que vous choisissez et qui est responsable du véhicule pendant le transport. SECOTO organise la mise en relation." },
     { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
   ];
   const liens = {
@@ -658,7 +658,7 @@ function pageVehiculeVille(cle, v, lot) {
   const faq = [
     T0.faq(v, exemple),
     { q: un(g + "q2", [`Sous quel délai ${veh.mon} est-${veh.enleve === "enlevée" ? "elle" : "il"} ${veh.enleve} ${aVille(v.nom)} ?`, `Quand le transporteur passe-t-il ${aVille(v.nom)} ?`]), r: `À la date convenue avec le transporteur que vous choisissez. Indiquez le jour souhaité dans la demande : les offres arrivent sous 48 h, avec le prix de chacun.` },
-    { q: "Comment le véhicule est-il couvert pendant le transport ?", r: "Le transporteur professionnel dispose de sa propre assurance responsabilité civile et marchandises transportées, vérifiée par SECOTO. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui : en cas de dommage, il sert de référence." },
+    { q: "Comment le véhicule est-il couvert pendant le transport ?", r: "Le transporteur est responsable du véhicule pendant le transport. Demandez-lui son attestation d’assurance avant le départ. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui : en cas de dommage, il sert de référence." },
     { q: "Quand est-ce que je paie ?", r: "Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre (virement, espèces…). SECOTO n’encaisse rien." },
   ];
   const autresVeh = Object.keys(VEHICULES).filter((k) => k !== cle).map((k) => ({ url: urlVehiculeVille(k, v), nom: `${VEHICULES[k].titre} ${aVille(v.nom)}` }));

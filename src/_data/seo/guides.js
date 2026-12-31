@@ -70,7 +70,7 @@ export function pagesGuides(ctx) {
       { q: "Combien coûte le transport d’une moto de Paris à Nice ?", r: `${euros(pn.t.standard)} en Standard et ${euros(pn.t.express)} en Express, selon nos estimations. Les transporteurs vous envoient ensuite leur propre prix.` },
       { q: "Comment payer moins cher le transport de ma moto ?", r: "Laissez de la souplesse sur la date et faites votre demande plusieurs jours à l’avance : un transporteur qui passe déjà sur votre axe peut regrouper les véhicules. Comparez ensuite plusieurs offres." },
       { q: "Ma moto ne roule pas, peut-elle être transportée ?", r: "Oui, sur plateau. Le convoyage, lui, n’est possible que pour une moto roulante, assurée et immatriculée." },
-      { q: "Le transport de moto est-il assuré ?", r: "Le transporteur professionnel dispose de sa propre assurance, vérifiée par SECOTO. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui." },
+      { q: "Le transport de moto est-il assuré ?", r: "Le transporteur est responsable de la moto pendant le transport. Demandez-lui son attestation d’assurance avant le départ. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui." },
     ],
     liens: { "Pour aller plus loin": [{ url: "/services/transport-plateau/", nom: "Transport sur plateau" }, { url: "/services/convoyage/", nom: "Convoyage par chauffeur" }, { url: "/transport-moto/paris/", nom: "Transport de moto à Paris" }, { url: "/transport-moto/marseille/", nom: "Transport de moto à Marseille" }, { url: "/guides/", nom: "Tous les guides" }] },
     fil: [{ nom: "Guides", url: "/guides/" }, { nom: "Prix du transport de moto", url: "/guides/prix-transport-moto/" }],

@@ -110,7 +110,7 @@ export function pagesGuidesPlus(ctx) {
       ] },
       { h2: "L’assurance, point par point", ul: [
         "En convoyage, le véhicule circule : son assurance doit être valable, et le contrat doit autoriser un autre conducteur. Demandez une confirmation écrite à votre assureur.",
-        "Sur plateau, le véhicule est une marchandise transportée : c’est l’assurance professionnelle du transporteur qui entre en jeu.",
+        "Sur plateau, le véhicule est une marchandise transportée : demandez au transporteur son attestation d’assurance avant le départ.",
         "Dans les deux cas, demandez au professionnel son attestation et prenez des photos datées avant le départ.",
         "Notez toute réserve par écrit à la livraison, avant de signer.",
       ] },
@@ -174,7 +174,7 @@ export function pagesGuidesPlus(ctx) {
       { q: "Qui paie le transport, l’acheteur ou le vendeur ?", r: "C’est à négocier. Entre particuliers, c’est le plus souvent l’acheteur ; un garage peut l’inclure dans son offre." },
       { q: "Le transporteur peut-il vérifier la voiture pour moi ?", r: "Il constate l’état visible au chargement, avec photos à l’appui. Pour un avis mécanique, faites passer un professionnel avant l’achat." },
       { q: "Puis-je faire livrer une voiture achetée aux enchères ?", r: "Oui. Donnez au transporteur le bon d’enlèvement, les horaires du site et la date limite de retrait." },
-      { q: "La voiture doit-elle être assurée pendant le transport ?", r: "Sur plateau, elle ne circule pas et l’assurance professionnelle du transporteur s’applique. Mais elle doit être assurée à votre nom dès qu’elle est chez vous." },
+      { q: "La voiture doit-elle être assurée pendant le transport ?", r: "Sur plateau, elle ne circule pas et le transporteur en est responsable : demandez-lui son attestation d’assurance avant le départ. Elle doit être assurée à votre nom dès qu’elle est chez vous." },
     ],
     liens: { "Autres guides": autres("achat"), Services: [S.plateau, S.conv, S.acc], "Par véhicule": [{ url: "/transport-vehicule-de-collection/paris/", nom: "Voiture de collection à Paris" }, { url: "/transport-moto/lyon/", nom: "Transport de moto à Lyon" }] },
   });
@@ -232,7 +232,7 @@ export function pagesGuidesPlus(ctx) {
     faq: [
       { q: "Puis-je laisser des affaires dans la voiture ?", r: "Non, sauf accord du transporteur. Elles ne sont généralement pas couvertes et alourdissent le véhicule." },
       { q: "Faut-il être présent à l’enlèvement ?", r: "Vous ou une personne de confiance, pour remettre les clés et signer l’état des lieux." },
-      { q: "Que faire si le véhicule est abîmé ?", r: "Notez le dommage sur le bon de livraison avant de signer, prenez des photos, puis écrivez au transporteur sans attendre. Son assurance professionnelle prend le relais." },
+      { q: "Que faire si le véhicule est abîmé ?", r: "Notez le dommage sur le bon de livraison avant de signer, prenez des photos, puis écrivez au transporteur sans attendre : c’est lui qui répond des dommages." },
       { q: "Combien de temps dure un enlèvement ?", r: "Comptez une trentaine de minutes avec l’état des lieux, un peu plus si le véhicule ne roule pas." },
     ],
     liens: { "Autres guides": autres("prep"), Services: [S.plateau, S.conv, S.acc], "Par véhicule": [{ url: "/transport-vehicule-non-roulant/paris/", nom: "Véhicule non roulant à Paris" }, { url: "/transport-utilitaire/lyon/", nom: "Transport d’utilitaire à Lyon" }] },

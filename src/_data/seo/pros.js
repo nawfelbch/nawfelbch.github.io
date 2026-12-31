@@ -143,7 +143,7 @@ export function pagesPros(ctx) {
       ],
       faq: [
         { q: "Le transport ajoute-t-il des kilomètres au compteur ?", r: "Sur plateau, aucun. En convoyage, le compteur prend la distance du trajet." },
-        { q: "Que se passe-t-il si le véhicule est rayé à l’arrivée ?", r: "L’état des lieux de départ et d’arrivée, avec photos, permet de comparer. Notez toute réserve par écrit avant de signer. Le transporteur professionnel dispose de sa propre assurance, vérifiée par SECOTO." },
+        { q: "Que se passe-t-il si le véhicule est rayé à l’arrivée ?", r: "L’état des lieux de départ et d’arrivée, avec photos, permet de comparer. Notez toute réserve par écrit avant de signer. Le transporteur répond des dommages : demandez-lui son attestation d’assurance avant le départ." },
         { q: "Pouvez-vous respecter un rendez-vous de restitution ?", r: "Indiquez la date et l’heure souhaitées dans votre demande, et confirmez-les avec le transporteur avant de le choisir." },
         { q: "Un particulier peut-il utiliser ce service ?", r: "Oui : le service est ouvert à tous. Le compte pro donne en plus accès à la Navette Pro." },
       ],

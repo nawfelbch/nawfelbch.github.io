@@ -14,7 +14,6 @@ fil:
 {%- set A1 = N.axes[0] if N.axes.length else null -%}
 {%- set A2 = N.axes[1] if N.axes.length > 1 else null -%}
 <section id="pro-hero" class="pro-hero" aria-labelledby="pro-title">
-  <div class="hero-grid-bg" aria-hidden="true"></div>
   <div class="hero-inner">
     <div class="hero-left">
       <div class="hero-pill"><span class="hero-pill-dot" aria-hidden="true"></span>Réservé aux professionnels</div>
@@ -46,7 +45,10 @@ fil:
           <h2 class="sim-title" id="simpro-title">Votre tarif pro</h2>
           <p class="sim-sub">Votre SIREN débloque le prix pro · il n’est ni envoyé ni enregistré</p>
         </div>
-        <div class="sim-row">
+        <div class="sim-visuel" aria-hidden="true">
+          <img src="/assets/img/vehicule-plateau-voiture.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
+        </div>
+        <div class="sim-row sim-trajet">
           <div class="sim-field">
             <label for="simpro-from">Enlèvement</label>
             <input type="text" id="simpro-from" data-ville="simpro-to" placeholder="Ville ou code postal" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="simpro-from-err" />

@@ -296,7 +296,7 @@
     }
     modeleLu = texte;
     majType();
-    if (fCat.value !== avant) majVisuel(fCat.value, convoyagePossible(fCat.value, roule()) ? modeVoulu || 'convoyage' : 'plateau');
+    if (fCat.value !== avant) majVisuel(fCat.value, convoyagePossible(fCat.value, roule()) ? modeVoulu || 'plateau' : 'plateau');
     return fCat.value !== avant;
   }
 
@@ -315,7 +315,7 @@
   window.addEventListener('pageshow', () => {
     lireModele(false); marquerJour();
     const cat = fCat.value || 'berline';
-    majVisuel(cat, convoyagePossible(cat, roule()) ? (form.querySelector('input[name="sim-mode"]:checked') || {}).value || 'convoyage' : 'plateau');
+    majVisuel(cat, convoyagePossible(cat, roule()) ? modeVoulu || 'plateau' : 'plateau');
   });
 
   const fb = $('sim-fallback'), fbTxt = $('sim-fallback-txt'), fbLink = $('sim-fallback-link');
@@ -614,7 +614,7 @@
     else if (c === fJour) { marquerJour(); if (fJour.value) setErr(fJour, jourErr()); }
     else if (c.name !== 'sim-roll') return;
     const cat = fCat.value || 'berline';
-    if (shown || (c === fCat && dejaVu)) compute(); else majVisuel(cat, convoyagePossible(cat, roule()) ? modeVoulu || 'convoyage' : 'plateau');
+    if (shown || (c === fCat && dejaVu)) compute(); else majVisuel(cat, convoyagePossible(cat, roule()) ? modeVoulu || 'plateau' : 'plateau');
   });
   // Modèle : le type suit pendant la frappe. La liste attend la fin de la saisie, et un court
   // instant : ouverte trop tôt, elle déplacerait le bouton sous le doigt.

@@ -12,21 +12,16 @@
 <!-- ══ SIMULATEUR DE PRIX — sans compte, calcul 100 % navigateur ══ -->
 <div class="hero-right" id="simulateur">
   <form class="sim" id="sim" data-campagne="{{ slugPage }}"{% if catFixe %} data-cat="{{ catFixe }}"{% endif %}{% if pre.mode and not pre.prix %} data-mode="{{ pre.mode }}"{% endif %}{% if pre.prix %} data-auto="1" data-km="{{ pre.km }}"{% endif %}{% if pre.lieux %} data-lieux="{{ pre.lieux | attrJson }}"{% endif %} novalidate autocomplete="off" aria-labelledby="sim-title">
-    {#- Image du véhicule choisi : seul en convoyage, chargé sur le camion en plateau (simulateur.js la fait suivre). -#}
+    {#- Image du véhicule choisi, posée sur le formulaire : chargé sur le camion, ou seul quand c'est un convoyage (simulateur.js la fait suivre). -#}
     {%- set visuels = { citadine: "voiture", berline: "voiture", grand: "voiture", utilitaire: "utilitaire", moto: "moto" } -%}
     {%- set preVisuel = visuels[preCat] -%}
-    {%- set prePlateau = preMode == "plateau" or pre.nonRoulant or preCat == "moto" or not preVisuel -%}
-    <div class="sim-head">
-      <div class="sim-titre">
-        <h2 class="sim-title" id="sim-title">Votre prix en 30 secondes</h2>
-        <div class="sim-visuel" id="sim-visuel" aria-hidden="true">
-          <img id="sim-visuel-img" src="/assets/img/vehicule-{% if not preVisuel %}camion-plateau{% elif prePlateau %}plateau-{{ preVisuel }}{% else %}{{ preVisuel }}{% endif %}.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
-        </div>
-      </div>
-      <p class="sim-sub">Sans inscription · estimation affichée tout de suite</p>
+    {%- set prePlateau = pre.mode != "convoyage" or pre.nonRoulant or preCat == "moto" or not preVisuel -%}
+    <h2 class="sim-title vh" id="sim-title">Votre prix en 30 secondes</h2>
+    <div class="sim-visuel" id="sim-visuel" aria-hidden="true">
+      <img id="sim-visuel-img" src="/assets/img/vehicule-{% if not preVisuel %}camion-plateau{% elif prePlateau %}plateau-{{ preVisuel }}{% else %}{{ preVisuel }}{% endif %}.webp" alt="" width="432" height="240" loading="lazy" decoding="async">
     </div>
 
-    <div class="sim-row">
+    <div class="sim-row sim-trajet">
       <div class="sim-field">
         <label for="sim-from">Départ</label>
         <input type="text" id="sim-from"{% if pre.depart %} value="{{ pre.depart }}"{% endif %} data-ville="sim-to" autocomplete="off" placeholder="Ville, code postal ou adresse" inputmode="text" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="sim-from-err" />
@@ -68,11 +63,11 @@
       </div>
     </div>
 
-    <fieldset class="sim-seg">
-      <legend>Le véhicule roule-t-il ?</legend>
+    <div class="sim-seg" role="radiogroup" aria-labelledby="sim-roule">
+      <p class="sim-question" id="sim-roule">Le véhicule <span>roule-t-il ?</span></p>
       <label><input type="radio" name="sim-roll" value="1"{% if not pre.nonRoulant %} checked{% endif %} /><span>Oui, il roule</span></label>
       <label><input type="radio" name="sim-roll" value="0"{% if pre.nonRoulant %} checked{% endif %} /><span>Non roulant</span></label>
-    </fieldset>
+    </div>
 
     <button type="submit" class="btn sim-go" id="sim-go"{% if pre.prix %} hidden{% endif %}>Voir mon prix en 30 secondes</button>
 
@@ -129,7 +124,5 @@
       <p class="sim-next"><strong>Gratuit et sans engagement</strong> : les transporteurs vérifiés vous envoient leur prix sous 48&nbsp;h. Sans compte ni mot de passe.</p>
       <p class="sim-legal">Estimation indicative : le prix final est celui du transporteur que vous choisissez, que vous réglez directement. TVA non applicable, article 293 B du CGI. {{ site.mentionRole }}</p>
     </div>
-
-    <p class="sim-call">Une question ? <a href="/#contact">Contacter le SAV</a></p>
   </form>
 </div>

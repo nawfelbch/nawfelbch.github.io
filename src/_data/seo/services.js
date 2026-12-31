@@ -95,7 +95,7 @@ export function pagesServices(ctx) {
         "Le transporteur que vous choisissez fait l’état des lieux avec vous au chargement, photos à l’appui, sangle le véhicule et prend la route.",
         "À l’arrivée, second état des lieux, remise des clés et règlement direct au transporteur choisi.",
       ] },
-      { h2: "Ce qui est vérifié chez le transporteur", p: ["Avant de pouvoir accepter une mission, chaque transporteur fournit son immatriculation (Kbis ou avis de situation), son inscription au registre des transporteurs et son attestation d’assurance responsabilité civile et marchandises transportées. SECOTO contrôle ces documents avant d’ouvrir le compte. SECOTO n’exécute pas lui-même les transports : il organise la mise en relation."] },
+      { h2: "Ce qui est vérifié chez le transporteur", p: ["SECOTO demande à chaque transporteur son Kbis ou son numéro SIREN et son assurance responsabilité civile professionnelle, ainsi que sa licence de transport s’il travaille avec un camion. Le transporteur est responsable du véhicule pendant le transport. Demandez-lui son attestation d’assurance avant le départ. SECOTO n’exécute pas lui-même les transports : il organise la mise en relation."] },
     ],
     faq: [
       { q: "Quel est le prix au kilomètre d’un transport sur plateau ?", r: `Pour une citadine, notre estimation revient à ${parKm(prixKm("citadine", 200), 200)} du kilomètre sur 200 km et à ${parKm(prixKm("citadine", 800), 800)} sur 800 km. Sur un trajet très court, c’est le minimum de ${L.citadineMin} qui s’applique.` },
@@ -156,7 +156,7 @@ export function pagesServices(ctx) {
       { q: "Mon véhicule voyage-t-il à l’air libre ?", r: "Le plus souvent, oui : la plupart des porte-voitures sont ouverts. Pour une voiture de collection ou de valeur, demandez un transport fermé dans votre demande, au prix proposé par le transporteur." },
       { q: "Mon véhicule non roulant peut-il partir en porte-voitures ?", r: "C’est possible si le camion est équipé d’un treuil. Indiquez « non roulant » : seuls les transporteurs capables de le charger vous répondront utilement." },
       { q: "Peut-on livrer à domicile ?", r: "Oui si l’accès le permet. Sinon, le transporteur vous propose un point de rendez-vous proche, où le camion peut stationner et décharger sans danger." },
-      { q: "Qui transporte le véhicule ?", r: "Un transporteur professionnel indépendant, vérifié par SECOTO (immatriculation, registre des transporteurs, assurance). SECOTO organise la mise en relation et n’encaisse pas le prix du transport." },
+      { q: "Qui transporte le véhicule ?", r: "Un transporteur professionnel indépendant, que vous choisissez et qui est responsable du véhicule pendant le transport. SECOTO organise la mise en relation et n’encaisse pas le prix du transport." },
     ],
     liens: { "Autres services": autres("porteVoitures"), "Villes": villesLiens },
     schema: serviceSch("Transport de véhicule en porte-voitures", Number(L.citadineMin.replace(/\D/g, ""))),
@@ -207,7 +207,7 @@ export function pagesServices(ctx) {
         "Bon à savoir : le simulateur vous donne une estimation pour chaque solution, puis les transporteurs vérifiés vous envoient leur prix. Vous comparez et choisissez, sans engagement.",
       ] },
       { h2: "Kilométrage et entretien", p: ["Un convoyage ajoute au compteur la distance du trajet. Pour un véhicule en location longue durée ou en leasing, vérifiez le kilométrage autorisé avant de choisir cette formule. Avant le départ, contrôlez aussi les niveaux, la pression des pneus et la date de la prochaine révision : le conducteur part avec le véhicule tel que vous le lui confiez, et vos photos en gardent la trace."] },
-      { h2: "Le conducteur", p: ["Le convoyeur est un professionnel indépendant, vérifié par SECOTO avant d’accepter des missions : immatriculation de son entreprise et assurance professionnelle. SECOTO organise la mise en relation ; c’est le convoyeur que vous choisissez qui exécute le transport."] },
+      { h2: "Le conducteur", p: ["Le convoyeur est un professionnel indépendant, responsable du véhicule pendant le trajet. SECOTO lui demande l’immatriculation de son entreprise et son assurance responsabilité civile professionnelle. SECOTO organise la mise en relation ; c’est le convoyeur que vous choisissez qui exécute le transport."] },
     ],
     faq: [
       { q: "Quel est le tarif d’un convoyage de voiture ?", r: `Notre estimation est de ${L.convoyagePriseEnCharge} + ${L.convoyageKm} par kilomètre, avec un minimum de ${L.convoyageMin} : ${euros(convoyage("voiture", 100))} pour 100 km, ${euros(convoyage("voiture", 300))} pour 300 km, ${euros(convoyage("voiture", 800))} pour 800 km. Chaque convoyeur vous propose ensuite son propre prix.` },
@@ -295,7 +295,7 @@ export function pageAPropos({ MISSIONS, texteMission }) {
     sections: [
       { h2: "Notre façon de travailler", ul: [
         "Une estimation calculée sur les distances réelles, affichée avant toute inscription.",
-        "Des transporteurs vérifiés : immatriculation, inscription au registre des transporteurs, assurance responsabilité civile et marchandises transportées.",
+        "Des transporteurs vérifiés : immatriculation, assurance responsabilité civile professionnelle, et licence de transport pour les camions.",
         "Un état des lieux conseillé au départ et à l’arrivée, photos à l’appui.",
         "Un paiement direct au transporteur choisi, sans frais SECOTO pour vous.",
       ] },
@@ -336,8 +336,8 @@ export function pageAvis({ MISSIONS, texteMission }) {
       ] },
       { h2: "Ce que SECOTO contrôle chez les transporteurs", p: ["SECOTO met en relation : le transport est exécuté par un professionnel indépendant, que vous choisissez. Avant de pouvoir accepter une mission, il fournit :"], ul: [
         "son immatriculation (Kbis ou avis de situation) ;",
-        "son inscription au registre des transporteurs ;",
-        "son attestation d’assurance responsabilité civile et marchandises transportées.",
+        "son assurance responsabilité civile professionnelle ;",
+        "sa licence de transport, s’il travaille avec un camion.",
       ] },
       { h2: "Regarder aussi les avis du transporteur", p: ["Quand la fiche Google du transporteur est connue, sa note et son nombre d’avis s’affichent dans son offre, avec un lien pour les lire. Vous comparez ainsi les prix et les avis avant de choisir."] },
       { h2: "Des transports réellement livrés", p: ["Quelques trajets trouvés via SECOTO (ville de départ, ville d’arrivée, type de véhicule) :"], ul: MISSIONS.slice(8).map(texteMission) },
@@ -345,7 +345,7 @@ export function pageAvis({ MISSIONS, texteMission }) {
     faq: [
       { q: "SECOTO est-il un transporteur ?", r: "Non. SECOTO est un intermédiaire de mise en relation : il envoie votre demande à des transporteurs professionnels indépendants et vérifiés, qui vous proposent leur prix. Vous choisissez librement celui qui exécute le transport." },
       { q: "Est-ce que je paie SECOTO ?", r: "Non. Vous réglez directement le transporteur que vous avez choisi, selon les modalités de son offre. La commission de SECOTO est facturée au transporteur." },
-      { q: "Que faire en cas de dommage ?", r: "Faites l’état des lieux avec le transporteur au départ et à l’arrivée, photos à l’appui : il sert de référence. Le transporteur dispose de sa propre assurance professionnelle. Signalez aussi le problème au SAV de SECOTO." },
+      { q: "Que faire en cas de dommage ?", r: "Faites l’état des lieux avec le transporteur au départ et à l’arrivée, photos à l’appui : il sert de référence. C’est le transporteur qui répond des dommages. Signalez aussi le problème au SAV de SECOTO." },
       { q: "Comment laisser un avis sur SECOTO ?", r: "Ouvrez la fiche Google de SECOTO après votre transport et donnez votre avis, bon ou mauvais. Pour un problème en cours, écrivez aussi au SAV : nous pourrons vous répondre directement." },
     ],
     liens: { Navigation: [{ url: "/services/", nom: "Nos services" }, { url: "/trajets/", nom: "Trajets et prix" }, { url: "/guides/", nom: "Guides et prix" }] },

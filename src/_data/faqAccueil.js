@@ -35,7 +35,7 @@ export default [
   },
   {
     q: "Comment le véhicule est-il couvert pendant le transport ?",
-    r: "Le transport est exécuté par un transporteur professionnel indépendant, qui dispose de sa propre assurance professionnelle (responsabilité civile et marchandises transportées), vérifiée par SECOTO. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui : en cas de dommage, il sert de référence.",
+    r: "Le transporteur est responsable du véhicule pendant le transport. Demandez-lui son attestation d’assurance avant le départ. Faites l’état des lieux avec lui au départ et à l’arrivée, photos à l’appui : en cas de dommage, il sert de référence.",
   },
   {
     q: "Combien de temps pour trouver un transporteur ?",
@@ -43,7 +43,7 @@ export default [
   },
   {
     q: "Comment les transporteurs sont-ils vérifiés ?",
-    r: "Avant de pouvoir accepter une mission, chaque transporteur fournit son immatriculation (Kbis ou avis de situation), son inscription au registre des transporteurs et son attestation d’assurance responsabilité civile et marchandises transportées. SECOTO contrôle ces documents avant d’ouvrir le compte.",
+    r: "SECOTO demande à chaque transporteur son Kbis ou son numéro SIREN et son assurance responsabilité civile professionnelle, ainsi que sa licence de transport s’il travaille avec un camion. Avant le départ, demandez au transporteur que vous choisissez son attestation d’assurance.",
   },
   {
     q: "Où retrouver mes devis ?",

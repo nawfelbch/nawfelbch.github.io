@@ -19,7 +19,7 @@ export default [
   },
   {
     q: "Quels sont les tarifs ?",
-    r: `Convoyage par chauffeur : ${L.convoyagePriseEnCharge} de prise en charge + ${L.convoyageKm}/km (voiture), à partir de ${L.convoyageMin}, carburant et péages inclus. Transport sur plateau, selon le type de véhicule et la distance : citadine dès ${L.citadineMin}, berline ou SUV compact dès ${L.berlineMin}, 4x4 ou grand SUV dès ${L.grandMin}, moto dès ${L.motoMin} (jamais plus de ${L.plafondMoto} entre l’Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes), utilitaire, caravane ou camping-car dès ${L.utilitaireMin}. Trois offres : Express sous ${L.expressDelai} (+ ${L.expressPct}, ${L.expressLourds} pour un utilitaire, une caravane ou un camping-car, obligatoire pour un départ dans moins de ${L.expressDelai}), Standard sous ${L.standardDelai}, et Éco de ville à ville sous ${L.ecoDelai} : ${L.ecoCourt} jusqu’à ${L.ecoCourtKm}, ${L.ecoFrance} en France, ${L.ecoInternational} entre la France et l’étranger. Le simulateur affiche votre prix immédiatement, sans inscription.`,
+    r: `Convoyage par chauffeur : ${L.convoyagePriseEnCharge} de prise en charge + ${L.convoyageKm}/km (voiture), à partir de ${L.convoyageMin}, carburant et péages inclus. Transport sur plateau, selon le type de véhicule et la distance : citadine dès ${L.citadineMin}, berline ou SUV compact dès ${L.berlineMin}, 4x4 ou grand SUV dès ${L.grandMin}, moto dès ${L.motoMin} (jamais plus de ${L.plafondMoto} entre l’Île-de-France et les Bouches-du-Rhône, le Var ou les Alpes-Maritimes), utilitaire, caravane ou camping-car dès ${L.utilitaireMin}. Départ dans moins de ${L.expressDelai} : comptez environ ${L.expressPct} de plus (Express). Ce sont des estimations : chaque transporteur fixe son propre prix, et vous choisissez l’offre qui vous convient. Le simulateur affiche votre estimation immédiatement, sans inscription.`,
   },
   {
     q: "Caravane, camping-car : comment est calculé le prix ?",
@@ -39,7 +39,7 @@ export default [
   },
   {
     q: "Combien de temps pour trouver un transporteur ?",
-    r: "Une estimation s’affiche immédiatement. Votre demande part aussitôt aux transporteurs vérifiés compatibles, qui ont jusqu’à 48 h pour vous envoyer leur prix. Vous choisissez librement, sans engagement.",
+    r: "Une estimation s’affiche immédiatement. Vous avez votre date ? Touchez « J’ai ma date » : votre demande part aussitôt aux transporteurs vérifiés compatibles, qui vous envoient leur prix. Votre date dépend d’un vendeur, d’un garage ou d’un diagnostic ? Choisissez « Date à confirmer » : nous gardons votre demande et l’envoyons dès que vous avez votre date, pour que les prix proposés soient valables. Dès la première offre, vous avez 48 h pour choisir, sans engagement.",
   },
   {
     q: "Comment les transporteurs sont-ils vérifiés ?",
@@ -47,6 +47,10 @@ export default [
   },
   {
     q: "Où retrouver mes devis ?",
-    r: "Chaque offre vous est signalée par SMS et par e-mail, avec un lien vers votre demande : vous comparez les prix et vous choisissez votre transporteur, sans créer de compte. Vous échangez ensuite directement avec lui.",
+    r: "Vous recevez un SMS à la première offre, puis vos offres par e-mail, avec un lien vers votre demande : vous comparez les prix et vous choisissez votre transporteur, sans créer de compte. Vous échangez ensuite directement avec lui.",
+  },
+  {
+    q: "Dois-je confirmer l’enlèvement ?",
+    r: "Oui, en un geste. Deux jours avant l’enlèvement, nous vous demandons de le confirmer, ou de prévenir si votre projet a changé : le transporteur peut alors reprendre sa journée.",
   },
 ];

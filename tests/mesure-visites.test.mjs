@@ -39,7 +39,8 @@ test("robot, refus ou signal de confidentialité du navigateur : rien n'est envo
 test("les étapes sont branchées et le refus est proposé dans les mentions légales", () => {
   const sim = lire("src/assets/js/simulateur.js");
   for (const e of ["simulateur", "contact", "demande"]) assert.ok(sim.includes(`mesurer('${e}')`), e);
-  assert.match(lire("src/assets/js/verif-tel.js"), /secotoMesure\('code'\)/);
+  // 31/12/2026 : « contact » = numéro valide saisi, même si la demande ne part pas. L'étape « code » n'existe plus.
+  assert.match(sim, /fTel\.addEventListener\('change', \(\) => \{ if \(telOk\(fTel\.value\.trim\(\)\)\) mesurer\('contact'\); \}\);/);
   const m = lire("src/mentions-legales.njk");
   assert.match(m, /id="mesure"/); assert.match(m, /id="refus-mesure" hidden/); assert.match(m, /90 jours/);
 });

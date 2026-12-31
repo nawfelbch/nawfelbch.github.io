@@ -778,6 +778,8 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .seo .seo-sim .sim-sub,.seo .seo-sim .sim-call{font-size:.82rem;}
 .seo .seo-sim .sim-err,.seo .seo-sim .sim-hint{font-size:.76rem;}
 .seo .seo-sim .sim-hint{margin-top:.4rem;}
+.seo .seo-sim .sim-type{font-size:.84rem;margin:-.3rem 0;}
+.seo .seo-sim .sim-result > .sim-hint{margin:0;}
 .seo .seo-sim .sim-next{font-size:.78rem;}
 .seo .seo-sim .sim-legal{font-size:.7rem;}
 .seo .seo-sim .sim-merci{font-size:.95rem;}
@@ -902,8 +904,31 @@ nav.fil a:not(.btn-nav)::after{display:none;}
 [data-theme="light"] .tarif-feats a{color:#b23f00;}
 [data-theme="light"] .hero-desc,[data-theme="light"] .trust-item{color:var(--txt2) !important;}
 [data-theme="light"] .hero-title .line-3{color:rgba(10,22,40,.5) !important;-webkit-text-fill-color:rgba(10,22,40,.5) !important;}
-.verif-tel{display:grid;gap:.6rem;margin:.8rem 0;padding:1rem;border:1px solid var(--orange);border-radius:12px;text-align:left;color:var(--txt);}
-.verif-tel p{margin:0;font-size:.92rem;line-height:1.45;}
-.verif-tel input{width:100%;box-sizing:border-box;min-height:58px;font-size:1.7rem;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums;}
-.verif-lien{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;}
-.verif-lien:disabled{opacity:.65;text-decoration:none;cursor:default;}
+/* 31/12/2026 : formulaire court. Le prix et la suite tiennent dans l'écran d'un téléphone. */
+.sim-result,.sim-field input,.sim-field select{scroll-margin-top:92px;}
+.sim-large{grid-column:1/-1;}
+.sim-type{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin:-.3rem 0;font-size:.84rem;color:var(--txt2);}
+.sim-type strong{color:var(--txt);}
+.sim-type button,.sim-budget{min-height:44px;padding:0 .3rem;border:0;background:none;color:var(--txt2);font:600 .84rem var(--font-b);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.sim-budget{align-self:center;margin:-.35rem 0;}
+.sim-type button:hover,.sim-budget:hover{color:#f5620f;}
+.sim-field select[aria-invalid="true"]{border-color:#ef4444;}
+.sim-field input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;height:49px;padding-top:0;padding-bottom:0;text-align:left;cursor:pointer;}
+.sim-field input[type="date"]::-webkit-date-and-time-value{text-align:left;}
+.sim-field input.vide:not(:focus)::before{content:'Choisir';flex:1;color:var(--txt3);}
+.sim-field input.vide:not(:focus)::-webkit-datetime-edit{display:none;}
+@media(max-width:900px){.sim-field input[type="date"]{height:46px;}}
+[data-theme="light"] .sim-field input[type="date"]{color-scheme:light;}
+.sim-formules{border:none;min-width:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.sim-formules label{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.2rem;min-height:112px;padding:.7rem .5rem;border-radius:10px;border:1.5px solid var(--border2);cursor:pointer;transition:border-color .15s,background .15s;}
+.sim-formules input{position:absolute;opacity:0;width:1px;height:1px;}
+.sim-formules span{font-size:.82rem;font-weight:600;line-height:1.25;color:var(--txt2);}
+.sim-formules strong{font-family:var(--font-h);font-weight:400;font-size:2.1rem;line-height:1;color:var(--txt);white-space:nowrap;}
+.sim-formules small{font-size:.72rem;line-height:1.3;color:var(--txt3);}
+.sim-formules label:has(input:checked){border-color:#f5620f;background:rgba(245,98,15,.12);}
+.sim-formules label:has(input:checked) span{color:var(--txt);}
+.sim-formules label:has(input:checked) strong{color:#f5620f;}
+.sim-formules label:focus-within{box-shadow:0 0 0 3px rgba(245,98,15,.35);}
+.sim-result > .sim-hint{margin:0;}
+/* Demande envoyée : le menu se replie, il ne reste que la confirmation. */
+.sim.envoyee > .sim-row,.sim.envoyee > .sim-seg{display:none;}

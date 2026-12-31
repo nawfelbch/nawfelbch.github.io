@@ -65,7 +65,6 @@
 
   {% include "footer.njk" %}
 
-  <script src="/assets/js/verif-tel.js?v={{ build.version }}" defer></script>
   <script src="/assets/js/site.js?v={{ build.version }}" defer></script>
   {%- if page.url == "/" %}
   <script src="/assets/js/demande-pro.js?v={{ build.version }}" defer></script>
@@ -78,6 +77,7 @@
   {%- endif %}
   <script src="/assets/js/villes.js?v={{ build.version }}" defer></script>
   <script src="/assets/js/tarif.js?v={{ build.version }}" defer></script>
+  <script src="/assets/js/modeles.js?v={{ build.version }}" defer></script>
   <script src="/assets/js/simulateur.js?v={{ build.version }}" defer></script>
   {%- if simulateurPro %}
   <script src="/assets/js/pro.js?v={{ build.version }}" defer></script>

@@ -32,7 +32,7 @@ test("les quatre champs utilisent le menu, plus aucune liste native", () => {
   const sim = lire("src/_includes/simulateur.njk"), pro = lire("src/professionnels.njk");
   for (const [page, a, b] of [[sim, "sim-from", "sim-to"], [pro, "simpro-from", "simpro-to"]]) {
     assert.match(page, new RegExp(`id="${a}"[^\\n]* data-ville="${b}"`));
-    assert.match(page, new RegExp(`id="${b}"[^\\n]* data-ville[ /]`));
+    assert.match(page, new RegExp(`id="${b}"[^\\n]* data-ville(?:="sim-modele")?[ /]`));
     assert.ok(!page.includes("<datalist"));
   }
   const base = lire("src/_includes/base.njk");

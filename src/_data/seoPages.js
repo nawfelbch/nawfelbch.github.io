@@ -226,22 +226,18 @@ function deroulement(graine, a, b, decal = 0) {
 // Même distance et même barème que les tableaux : le prix du simulateur et celui
 // de la page sont identiques.
 const lieuSim = (v) => ({ n: v.nom, la: v.lat, lo: v.lng, d: v.departement });
-// La page s'ouvre sur la formule la moins chère pour une citadine qui roule :
-// l'autre reste à un geste (bouton « sim-autre »). Mêmes textes que simulateur.js.
+// La page s'ouvre sur la formule la moins chère pour une citadine qui roule ;
+// l'autre est à côté, avec son prix. Mêmes textes que simulateur.js.
 function simTrajet(a, b, km, cit, conv) {
-  const commun = { depart: a.nom, arrivee: b.nom, cat: "citadine", km, lieux: [lieuSim(a), lieuSim(b)] };
   const trajet = `${a.nom} → ${b.nom} · env. ${nf(km)} km · `;
+  const commun = { depart: a.nom, arrivee: b.nom, cat: "citadine", km, lieux: [lieuSim(a), lieuSim(b)], plateau: euros(cit.standard), convoyage: euros(conv) };
   if (Math.round(conv) < Math.round(cit.standard)) return {
-    ...commun, mode: "convoyage", prix: euros(conv), etiquette: "Estimation",
+    ...commun, mode: "convoyage", prix: commun.convoyage, etiquette: "Estimation",
     detail: `${trajet}Convoyage par chauffeur, carburant et péages inclus`,
-    alt: "Convoyage : un chauffeur conduit votre véhicule, assuré et en état de circuler.",
-    autre: { mode: "plateau", texte: `Sur plateau, sans rouler : ${euros(cit.standard)}` },
   };
   return {
-    ...commun, mode: "plateau", prix: euros(cit.standard), etiquette: `Standard · sous ${L.standardDelai}`,
-    detail: `${trajet}Transport sur plateau, péages inclus`, express: euros(cit.express),
-    alt: "Plateau : votre véhicule est chargé, aucun kilomètre ajouté au compteur.",
-    autre: { mode: "convoyage", texte: `En convoyage : ${euros(conv)}` },
+    ...commun, mode: "plateau", prix: commun.plateau, etiquette: `Estimation · départ sous ${L.standardDelai}`,
+    detail: `${trajet}Transport sur plateau, péages inclus`,
   };
 }
 

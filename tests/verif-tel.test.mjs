@@ -1,29 +1,32 @@
-// Code SMS avant l'envoi : le module décide seulement si la demande part. Aucun appel réel.
+// 31/12/2026 : plus de code SMS. La demande part dès « Recevoir mes devis ».
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import vm from "node:vm";
-const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
-async function verifier(reponse) {
-  const ctx = vm.createContext({ window: {}, document: {}, AbortController, setTimeout, clearTimeout, JSON, Object,
-    fetch: async () => { if (!reponse) throw new Error("réseau"); return reponse; } });
-  vm.runInContext(lire("src/assets/js/verif-tel.js"), ctx);
-  return ctx.window.secotoVerifTel({ tel: "0639980001", email: "a@exemple.fr", trajet: "A → B" });
-}
-const rep = (etat) => ({ ok: true, json: async () => ({ etat }) });
-test("panne, réseau coupé ou service absent : la demande part quand même", async () => {
-  for (const r of [null, { ok: false }, rep("passe"), rep("deja")]) assert.equal((await verifier(r)).ok, true);
+import { existsSync, readFileSync } from "node:fs";
+
+const chemin = (f) => new URL(`../${f}`, import.meta.url);
+const lire = (f) => readFileSync(chemin(f), "utf8");
+const js = lire("src/assets/js/simulateur.js"), gabarit = lire("src/_includes/simulateur.njk");
+const envoi = js.slice(js.indexOf("async function envoyerDemande()"), js.indexOf("envoyer.addEventListener('click', envoyerDemande)"));
+
+test("aucun code n'est demandé, ni envoyé, ni chargé", () => {
+  assert.ok(!existsSync(chemin("src/assets/js/verif-tel.js")));
+  for (const f of ["src/_includes/base.njk", "src/_includes/simulateur.njk", "src/assets/js/simulateur.js", "src/assets/js/site.js", "src/assets/css/site.css"]) assert.doesNotMatch(lire(f), /verif-tel|secotoVerifTel|mesurer\('code'\)/, f);
 });
-test("numéro fixe : annoncé au service, texte pour l'e-mail", () => {
-  const js = lire("src/assets/js/verif-tel.js");
-  assert.match(js, /trajet, fixe: true/); assert.match(js, /canal === 'email'/); assert.match(js, /Confirmez votre e-mail/);
+
+test("la demande part directement : un seul appel, à devis-vitrine", () => {
+  assert.equal((envoi.match(/fetch\(/g) || []).length, 1);
+  assert.match(envoi, /fetch\(APP_URL \+ '\.netlify\/functions\/devis-vitrine'/);
 });
-test("e-mail invalide avec un fixe, ou trop de codes : rien n'est envoyé, le visiteur sait pourquoi", async () => {
-  for (const e of ["fixe", "trop"]) { const v = await verifier(rep(e)); assert.equal(v.ok, false); assert.ok(v.message.length > 20); }
+
+test("téléphone et e-mail restent obligatoires et vérifiés", () => {
+  assert.match(envoi, /setErr\(fTel, telOk\(tel\) \? '' :/);
+  assert.match(envoi, /setErr\(fEmail, emailOk\(email\) \? '' :/);
+  assert.ok(envoi.indexOf("if (faux)") < envoi.indexOf("fetch("));
+  // Sous le prix : deux cases, le budget est replié.
+  assert.match(gabarit, /<div class="sim-field" id="sim-ideal-champ" hidden>/);
 });
-test("le simulateur passe par le code, avant l'envoi", () => {
-  const js = lire("src/assets/js/simulateur.js");
-  assert.ok(js.indexOf("window.secotoVerifTel(") > 0 && js.indexOf("window.secotoVerifTel(") < js.indexOf("functions/devis-vitrine"));
-  const base = lire("src/_includes/base.njk");
-  assert.ok(base.indexOf("verif-tel.js") < base.indexOf("/simulateur.js"));
+
+test("envoyée, la demande ne peut pas repartir par erreur : le menu se replie", () => {
+  assert.match(envoi, /form\.classList\.add\('envoyee'\)/);
+  assert.match(lire("src/assets/css/site.css"), /\.sim\.envoyee > \.sim-row,\.sim\.envoyee > \.sim-seg\{display:none;\}/);
 });

@@ -478,9 +478,9 @@ footer{background:#070b14;border-top:1px solid rgba(255,255,255,.08);padding:70p
   .hero-title{order:1;font-size:clamp(2rem,8.6vw,3rem);margin-bottom:0;}
   .hero-title .line-3,.hero-title .br-3{display:none;}
   .hero-right{order:2;}
-  .hero-zero{order:1;margin:.6rem 0 0;font-size:.92rem;}
-  .hero-desc{order:3;margin-bottom:0;font-size:.95rem;}
-  .hero-trust{order:4;margin-top:0;}
+  .hero-zero{order:3;margin:0;font-size:.92rem;}
+  .hero-desc{order:4;margin-bottom:0;font-size:.95rem;}
+  .hero-trust{order:5;margin-top:0;}
   .sim{padding:1.1rem 1rem 1rem;gap:.75rem;}
   .sim-title{font-size:1.4rem;}
   .sim-sub{margin-top:.15rem;font-size:.78rem;}
@@ -676,7 +676,12 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .pro-eco{color:#34d399 !important;font-weight:700;}
 .pro-bientot{text-align:center;margin:0 auto;}
 @media (max-width:900px){
-  .pro-hero{padding-top:110px;}
+  /* Titre, formulaire, puis arguments : sans « order », la liste passait avant le titre. */
+  .pro-hero{padding:1rem 4% 40px;}
+  .pro-hero .hero-title{margin-bottom:0;}
+  .pro-atouts{order:5;margin-bottom:0;}
+  .pro-hero .hero-cta{order:6;}
+  .pro-hero .hero-cta a[href="#sim-pro"]{display:none;}
   .audience{width:100%;}
   .audience-opt{flex:1;justify-content:center;}
 }
@@ -732,6 +737,17 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .seo{max-width:900px;margin:0 auto;padding:2rem 16px 5rem;color:var(--txt2);line-height:1.75;}
 @media(min-width:700px){.seo{padding:2.5rem 5% 5rem;}}
 .seo .page-titre{font-family:var(--font-h);font-weight:400;font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:.03em;color:var(--txt);line-height:1.05;margin-bottom:1.2rem;}
+/* Pages avec formulaire : titre court, formulaire tout de suite dessous, texte après. */
+.seo-avec-sim{padding-top:1.2rem;}
+.seo-avec-sim .page-titre{font-size:clamp(1.75rem,4.2vw,2.6rem);margin-bottom:0;}
+@media(min-width:901px){.seo-avec-sim .page-titre{text-align:center;}}
+@media(max-width:900px){
+  .seo-avec-sim{padding-top:.8rem;}
+  .fil{padding-top:82px;}
+  .fil ol{flex-wrap:nowrap;white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;}
+  .fil li{flex:none;}
+  .fil li:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+}
 .seo-intro{font-size:1rem;margin-bottom:.9rem;}
 .seo h2{font-family:var(--font-h);font-weight:400;font-size:1.6rem;letter-spacing:.05em;color:var(--orange);margin:2.4rem 0 .7rem;line-height:1.15;}
 .seo .seo-h3{font-size:1.15rem;color:var(--txt);margin:1.2rem 0 .5rem;}
@@ -768,7 +784,7 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .seo-note{margin-top:2rem;font-size:.78rem;color:var(--txt3);}
 .seo .seo-section{padding:0;}
 /* Simulateur dans les pages SEO : il garde son apparence de l'accueil. */
-.seo-sim{max-width:600px;margin:1.6rem auto 2rem;line-height:1.5;}
+.seo-sim{max-width:600px;margin:1.1rem auto 2rem;line-height:1.5;}
 .seo .seo-sim .sim-title{font-size:1.7rem;letter-spacing:.04em;color:var(--txt);margin:0;line-height:1;}
 /* Mobile : même taille de titre que sur l'accueil, pour laisser sa place à l'image du véhicule. */
 @media(max-width:900px){.seo .seo-sim .sim-title{font-size:1.4rem;}}

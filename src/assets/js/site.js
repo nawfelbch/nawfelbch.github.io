@@ -218,7 +218,7 @@
   }, 50));
 
   /* ── Bouton de l'en-tête : visible quand le simulateur est hors de l'écran ── */
-  const simEl = document.getElementById('simulateur');
+  const simEl = document.getElementById('simulateur') || document.getElementById('sim-pro');
   if (simEl && 'IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => document.body.classList.toggle('sim-visible', en.isIntersecting), { threshold: 0.15 }).observe(simEl);
   }

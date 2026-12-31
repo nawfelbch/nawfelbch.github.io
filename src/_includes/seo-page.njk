@@ -1,9 +1,13 @@
 {#- Gabarit unique des pages SEO programmatiques (trajet, ville, véhicule × ville,
     service, région, hub). Le contenu vient de _data/seoPages.js. -#}
 {%- set s = seo -%}
-<article class="seo">
+{#- Titre, puis formulaire, puis texte : le formulaire est la première chose vue (31/12/2026). -#}
+<article class="seo{% if s.sim %} seo-avec-sim{% endif %}">
+  <h1 class="page-titre">{{ s.h1 }}</h1>
+  {%- if s.sim %}
+  <div class="seo-sim">{% include "simulateur.njk" %}</div>
+  {%- endif %}
   <div class="seo-tete">
-    <h1 class="page-titre">{{ s.h1 }}</h1>
     {%- for p in s.intro %}
     <p class="seo-intro">{{ p }}</p>
     {%- endfor %}
@@ -18,9 +22,6 @@
     <p class="seo-cta"><a class="btn" href="{{ s.cta.slug | lienApp(s.cta.params or {}) }}">{{ s.cta.texte }}</a> <span class="seo-cta-note">Devis gratuits sous 48 h · paiement direct au transporteur</span></p>
     {%- endif %}
   </div>
-  {%- if s.sim %}
-  <div class="seo-sim">{% include "simulateur.njk" %}</div>
-  {%- endif %}
 
   {%- for sec in s.sections %}
   <section class="seo-section">

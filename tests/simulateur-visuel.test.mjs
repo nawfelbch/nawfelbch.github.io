@@ -51,9 +51,10 @@ test("l'image du simulateur ne décale pas la page et ne retarde pas son afficha
   for (const attr of ['width="432"', 'height="240"', 'loading="lazy"', 'decoding="async"', 'alt=""']) assert.ok(img.includes(attr), attr);
   assert.match(gabarit, /<div class="sim-visuel" id="sim-visuel" aria-hidden="true">/);
   // Le titre du simulateur reste un H2, avec la même ancre.
-  assert.match(gabarit, /<h2 class="sim-title" id="sim-title">Votre prix en 30 secondes<\/h2>/);
-  // Marge négative : l'image dépasse au-dessus du bloc au lieu de l'agrandir.
-  assert.match(css, /\.sim-visuel\{[^}]*margin:-4rem /);
+  assert.match(gabarit, /<h2 class="sim-title vh" id="sim-title">Votre prix en 30 secondes<\/h2>/);
+  // Image posée au-dessus de la carte, dans une place réservée : elle ne pousse rien en arrivant.
+  assert.match(css, /\n\.sim-visuel\{position:absolute;/);
+  assert.match(css, /#simulateur,#sim-pro\{position:relative;padding-top:92px;\}/);
 });
 
 test("aucun moteur 3D sur le site : des images et du CSS seulement", () => {

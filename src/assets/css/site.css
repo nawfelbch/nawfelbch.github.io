@@ -97,12 +97,6 @@ nav a:not(.btn-nav):hover::after{right:0;}
 
 /* ── HERO ── */
 #hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 5% 80px;background:#070b14;}
-.hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:80px 80px;}
-.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat 8s ease-in-out infinite;pointer-events:none;}
-.orb-1{width:500px;height:500px;background:rgba(245,98,15,.03);top:-100px;right:-100px;animation-delay:0s;}
-.orb-2{width:350px;height:350px;background:rgba(13,60,130,.05);bottom:0;left:-80px;animation-delay:-3s;}
-.orb-3{width:250px;height:250px;background:rgba(245,98,15,.02);top:40%;left:45%;animation-delay:-5s;}
-@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-40px) scale(1.05);}}
 .hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:2;}
 .hero-pill{display:inline-flex;align-items:center;gap:.5rem;background:rgba(245,98,15,.1);border:1px solid rgba(245,98,15,.25);color:#ff7c35 !important;font-size:.77rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:.35rem 1rem .35rem .5rem;border-radius:30px;margin-bottom:1.6rem;}
 .hero-pill-dot{width:6px;height:6px;background:#f5620f;border-radius:50%;animation:pulse 1.8s ease-in-out infinite;}
@@ -136,13 +130,9 @@ nav a:not(.btn-nav):hover::after{right:0;}
 .sim-title{font-family:var(--font-h);font-size:1.7rem;letter-spacing:.04em;line-height:1;color:var(--txt);text-transform:uppercase;}
 .sim-sub{color:var(--txt2);font-size:.82rem;margin-top:.3rem;}
 /* Le véhicule choisi, à droite du titre : une image fixe (432 × 240), pas de 3D. Il dépasse au-dessus du bloc : aucune hauteur ajoutée. */
-.sim-titre{display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem;}
-.sim-titre .sim-title{flex:0 1 auto;min-width:0;}
-.sim-visuel{flex:1 1 0;min-width:0;max-width:140px;margin:-4rem -.3rem -.25rem 0;pointer-events:none;}
 .sim-visuel img{display:block;width:100%;height:auto;}
 .sim-visuel img.arrive{animation:sim-arrive .36s cubic-bezier(.2,.7,.3,1) both;}
 @keyframes sim-arrive{from{opacity:0;transform:translateX(-18px);}to{opacity:1;transform:none;}}
-@media(max-width:339px){.sim-visuel{display:none;}}
 .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
 .sim-field{display:flex;flex-direction:column;gap:.35rem;min-width:0;}
 .sim-field label,.sim-seg legend{font-size:.74rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--txt2);}
@@ -484,7 +474,6 @@ footer{background:#070b14;border-top:1px solid rgba(255,255,255,.08);padding:70p
   .sim{padding:1.1rem 1rem 1rem;gap:.75rem;}
   .sim-title{font-size:1.4rem;}
   .sim-sub{margin-top:.15rem;font-size:.78rem;}
-  .sim-visuel{max-width:104px;margin-bottom:-.15rem;}
   .sim-row{gap:.6rem;}
   .sim-field input{padding:.7rem .75rem;}
   .sim-seg legend{margin-bottom:.25rem;}
@@ -531,9 +520,8 @@ footer{background:#070b14;border-top:1px solid rgba(255,255,255,.08);padding:70p
 @media(max-width:480px){
   .steps-grid{grid-template-columns:1fr;}
 }
-/* Petits écrans (iPhone SE) : le titre du bloc double le H1, on le retire */
-@media(max-width:900px) and (max-height:620px){
-  .sim-head{display:none;}
+/* Petits écrans (iPhone SE) */
+@media(max-width:900px) and (max-height:650px){
   .hero-title{font-size:clamp(1.8rem,8vw,2.4rem);}
 }
 
@@ -633,15 +621,9 @@ button.faq-q{width:100%;background:none;border:0;text-align:left;font-family:inh
 .page-404{text-align:center;padding-top:6rem;}
 .code-404{font-family:var(--font-h);font-size:7rem;line-height:1;color:#f5620f;}
 .actions-404{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;}
-/* Performance mobile : effets coûteux réservés à l'ordinateur */
-@media (max-width:900px){
-  .orb{display:none;}
-  .hero-grid-bg{transform:none !important;}
-}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
   .reveal{opacity:1;transform:none;}
-  .orb{display:none;}
 }
 
 /* ── 146 : accès Professionnels (accueil, menu) et page Navette Pro ── */
@@ -948,3 +930,99 @@ nav.fil a:not(.btn-nav)::after{display:none;}
 .sim-result > .sim-hint{margin:0;}
 /* Demande envoyée : le menu se replie, il ne reste que la confirmation. */
 .sim.envoyee > .sim-row,.sim.envoyee > .sim-seg{display:none;}
+
+/* 31/12/2026 : décor du formulaire (choix du dirigeant). Le véhicule roule sur le bord d'une carte blanche, la même dans les
+   deux thèmes, devant un paysage calme : le bouton reste l'élément le plus vif de l'écran. Le paysage est accroché au formulaire. */
+:root{
+  --paysage:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 360' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070b14'/%3E%3Cstop offset='.40' stop-color='%230f1d3a'/%3E%3Cstop offset='.62' stop-color='%23232a50'/%3E%3Cstop offset='.76' stop-color='%235b3a55'/%3E%3Cstop offset='.86' stop-color='%23a8543f'/%3E%3Cstop offset='1' stop-color='%23c8663a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='390' height='360' fill='url(%23c)'/%3E%3Cpath d='M0 306C44 286 84 296 130 288S214 268 262 282 344 276 390 262V360H0Z' fill='%233b2c4a'/%3E%3Cpath d='M0 326C60 304 110 322 170 312S286 298 390 306V360H0Z' fill='%231f2340'/%3E%3Cpath d='M0 340C70 330 140 340 220 334S330 330 390 332V360H0Z' fill='%23070b14'/%3E%3C/svg%3E");
+  --paysage-bande:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070b14'/%3E%3Cstop offset='.36' stop-color='%230f1d3a'/%3E%3Cstop offset='.58' stop-color='%23232a50'/%3E%3Cstop offset='.70' stop-color='%235b3a55'/%3E%3Cstop offset='.80' stop-color='%23a8543f'/%3E%3Cstop offset='1' stop-color='%23c8663a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='420' fill='url(%23c)'/%3E%3Cpath d='M0 338C180 302 330 336 520 320S860 296 1040 316 1290 310 1440 288V420H0Z' fill='%233b2c4a'/%3E%3Cpath d='M0 366C220 340 430 366 660 354S1120 340 1440 350V420H0Z' fill='%231f2340'/%3E%3Cpath d='M0 392C260 376 520 398 800 384S1200 380 1440 386V420H0Z' fill='%23070b14'/%3E%3C/svg%3E");
+  --paysage-large:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070b14'/%3E%3Cstop offset='.34' stop-color='%230f1d3a'/%3E%3Cstop offset='.52' stop-color='%23232a50'/%3E%3Cstop offset='.62' stop-color='%235b3a55'/%3E%3Cstop offset='.70' stop-color='%23a8543f'/%3E%3Cstop offset='1' stop-color='%23c8663a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23c)'/%3E%3Cpath d='M0 640C180 580 330 640 520 610S860 560 1040 600 1290 590 1440 540V900H0Z' fill='%233b2c4a'/%3E%3Cpath d='M0 700C220 640 430 700 660 672S1120 640 1440 668V900H0Z' fill='%231f2340'/%3E%3Cpath d='M0 766C260 726 520 776 800 748S1200 742 1440 752V900H0Z' fill='%23070b14'/%3E%3C/svg%3E");
+}
+[data-theme="light"]{
+  --paysage:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 360' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f0f3f8'/%3E%3Cstop offset='.45' stop-color='%23f3eef0'/%3E%3Cstop offset='.68' stop-color='%23fae6da'/%3E%3Cstop offset='1' stop-color='%23ffd2b0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='390' height='360' fill='url(%23c)'/%3E%3Cpath d='M0 306C44 286 84 296 130 288S214 268 262 282 344 276 390 262V360H0Z' fill='%23f7d3ba'/%3E%3Cpath d='M0 326C60 304 110 322 170 312S286 298 390 306V360H0Z' fill='%23f6e3d8'/%3E%3Cpath d='M0 340C70 330 140 340 220 334S330 330 390 332V360H0Z' fill='%23f0f3f8'/%3E%3C/svg%3E");
+  --paysage-bande:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f0f3f8'/%3E%3Cstop offset='.40' stop-color='%23f3eef0'/%3E%3Cstop offset='.62' stop-color='%23fae6da'/%3E%3Cstop offset='.80' stop-color='%23ffd2b0'/%3E%3Cstop offset='1' stop-color='%23ffd2b0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='420' fill='url(%23c)'/%3E%3Cpath d='M0 338C180 302 330 336 520 320S860 296 1040 316 1290 310 1440 288V420H0Z' fill='%23f7d3ba'/%3E%3Cpath d='M0 366C220 340 430 366 660 354S1120 340 1440 350V420H0Z' fill='%23f6e3d8'/%3E%3Cpath d='M0 392C260 376 520 398 800 384S1200 380 1440 386V420H0Z' fill='%23f0f3f8'/%3E%3C/svg%3E");
+  --paysage-large:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f0f3f8'/%3E%3Cstop offset='.40' stop-color='%23f3eef0'/%3E%3Cstop offset='.58' stop-color='%23fae6da'/%3E%3Cstop offset='.72' stop-color='%23ffd2b0'/%3E%3Cstop offset='1' stop-color='%23ffd2b0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23c)'/%3E%3Cpath d='M0 640C180 580 330 640 520 610S860 560 1040 600 1290 590 1440 540V900H0Z' fill='%23f7d3ba'/%3E%3Cpath d='M0 700C220 640 430 700 660 672S1120 640 1440 668V900H0Z' fill='%23f6e3d8'/%3E%3Cpath d='M0 766C260 726 520 776 800 748S1200 742 1440 752V900H0Z' fill='%23f0f3f8'/%3E%3C/svg%3E");
+}
+#simulateur,#sim-pro{position:relative;padding-top:92px;}
+#simulateur::before,#sim-pro::before{content:'';position:absolute;z-index:-1;left:50%;top:118px;width:100vw;height:360px;transform:translate(-50%,-100%);background:var(--paysage) center bottom/cover no-repeat;pointer-events:none;}
+.seo-avec-sim{position:relative;z-index:0;}
+.fil{position:relative;z-index:3;}
+.hero-inner > *{min-width:0;}
+@media(min-width:600px){#simulateur::before,#sim-pro::before{height:420px;background-image:var(--paysage-bande);}}
+.sim{
+  --txt:#0a1628;--txt2:#3a4a6b;--txt3:#55617d;--border2:rgba(10,22,40,.16);--surface2:rgba(10,22,40,.05);
+  color-scheme:light;gap:.6rem;padding:.9rem;border-radius:26px;
+  background:radial-gradient(130% 190px at 50% 0,#fff 72%,rgba(255,255,255,0) 100%),linear-gradient(180deg,#fff 0,#f1f5fb 60%,#e6ecf6 100%);
+  box-shadow:inset 0 2px 1px #fff,inset 0 -5px 8px rgba(96,120,165,.24),inset 3px 0 5px rgba(255,255,255,.9),inset -3px 0 5px rgba(120,142,182,.12),0 4px 0 #c3cede,0 26px 46px rgba(0,0,0,.42);
+}
+[data-theme="light"] .sim{box-shadow:inset 0 2px 1px #fff,inset 0 -5px 8px rgba(96,120,165,.24),inset -3px 0 5px rgba(120,142,182,.12),0 4px 0 #c9d3e2,0 22px 40px rgba(120,70,30,.22);}
+.sim-visuel{position:absolute;right:4px;bottom:calc(100% - 14px);width:212px;pointer-events:none;filter:drop-shadow(0 5px 4px rgba(0,0,0,.4));}
+.sim-visuel:has(img[src$="vehicule-voiture.webp"],img[src$="vehicule-utilitaire.webp"]){width:168px;right:14px;bottom:calc(100% - 6px);}
+
+/* Cases : leur nom est à l'intérieur ; départ et arrivée ne font qu'un bloc, reliés comme sur un GPS. */
+.sim-row{gap:.5rem;}
+.sim-field{position:relative;gap:.3rem;}
+.sim .sim-field label{position:absolute;z-index:1;left:.95rem;top:.5rem;font-size:.66rem;letter-spacing:.07em;line-height:1.3;white-space:nowrap;color:#55617d;pointer-events:none;}
+.sim .sim-field input,.sim .sim-field select{height:56px;padding:1.35rem .85rem .35rem .9rem;border-radius:14px;border-color:#d6deeb;background-color:#f8fafd;font-weight:500;box-shadow:inset 0 2px 4px rgba(24,48,96,.12),0 1px 0 #fff;}
+.sim .sim-field select{padding-right:2rem;}
+.sim .sim-field input:focus,.sim .sim-field select:focus{border-color:#f5620f;box-shadow:inset 0 2px 4px rgba(24,48,96,.10),0 0 0 3px rgba(245,98,15,.18);}
+.sim .sim-field input[aria-invalid="true"],.sim .sim-field select[aria-invalid="true"]{border-color:#dc2626;}
+/* Date choisie : l'icône laisse sa place, toute la case reste cliquable. */
+.sim-field input[type="date"]{position:relative;}
+.sim-field input[type="date"]:not(.vide)::-webkit-calendar-picker-indicator{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;opacity:0;}
+.sim-trajet{grid-template-columns:1fr;gap:0;}
+.sim .sim-trajet label{left:2.75rem;top:.42rem;}
+.sim .sim-trajet input{height:52px;padding:1.25rem .85rem .25rem 2.7rem;}
+.sim .sim-trajet .sim-field:first-child input{border-radius:14px 14px 0 0;}
+.sim .sim-trajet .sim-field:last-child input{border-radius:0 0 14px 14px;margin-top:-1.5px;}
+.sim .sim-trajet input:focus,.sim .sim-trajet input[aria-invalid="true"]{position:relative;}
+.sim-trajet .sim-field::before{content:'';position:absolute;z-index:1;left:20px;top:18px;width:10px;height:10px;border-radius:50%;border:3px solid #f5620f;background:#fff;pointer-events:none;}
+.sim-trajet .sim-field:last-child::before{left:19px;top:16px;width:13px;height:13px;border:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f5620f;}
+.sim-trajet .sim-field:first-child::after{content:'';position:absolute;z-index:1;left:24px;top:37px;bottom:-12px;border-left:3px dotted rgba(245,98,15,.7);pointer-events:none;}
+.sim .sim-err{color:#b91c1c;padding:0 .2rem;}
+.sim .sim-trajet .sim-err{padding:.1rem .2rem .45rem 2.75rem;}
+
+/* « Roule-t-il » sur une seule ligne */
+.sim-seg{grid-template-columns:1fr auto auto;align-items:center;gap:.4rem;}
+.sim .sim-seg .sim-question{margin:0;font-size:.88rem;font-weight:600;line-height:1.3;color:var(--txt);}
+.sim-question span{display:inline;min-height:0;padding:0;border:0;font:inherit;color:inherit;white-space:nowrap;}
+.sim-seg label span{padding:.4rem .7rem;border-radius:14px;border-color:#d3dcea;background:linear-gradient(180deg,#fff,#e9eff8);box-shadow:inset 0 1.5px 0 #fff,0 2px 0 #c9d3e2;white-space:nowrap;}
+.sim-seg input:checked + span{border-color:#0d1f3c;background:linear-gradient(180deg,#35558f 0,#17305a 46%,#0d1f3c 100%);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.42),0 2px 0 #06101f;color:#fff;}
+.sim-seg input:focus-visible + span{box-shadow:0 0 0 3px rgba(245,98,15,.45);}
+.sim-formules label{border-radius:16px;background:linear-gradient(180deg,#fff,#edf2f9);box-shadow:inset 0 1.5px 0 #fff,0 2px 0 #c9d3e2;}
+.sim-formules label:has(input:checked){background:linear-gradient(180deg,#fff6ef,#ffe1cd);box-shadow:inset 0 1.5px 0 #fff,0 2px 0 #f0a071;}
+
+/* Matière glossy, légère (demande du dirigeant) : le bouton a une épaisseur, un reflet arrondi en haut, et s'enfonce au doigt. */
+.sim .btn{min-height:56px;border-radius:18px;font-size:1.28rem;}
+.sim .btn:not(.btn-ghost){isolation:isolate;margin-bottom:4px;background:linear-gradient(180deg,#ff9440 0,#f8711c 50%,#f0600f 100%) !important;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -4px 7px rgba(168,52,0,.30),0 4px 0 #c24806,0 13px 22px rgba(245,98,15,.30) !important;text-shadow:0 1px 1px rgba(140,45,0,.45);}
+.sim .btn:not(.btn-ghost)::before{content:'';position:absolute;z-index:-1;left:8px;right:8px;top:4px;height:42%;border-radius:14px 14px 40% 40%/14px 14px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06));pointer-events:none;}
+.sim .btn:not(.btn-ghost):active{transform:translateY(3px);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),inset 0 -3px 6px rgba(168,52,0,.30),0 1px 0 #c24806,0 5px 10px rgba(245,98,15,.28) !important;}
+.sim .btn-ghost{color:#0a1628 !important;background:linear-gradient(180deg,#fff,#e9eff8) !important;box-shadow:inset 0 1.5px 0 #fff,0 2px 0 #c9d3e2 !important;}
+
+/* Textes et liens de la carte blanche, sur toutes les pages */
+.sim .sim-legal a,.sim .sim-call a{color:#3a4a6b;}
+.sim .villes{background:#fff;border-color:rgba(15,23,42,.16);box-shadow:0 18px 44px rgba(15,23,42,.28);}
+.sim .villes li{color:#16202f;}
+.sim .villes li small{color:#55627a;}
+.sim .villes li:hover,.sim .villes li:active,.sim .villes li[aria-selected="true"]{background:#ffe7da;}
+
+@media(max-width:359px){.sim .sim-field label{font-size:.6rem;letter-spacing:0;}.sim .btn{font-size:1.1rem;padding:.85rem .5rem;letter-spacing:.06em;}.audience-pro > span[aria-hidden]{display:none;}.sim-seg{gap:.3rem;}.sim-seg label span{padding:.4rem .45rem;font-size:.78rem;}}
+.pro-hero{overflow:visible;}
+@media(max-width:900px){.hero-inner{grid-template-columns:minmax(0,1fr);}}
+
+/* Deux colonnes (ordinateur) : le paysage remplit tout le haut de page. */
+@media(min-width:901px){
+  .sim{padding:1.2rem;}
+  .sim-visuel{width:250px;right:14px;}
+  .hero-inner #simulateur::before,.hero-inner #sim-pro::before{display:none;}
+  #hero::before,.pro-hero::before{content:'';position:absolute;inset:0;background:var(--paysage-large) center bottom/cover no-repeat;}
+  .pro-hero::before{top:-130px;}
+  [data-theme="dark"] #hero .hero-desc,[data-theme="dark"] .pro-hero .hero-desc,[data-theme="dark"] #hero .trust-item,[data-theme="dark"] .pro-atouts li{color:rgba(232,237,245,.88) !important;}
+}
+/* Écran court (iPhone SE) : le bouton doit rester visible, le véhicule laisse sa place. */
+@media(max-width:900px) and (max-height:650px){
+  #simulateur,#sim-pro{padding-top:0;}
+  /* Les collines passent derrière la carte : rien ne gêne la lecture du titre. */
+  #simulateur::before,#sim-pro::before{top:136px;}
+  .sim-visuel{display:none;}
+}

@@ -36,3 +36,8 @@ test("bouton en relief : il s'enfonce au doigt, sans animation qui tourne", () =
   assert.match(css, /\.sim \.btn:not\(\.btn-ghost\):active\{transform:translateY\(3px\);/);
   assert.doesNotMatch(css, /sim-lueur/);
 });
+
+test("« Gratuit et sans inscription » juste sous le bouton, caché avec lui", () => {
+  assert.match(gabarit, /id="sim-go"[^\n]*<\/button>\n\s*<p class="sim-rassure">Gratuit et sans inscription<\/p>/);
+  assert.match(css, /\.sim-go\[hidden\] \+ \.sim-rassure\{display:none;\}/);
+});
